@@ -1,19 +1,19 @@
-# TT-SP01 - Windows Server 2019 Standard Edition
+# TT-SP02 - Windows Server 2022 / SharePoint 2019
 
-Monday, September 23, 2019\
-10:39 AM
+Tuesday, November 10, 2026\
+9:19 AM
 
 ```Text
 12345678901234567890123456789012345678901234567890123456789012345678901234567890
 ```
 
-## Deploy and configure the server infrastructure
+## Deploy and configure server infrastructure
 
-### Install Windows Server 2019
+### Install Windows Server 2022
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -22,8 +22,8 @@ cls
 #### # Create virtual machine
 
 ```PowerShell
-$vmHost = "TT-HV05B"
-$vmName = "TT-SP01"
+$vmHost = "TT-HV06E"
+$vmName = "TT-SP02"
 $vmPath = "E:\NotBackedUp\VMs\$vmName"
 $vhdPath = "$vmPath\Virtual Hard Disks\$vmName.vhdx"
 
@@ -34,13 +34,13 @@ New-VM `
     -Path $vmPath `
     -NewVHDPath $vhdPath `
     -NewVHDSizeBytes 45GB `
-    -MemoryStartupBytes 12GB `
+    -MemoryStartupBytes 16GB `
     -SwitchName "Embedded Team Switch"
 
 Set-VM `
     -ComputerName $vmHost `
     -Name $vmName `
-    -ProcessorCount 4
+    -ProcessorCount 8
 
 Set-VMNetworkAdapterVlan `
     -ComputerName $vmHost `
@@ -53,17 +53,17 @@ Start-VM -ComputerName $vmHost -Name $vmName
 
 ---
 
-#### Install custom Windows Server 2019 image
+#### Install custom Windows Server 2022 image
 
-- On the **Task Sequence** step, select **Windows Server 2019** and click **Next**.
+- On the **Task Sequence** step, select **Windows Server 2022** and click **Next**.
 - On the **Computer Details** step:
-  - In the **Computer name** box, type **TT-SP01**.
+  - In the **Computer name** box, type **TT-SP02**.
   - Click **Next**.
 - On the **Applications** step, do not select any applications, and click **Next**.
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -72,10 +72,10 @@ cls
 #### # Move computer to different OU
 
 ```PowerShell
-$vmName = "TT-SP01"
+$vmName = "TT-SP02"
 
 $targetPath = "OU=SharePoint Servers,OU=Servers" `
-    + ",OU=Resources,OU=IT" `
+    + ",OU=Resources,OU=Information Technology" `
     + ",DC=corp,DC=technologytoolbox,DC=com"
 
 Get-ADComputer $vmName | Move-ADObject -TargetPath $targetPath
@@ -84,7 +84,7 @@ Get-ADComputer $vmName | Move-ADObject -TargetPath $targetPath
 #### # Set first boot device to hard drive
 
 ```PowerShell
-$vmHost = "TT-HV05B"
+$vmHost = "TT-HV06E"
 
 $vmHardDiskDrive = Get-VMHardDiskDrive `
     -ComputerName $vmHost `
@@ -125,14 +125,13 @@ $password = C:\NotBackedUp\Public\Toolbox\PowerShell\Get-SecureString.ps1
 $plainPassword = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
     [Runtime.InteropServices.Marshal]::SecureStringToBSTR($password))
 
-$adminUser = [ADSI] 'WinNT://./Administrator,User'
-$adminUser.Rename('foo')
+$adminUser = [ADSI] 'WinNT://./icebrg,User'
 $adminUser.SetPassword($plainPassword)
 
 logoff
 ```
 
-### Login as .\\foo
+### Login as .\\icebrg
 
 ### # Copy Toolbox content
 
@@ -165,7 +164,7 @@ logman start "Server Manager Performance Monitor"
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -174,7 +173,7 @@ cls
 #### # Move VM to Production VM network and configure static IP address
 
 ```PowerShell
-$vmName = "TT-SP01"
+$vmName = "TT-SP02"
 $networkAdapter = Get-SCVirtualNetworkAdapter -VM $vmName
 $vmNetwork = Get-SCVMNetwork -Name "Production VM Network"
 $macAddressPool = Get-SCMACAddressPool -Name "Default MAC address pool"
@@ -248,7 +247,7 @@ ping TT-FS01 -f -l 8900
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -257,8 +256,8 @@ cls
 #### # Configure storage for SharePoint Server
 
 ```PowerShell
-$vmHost = "TT-HV05B"
-$vmName = "TT-SP01"
+$vmHost = "TT-HV06E"
+$vmName = "TT-SP02"
 $vmPath = "E:\NotBackedUp\VMs\$vmName"
 ```
 
@@ -324,7 +323,7 @@ Get-Disk 2 |
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -337,9 +336,16 @@ $displayName = "Setup account for SharePoint"
 $defaultUserName = "setup-sharepoint"
 
 $cred = Get-Credential -Message $displayName -UserName $defaultUserName
+```
+
+> **Note**
+>
+> When prompted, type the password for the setup account.
+
+```PowerShell
 
 $userPrincipalName = $cred.UserName + "@corp.technologytoolbox.com"
-$orgUnit = "OU=Setup Accounts,OU=IT,DC=corp,DC=technologytoolbox,DC=com"
+$orgUnit = "OU=Setup Accounts,OU=Information Technology,DC=corp,DC=technologytoolbox,DC=com"
 
 New-ADUser `
     -Name $displayName `
@@ -360,9 +366,15 @@ $displayName = "Service account for SharePoint user profile synchronization"
 $defaultUserName = "s-sp-ups"
 
 $cred = Get-Credential -Message $displayName -UserName $defaultUserName
+```
 
+> **Note**
+>
+> When prompted, type the password for the service account.
+
+```PowerShell
 $userPrincipalName = $cred.UserName + "@corp.technologytoolbox.com"
-$orgUnit = "OU=Service Accounts,OU=IT,DC=corp,DC=technologytoolbox,DC=com"
+$orgUnit = "OU=Service Accounts,OU=Information Technology,DC=corp,DC=technologytoolbox,DC=com"
 
 New-ADUser `
     -Name $displayName `
@@ -392,7 +404,8 @@ dsacls.exe "$configurationNamingContext" /G "$($userPrincipal):CA;Replicating Di
 
 > **Important**
 >
-> When the NetBIOS domain name is different than the FQDN, the Replicating Directory Changes permission must be granted on the Configuration Naming Context (as well as the domain itself).\
+> When the NetBIOS domain name is different than the FQDN, the Replicating Directory Changes permission must be granted on the Configuration Naming Context (as well as the domain itself).
+>
 > Reference:
 >
 > **How to grant the Replicate Directory Change on the domain configuration partition**\
@@ -404,7 +417,7 @@ dsacls.exe "$configurationNamingContext" /G "$($userPrincipal):CA;Replicating Di
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -413,8 +426,8 @@ cls
 ### # Checkpoint VM
 
 ```PowerShell
-$vmHost = "TT-HV05B"
-$vmName = "TT-SP01"
+$vmHost = "TT-HV06E"
+$vmName = "TT-SP02"
 $checkpointName = "Baseline"
 
 Stop-VM -ComputerName $vmHost -Name $vmName
@@ -427,11 +440,11 @@ Checkpoint-VM `
 
 ---
 
-## Back up virtual machine
+### Back up virtual machine
 
-## Install SharePoint 2016
+## Install SharePoint 2019
 
-### Download SharePoint 2016 prerequisites to a file share
+### Download SharePoint 2019 prerequisites to a file share
 
 ### Prepare server for SharePoint installation
 
@@ -439,7 +452,7 @@ Checkpoint-VM `
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **TT-SQL03**
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
 
 ```SQL
 USE [master]
@@ -464,23 +477,39 @@ $username = "setup-sharepoint"
     "WinNT://$domain/$username,user")
 ```
 
+---
+
+**TT-ADMIN05** - Run as administrator
+
+```PowerShell
+cls
+```
+
+#### # Enable setup account for SharePoint
+
+```PowerShell
+Enable-ADAccount -Identity setup-sharepoint
+```
+
+---
+
 > **Important**
 >
 > Sign out and then sign in using the setup account for SharePoint.
 
-### # Install SharePoint 2016 prerequisites on farm servers
+#### # Install SharePoint 2019 prerequisites on farm servers
 
-#### # Install prerequisites for SharePoint 2016
+##### # Install prerequisites for SharePoint 2019
 
 ```PowerShell
-$imagePath = ('\\TT-FS01\Products\Microsoft\SharePoint 2016\' `
-    + 'en_sharepoint_server_2016_x64_dvd_8419458.iso')
+$imagePath = ('\\TT-FS01\Products\Microsoft\SharePoint 2019\' `
+    + 'en_sharepoint_server_2019_x64_dvd_68e34c9e.iso')
 
 $imageDriveLetter = (Mount-DiskImage -ImagePath $ImagePath -PassThru |
     Get-Volume).DriveLetter
 
 $sourcePath = `
-    "\\TT-FS01\Products\Microsoft\SharePoint 2016\PrerequisiteInstallerFiles"
+    "\\TT-FS01\Products\Microsoft\SharePoint 2019\PrerequisiteInstallerFiles"
 
 $prereqPath = "C:\NotBackedUp\Temp\PrerequisiteInstallerFiles"
 
@@ -494,10 +523,9 @@ robocopy $sourcePath $prereqPath /E
     /MSIPCClient:"$prereqPath\setup_msipc_x64.exe" `
     /KB3092423:"$prereqPath\AppFabric-KB3092423-x64-ENU.exe" `
     /WCFDataServices56:"$prereqPath\WcfDataServices.exe" `
-    /ODBC:"$prereqPath\msodbcsql.msi" `
-    /DotNetFx:"$prereqPath\NDP46-KB3045557-x86-x64-AllOS-ENU.exe" `
+    /DotNet472:"$prereqPath\NDP472-KB4054530-x86-x64-AllOS-ENU.exe" `
     /MSVCRT11:"$prereqPath\vcredist_x64-MSVCRT11.exe" `
-    /MSVCRT14:"$prereqPath\vc_redist.x64-MSVCRT14.exe"
+    /MSVCRT141:"$prereqPath\vc_redist.x64-MSVCRT14.exe"
 ```
 
 > **Important**
@@ -508,7 +536,7 @@ robocopy $sourcePath $prereqPath /E
 cls
 ```
 
-### # Install SharePoint Server 2016
+### # Install SharePoint Server 2019
 
 ```PowerShell
 & ("$imageDriveLetter" + ":\setup.cmd")
@@ -518,27 +546,31 @@ cls
 >
 > Wait for the installation to complete.
 
-![(screenshot)](https://assets.techtoolbox.us/screenshots/CC/56CFC640FEA4E74AFADD9D7A00EFB9C97D9F51CC.png)
+![(screenshot)](https://assets.techtoolbox.us/screenshots/03/0850457103E2B4ADAFA168F0B4087ED7EB75C303.png)
 
 Click **Install SharePoint Server**. UAC, click Yes.
 
-![(screenshot)](https://assets.techtoolbox.us/screenshots/A9/6B4AA8D4347B5E5CE0E3A78681130258A27A59A9.png)
+![(screenshot)](https://assets.techtoolbox.us/screenshots/99/84AFAD8058FF4DEFFE5E873478BF68AAA1974099.png)
 
-![(screenshot)](https://assets.techtoolbox.us/screenshots/79/8B74B8D6D172788F910B0B8DB841DE63A1B92579.png)
+![(screenshot)](https://assets.techtoolbox.us/screenshots/2B/57416EA9D0457218CEE7766AC12A0CF8076C192B.png)
 
-![(screenshot)](https://assets.techtoolbox.us/screenshots/43/25DAB95A5E67618BF15DD4D18E7AC1C9A909B043.png)
+![(screenshot)](https://assets.techtoolbox.us/screenshots/2B/16B07B2D210F335F4EE86E5E7AE68786E0D4172B.png)
 
-![(screenshot)](https://assets.techtoolbox.us/screenshots/0D/525DE25E307A8CD379C427766F32964C4621820D.png)
+![(screenshot)](https://assets.techtoolbox.us/screenshots/37/F220B3D517535099C90BDBF5C00E061126B71937.png)
 
-![(screenshot)](https://assets.techtoolbox.us/screenshots/49/7A7B4A12579D8943D9974D41F94222D9378A3A49.png)
+![(screenshot)](https://assets.techtoolbox.us/screenshots/E3/C48CA1BE88FAA14B364E4C571EF74F53B257CEE3.png)
 
 Clear the checkbox and click **Close**.
+
+> **Important**
+>
+> When prompted, restart the server to complete the installation.
 
 ```PowerShell
 cls
 ```
 
-### # Add the SharePoint bin folder to the PATH environment variable
+### # Add SharePoint bin folder to PATH environment variable
 
 ```PowerShell
 C:\NotBackedUp\Public\Toolbox\PowerShell\Add-PathFolders.ps1 `
@@ -547,15 +579,15 @@ C:\NotBackedUp\Public\Toolbox\PowerShell\Add-PathFolders.ps1 `
     -EnvironmentVariableTarget "Machine"
 ```
 
-### # Install Cumulative Update for SharePoint Server 2016
+### # Install Cumulative Update for SharePoint Server 2019
 
 #### # Download update
 
 ```PowerShell
-$patch = "16.0.4900.1000 - SharePoint 2016 September 2019 CU"
+$patch = "16.0.10417.20198 - SharePoint 2019 August 2026 CU"
 
 robocopy `
-    "\\TT-FS01\Products\Microsoft\SharePoint 2016\Patches\$patch" `
+    "\\TT-FS01\Products\Microsoft\SharePoint 2019\Patches\$patch" `
     "C:\NotBackedUp\Temp\$patch" `
     /E
 ```
@@ -563,7 +595,7 @@ robocopy `
 #### # Install language independent update
 
 ```PowerShell
-& "C:\NotBackedUp\Temp\$patch\sts2016-kb4475590-fullfile-x64-glb.exe"
+& "C:\NotBackedUp\Temp\$patch\sts2019-kb5002894-fullfile-x64-glb.exe"
 ```
 
 > **Important**
@@ -573,7 +605,7 @@ robocopy `
 #### # Install language dependent update
 
 ```PowerShell
-& "C:\NotBackedUp\Temp\$patch\wssloc2016-kb4475594-fullfile-x64-glb.exe"
+& "C:\NotBackedUp\Temp\$patch\wssloc2019-kb5002896-fullfile-x64-glb.exe"
 ```
 
 > **Important**
@@ -589,14 +621,14 @@ Remove-Item "C:\NotBackedUp\Temp\$patch" -Recurse
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ### # Checkpoint VM
 
 ```PowerShell
-$snapshotName = 'Before SharePoint Server 2016 configuration'
-$vmHost = 'TT-HV05B'
-$vmName = 'TT-SP01'
+$snapshotName = 'Before SharePoint Server 2019 configuration'
+$vmHost = 'TT-HV06E'
+$vmName = 'TT-SP02'
 
 Stop-VM -ComputerName $vmHost -VMName $vmName
 
@@ -614,24 +646,24 @@ Start-VM -ComputerName $vmHost -VMName $vmName
 cls
 ```
 
-## # Configure SharePoint Server 2016
+## # Configure SharePoint Server 2019
 
 ### # Create SharePoint farm
 
 ```PowerShell
 cd C:\NotBackedUp\Public\Toolbox\SharePoint\Scripts
 
-& '.\Create Farm.ps1' -DatabaseServer TT-SQL03 -LocalServerRole SingleServerFarm
+& '.\Create Farm.ps1' -DatabaseServer TT-SQL04 -LocalServerRole SingleServerFarm
 ```
 
 > **Note**
 >
 > When prompted for the service account, specify **TECHTOOLBOX\\s-sharepoint**.\
-> Expect the previous operation to complete in approximately 18 minutes.
+> Expect the previous operation to complete in approximately 14-15 minutes.
 
-![(screenshot)](https://assets.techtoolbox.us/screenshots/D3/E24650FC6C2E6056BA585A6D5C4C4BE2B21570D3.png)
+![(screenshot)](https://assets.techtoolbox.us/screenshots/7D/AC8ADB9B6E230BFBADB6953A10C22A21943A987D.png)
 
-![(screenshot)](https://assets.techtoolbox.us/screenshots/5F/C6DC76E4A62A141C1F0E30D11B37BC3FF7A4775F.png)
+![(screenshot)](https://assets.techtoolbox.us/screenshots/71/FF5A98EEA503C7DB23786B7C8E683C0FBE0DFA71.png)
 
 ### Add Web servers to SharePoint farm
 
@@ -643,7 +675,7 @@ cd C:\NotBackedUp\Public\Toolbox\SharePoint\Scripts
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -652,8 +684,8 @@ cls
 ### # Configure Service Principal Names for Central Administration
 
 ```PowerShell
-setspn -A http/tt-sp01.corp.technologytoolbox.com:22812 s-sharepoint
-setspn -A http/tt-sp01:22812 s-sharepoint
+setspn -A http/TT-SP02.corp.technologytoolbox.com s-sharepoint
+setspn -A http/TT-SP02 s-sharepoint
 ```
 
 ---
@@ -688,6 +720,8 @@ cls
 ### # Configure PowerShell access for SharePoint administrators group
 
 ```PowerShell
+Add-PSSnapin Microsoft.SharePoint.PowerShell
+
 $adminsGroup = "TECHTOOLBOX\SharePoint Admins"
 
 Get-SPDatabase |
@@ -705,10 +739,10 @@ cls
 & 'C:\NotBackedUp\Public\Toolbox\SharePoint\Scripts\Configure DCOM Permissions.ps1'
 ```
 
-#### Reference
-
-**Event ID 10016, KB 920783, and the WSS_WPG Group**\
-Pasted from <[http://www.technologytoolbox.com/blog/jjameson/archive/2009/10/17/event-id-10016-kb-920783-and-the-wss-wpg-group.aspx](http://www.technologytoolbox.com/blog/jjameson/archive/2009/10/17/event-id-10016-kb-920783-and-the-wss-wpg-group.aspx)>
+> Reference:
+>
+> **Event ID 10016, KB 920783, and the WSS_WPG Group**\
+> Pasted from <[https://www.techtoolbox.us/blog/jjameson/archive/2009/10/17/event-id-10016-kb-920783-and-the-wss-wpg-group.aspx](https://www.techtoolbox.us/blog/jjameson/archive/2009/10/17/event-id-10016-kb-920783-and-the-wss-wpg-group.aspx)>
 
 ```PowerShell
 cls
@@ -744,7 +778,7 @@ cls
 ```PowerShell
 Add-PSSnapin Microsoft.SharePoint.PowerShell
 
-$smtpServer = "smtp.technologytoolbox.com"
+$smtpServer = "smtp-test.technologytoolbox.com"
 $fromAddress = "s-sharepoint@technologytoolbox.com"
 $replyAddress = "no-reply@technologytoolbox.com"
 $characterSet = 65001 # Unicode (UTF-8)
@@ -772,13 +806,13 @@ cls
 ### # Create share and configure permissions for SharePoint backups
 
 ```PowerShell
-mkdir 'F:\Shares\Backups\SharePoint - TT-SP01'
+mkdir 'F:\Shares\Backups\SharePoint - TT-SP02'
 
-icacls 'F:\Shares\Backups\SharePoint - TT-SP01' /grant 'TECHTOOLBOX\setup-sharepoint:(OI)(CI)(F)'
+icacls 'F:\Shares\Backups\SharePoint - TT-SP02' /grant 'TECHTOOLBOX\setup-sharepoint:(OI)(CI)(F)'
 
-icacls 'F:\Shares\Backups\SharePoint - TT-SP01' /grant 'TECHTOOLBOX\s-sharepoint:(OI)(CI)(F)'
+icacls 'F:\Shares\Backups\SharePoint - TT-SP02' /grant 'TECHTOOLBOX\s-sharepoint:(OI)(CI)(F)'
 
-icacls 'F:\Shares\Backups\SharePoint - TT-SP01' /grant 'TECHTOOLBOX\TT-SQL03$:(OI)(CI)(M)'
+icacls 'F:\Shares\Backups\SharePoint - TT-SP02' /grant 'TECHTOOLBOX\TT-SQL04$:(OI)(CI)(M)'
 ```
 
 ---
@@ -791,15 +825,15 @@ cls
 
 ```PowerShell
 Backup-SPFarm `
-    -Directory '\\TT-FS01\Backups\SharePoint - TT-SP01' `
+    -Directory '\\TT-FS01\Backups\SharePoint - TT-SP02' `
     -BackupMethod Full
 ```
 
-## Backup SharePoint 2013 environment
+## Backup SharePoint 2016 environment
 
 ---
 
-**POLARIS** - Run as administrator
+**TT-SP01** - Run as administrator
 
 ```PowerShell
 cls
@@ -815,12 +849,12 @@ cls
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **HAVOK**
+**SQL Server Management Studio** - Database Engine - **TT-SQL03**
 
-### -- Backup databases in SharePoint 2013 environment
+### -- Backup databases in SharePoint 2016 environment
 
 ```SQL
-DECLARE @backupPath NVARCHAR(255) = N'\\TT-FS01\Backups\HAVOK'
+DECLARE @backupPath NVARCHAR(255) = N'\\TT-FS01\Backups\TT-SQL03'
 
 DECLARE @backupFilePath NVARCHAR(255)
 
@@ -830,10 +864,9 @@ SET @backupFilePath = @backupPath + N'\ManagedMetadataService.bak'
 
 BACKUP DATABASE [ManagedMetadataService]
 TO DISK = @backupFilePath
-WITH NOFORMAT, NOINIT
+WITH COPY_ONLY, NOFORMAT, INIT
     , NAME = N'ManagedMetadataService-Full Database Backup'
-    , SKIP, NOREWIND, NOUNLOAD, STATS = 10
-    , COPY_ONLY
+    , SKIP, NOREWIND, NOUNLOAD, COMPRESSION, STATS = 10
 
 -- Backup database for Secure Store Service
 
@@ -841,10 +874,9 @@ SET @backupFilePath = @backupPath + N'\SecureStoreService.bak'
 
 BACKUP DATABASE [SecureStoreService]
 TO DISK = @backupFilePath
-WITH NOFORMAT, NOINIT
+WITH COPY_ONLY, NOFORMAT, INIT
     , NAME = N'SecureStoreService-Full Database Backup'
-    , SKIP, NOREWIND, NOUNLOAD, STATS = 10
-    , COPY_ONLY
+    , SKIP, NOREWIND, NOUNLOAD, COMPRESSION, STATS = 10
 
 -- Backup databases for User Profile Service
 
@@ -852,67 +884,61 @@ SET @backupFilePath = @backupPath + N'\UserProfileService_Profile.bak'
 
 BACKUP DATABASE [UserProfileService_Profile]
 TO DISK = @backupFilePath
-WITH NOFORMAT, NOINIT
+WITH COPY_ONLY, NOFORMAT, INIT
     , NAME = N'UserProfileService_Profile-Full Database Backup'
-    , SKIP, NOREWIND, NOUNLOAD, STATS = 10
-    , COPY_ONLY
+    , SKIP, NOREWIND, NOUNLOAD, COMPRESSION, STATS = 10
 
 SET @backupFilePath = @backupPath + N'\UserProfileService_Social.bak'
 
 BACKUP DATABASE [UserProfileService_Social]
 TO DISK = @backupFilePath
-WITH NOFORMAT, NOINIT
+WITH COPY_ONLY, NOFORMAT, INIT
     , NAME = N'UserProfileService_Social-Full Database Backup'
-    , SKIP, NOREWIND, NOUNLOAD, STATS = 10
-    , COPY_ONLY
+    , SKIP, NOREWIND, NOUNLOAD, COMPRESSION, STATS = 10
 
 -- Backup content database for Web applications
 
-SET @backupFilePath = @backupPath + N'\WSS_Content_MySites.bak'
+SET @backupFilePath = @backupPath + N'\WSS_Content_MySites1.bak'
 
-BACKUP DATABASE [WSS_Content_MySites]
+BACKUP DATABASE [WSS_Content_MySites1]
 TO DISK = @backupFilePath
-WITH NOFORMAT, NOINIT
-    , NAME = N'WSS_Content_MySites-Full Database Backup'
-    , SKIP, NOREWIND, NOUNLOAD, STATS = 10
-    , COPY_ONLY
+WITH COPY_ONLY, NOFORMAT, INIT
+    , NAME = N'WSS_Content_MySites1-Full Database Backup'
+    , SKIP, NOREWIND, NOUNLOAD, COMPRESSION, STATS = 10
 
 SET @backupFilePath = @backupPath + N'\WSS_Content_Team1.bak'
 
 BACKUP DATABASE [WSS_Content_Team1]
 TO DISK = @backupFilePath
-WITH NOFORMAT, NOINIT
+WITH COPY_ONLY, NOFORMAT, INIT
     , NAME = N'WSS_Content_Team1-Full Database Backup'
-    , SKIP, NOREWIND, NOUNLOAD, STATS = 10
-    , COPY_ONLY
-
+    , SKIP, NOREWIND, NOUNLOAD, COMPRESSION, STATS = 10
 
 SET @backupFilePath = @backupPath + N'\WSS_Content_ttweb.bak'
 
 BACKUP DATABASE [WSS_Content_ttweb]
 TO DISK = @backupFilePath
-WITH NOFORMAT, NOINIT
+WITH COPY_ONLY, NOFORMAT, INIT
     , NAME = N'WSS_Content_ttweb-Full Database Backup'
-    , SKIP, NOREWIND, NOUNLOAD, STATS = 10
-    , COPY_ONLY
+    , SKIP, NOREWIND, NOUNLOAD, COMPRESSION, STATS = 10
 ```
 
 ---
 
 ---
 
-**TT-SQL03** - Run as administrator
+**TT-SQL04** - Run as administrator
 
 ```PowerShell
 cls
 ```
 
-#### # Copy backup files to SQL Server for SharePoint 2016 farm
+#### # Copy backup files to SQL Server for SharePoint 2019 farm
 
 ```PowerShell
 robocopy `
-    '\\TT-FS01\Backups\HAVOK' `
-    'Z:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Backup\Full'
+    '\\TT-FS01\Backups\TT-SQL03' `
+    'Z:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\Full'
 ```
 
 ---
@@ -927,7 +953,13 @@ cls
 
 ```PowerShell
 $credential = Get-Credential "TECHTOOLBOX\s-spserviceapp"
+```
 
+> **Note**
+>
+> When prompted, type the password for the service account.
+
+```PowerShell
 $account = New-SPManagedAccount $credential
 
 $farm = Get-SPFarm
@@ -941,7 +973,6 @@ $cacheService.ProcessIdentity.Deploy()
 
 > **Note**
 >
-> When prompted for the service account, specify **TECHTOOLBOX\\s-sp-serviceapp**.\
 > Expect the previous operation to complete in approximately 7-8 minutes.
 
 ```PowerShell
@@ -975,16 +1006,16 @@ When prompted for the credentials to use for SharePoint service applications:
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **TT-SQL03**
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
 
-#### -- Restore service application database from SharePoint 2013
+#### -- Restore service application database from SharePoint 2016
 
 ```SQL
 RESTORE DATABASE [ManagedMetadataService]
-    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Backup\Full\ManagedMetadataService.bak'
+    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\Full\ManagedMetadataService.bak'
     WITH FILE = 1
-    , MOVE N'ManagedMetadataService' TO N'D:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\DATA\ManagedMetadataService.mdf'
-    , MOVE N'ManagedMetadataService_log' TO N'L:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Data\ManagedMetadataService_log.LDF'
+    , MOVE N'ManagedMetadataService' TO N'D:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\ManagedMetadataService.mdf'
+    , MOVE N'ManagedMetadataService_log' TO N'L:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Data\ManagedMetadataService_log.LDF'
     , NOUNLOAD, STATS = 5
 ```
 
@@ -994,7 +1025,7 @@ RESTORE DATABASE [ManagedMetadataService]
 cls
 ```
 
-#### # Configure the Managed Metadata Service
+#### # Configure Managed Metadata Service
 
 ```PowerShell
 & '.\Configure Managed Metadata Service.ps1'
@@ -1004,23 +1035,23 @@ cls
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **TT-SQL03**
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
 
-#### -- Restore service application database from SharePoint 2013
+#### -- Restore service application databases from SharePoint 2016
 
 ```SQL
 RESTORE DATABASE [UserProfileService_Profile]
-    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Backup\Full\UserProfileService_Profile.bak'
+    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\Full\UserProfileService_Profile.bak'
     WITH FILE = 1
-    , MOVE N'ProfileDB' TO N'D:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\DATA\UserProfileService_Profile.mdf'
-    , MOVE N'ProfileDB_log' TO N'L:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Data\UserProfileService_Profile_log.LDF'
+    , MOVE N'ProfileDB' TO N'D:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\UserProfileService_Profile.mdf'
+    , MOVE N'ProfileDB_log' TO N'L:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Data\UserProfileService_Profile_log.LDF'
     , NOUNLOAD, STATS = 5
 
 RESTORE DATABASE [UserProfileService_Social]
-    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Backup\Full\UserProfileService_Social.bak'
+    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\Full\UserProfileService_Social.bak'
     WITH FILE = 1
-    , MOVE N'SocialDB' TO N'D:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\DATA\UserProfileService_Social.mdf'
-    , MOVE N'SocialDB_log' TO N'L:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Data\UserProfileService_Social_log.LDF'
+    , MOVE N'SocialDB' TO N'D:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\UserProfileService_Social.mdf'
+    , MOVE N'SocialDB_log' TO N'L:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Data\UserProfileService_Social_log.LDF'
     , NOUNLOAD, STATS = 5
 ```
 
@@ -1030,7 +1061,7 @@ RESTORE DATABASE [UserProfileService_Social]
 cls
 ```
 
-#### # Configure the User Profile Service
+#### # Configure User Profile Service
 
 ```PowerShell
 & '.\Configure User Profile Service.ps1'
@@ -1046,6 +1077,13 @@ cls
 
 ```PowerShell
 $cred = Get-Credential -Message "Service account for UPS" -UserName TECHTOOLBOX\s-sp-ups
+```
+
+> **Note**
+>
+> When prompted, type the password for the service account.
+
+```PowerShell
 $forestName = "corp.technologytoolbox.com"
 $orgUnit = "DC=corp,DC=technologytoolbox,DC=com"
 
@@ -1059,50 +1097,30 @@ Add-SPProfileSyncConnection `
     -ProfileServiceApplication $userProfileServiceApp `
     -ConnectionForestName $forestName `
     -ConnectionDomain $connectionDomain `
-    -ConnectionUserName $cred.UserName `
+    -ConnectionUserName $connectionUserName `
     -ConnectionPassword $cred.Password `
     -ConnectionSynchronizationOU $orgUnit
 ```
 
-```Text
-Add-SPProfileSyncConnection : The supplied credential is invalid.
-At line:1 char:1
-+ Add-SPProfileSyncConnection `
-+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (Microsoft.Offic...eSyncConnection:SPCmdletAddProfileSyncConnection) [Add-SPProfileSyncConnection], LdapException
-    + FullyQualifiedErrorId : Microsoft.Office.Server.UserProfiles.PowerShell.SPCmdletAddProfileSyncConnection
-```
-
-**Workaround:** Configure synchronization connection using SharePoint Central Administration.
-
 #### Import data from Active Directory
 
-### Restore the Secure Store Service
+### Restore Secure Store Service
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **TT-SQL03**
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
 
-#### -- Restore service application database from SharePoint 2013
+#### -- Restore service application database from SharePoint 2016
 
 ```SQL
 RESTORE DATABASE [SecureStoreService]
-    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Backup\Full\SecureStoreService.bak'
+    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\Full\SecureStoreService.bak'
     WITH FILE = 1
-    , MOVE N'Secure_Store_Service_DB' TO N'D:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\DATA\SecureStoreService.mdf'
-    , MOVE N'Secure_Store_Service_DB_log' TO N'L:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Data\SecureStoreService_log.ldf'
+    , MOVE N'Secure_Store_Service_DB' TO N'D:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\SecureStoreService.mdf'
+    , MOVE N'Secure_Store_Service_DB_log' TO N'L:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Data\SecureStoreService_log.ldf'
     , NOUNLOAD, STATS = 5
 
 GO
-```
-
-#### -- Add service account to database
-
-```SQL
-USE [SecureStoreService]
-GO
-CREATE USER [TECHTOOLBOX\s-spserviceapp]
-ALTER ROLE [SPDataAccess] ADD MEMBER [TECHTOOLBOX\s-spserviceapp]
 ```
 
 ---
@@ -1111,7 +1129,7 @@ ALTER ROLE [SPDataAccess] ADD MEMBER [TECHTOOLBOX\s-spserviceapp]
 cls
 ```
 
-#### # Configure the Secure Store Service
+#### # Configure Secure Store Service
 
 ```PowerShell
 Get-SPServiceInstance |
@@ -1132,6 +1150,46 @@ $proxy = New-SPSecureStoreServiceApplicationProxy  `
     -DefaultProxyGroup
 ```
 
+Error:
+
+```Text
+The Execute method of job definition Microsoft.SharePoint.Administration.SPServiceApplicationProvisioningJobDefinition (ID 9d7449a2-2de8-494e-935c-fa63d5136950) threw an exception. More information is included below.  The INSERT permission was denied on the object 'Locks', database 'SharePoint_Config', schema 'dbo'.. (Correlation=32c94da2-5bb7-708c-abbd-bb14df2583b2)
+```
+
+HACK:
+
+---
+
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
+
+#### -- Temporarily grant INSERT permission to SPDataAccess role
+
+```SQL
+USE [SharePoint_Config]
+GO
+GRANT INSERT ON [dbo].[Locks] TO [SPDataAccess]
+GO
+```
+
+---
+
+Delete the partially configured service application, restore the **SecureStoreService** database again, and run the script again.
+
+---
+
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
+
+#### -- Revoke INSERT permission for SPDataAccess role
+
+```SQL
+USE [SharePoint_Config]
+GO
+REVOKE INSERT ON [dbo].[Locks] TO [SPDataAccess] AS [dbo]
+GO
+```
+
+---
+
 ```PowerShell
 cls
 ```
@@ -1149,7 +1207,7 @@ Grant-SPObjectSecurity $security $principal 'Full Control'
 Set-SPServiceApplicationSecurity $serviceApp $security -Admin
 ```
 
-#### # Set the key for the Secure Store Service
+#### # Set key for Secure Store Service
 
 ```PowerShell
 Update-SPSecureStoreApplicationServerKey `
@@ -1164,10 +1222,10 @@ cls
 
 ### # Create and configure search service application
 
-#### # Create the Search Service Application
+#### # Create Search Service Application
 
 ```PowerShell
-& '.\Configure SharePoint 2016 Search.ps1' -Verbose
+& '.\Configure SharePoint 2019 Search.ps1' -Verbose
 ```
 
 > **Note**
@@ -1179,7 +1237,7 @@ cls
 cls
 ```
 
-#### # TODO: Configure VSS permissions for SharePoint Search
+#### # Configure VSS permissions for SharePoint Search
 
 ```PowerShell
 $serviceAccount = "TECHTOOLBOX\s-spserviceapp"
@@ -1200,7 +1258,7 @@ Set-Acl -Path HKLM:\SYSTEM\CurrentControlSet\Services\VSS\Diag -AclObject $acl
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **TT-SQL03**
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
 
 #### -- Configure permissions on stored procedures in SharePoint_Config database
 
@@ -1216,16 +1274,16 @@ GRANT EXECUTE ON [dbo].[proc_putDependency] TO [WSS_Content_Application_Pools]
 
 ---
 
-##### References
-
-**Search account got - Insufficient sql database permissions for user. EXECUTE permission was denied on the object proc_Gettimerrunningjobs**\
-From <[https://social.technet.microsoft.com/Forums/en-US/a0d08e98-1fd6-42cf-b738-6ba3df082210/search-account-got-insufficient-sql-database-permissions-for-user-execute-permission-was-denied?forum=sharepointadmin](https://social.technet.microsoft.com/Forums/en-US/a0d08e98-1fd6-42cf-b738-6ba3df082210/search-account-got-insufficient-sql-database-permissions-for-user-execute-permission-was-denied?forum=sharepointadmin)>
-
-**Resolution of SharePoint Event ID 5214: EXECUTE permission was denied on the object �proc_putObjectTVP�, database �SharePoint_Config�**\
-From <[http://sharepointpaul.blogspot.com/2013/09/resolution-of-sharepoint-event-id-5214.html](http://sharepointpaul.blogspot.com/2013/09/resolution-of-sharepoint-event-id-5214.html)>
-
-**EXECUTE permission was denied on the object 'proc_putObjectTVP'**\
-From <[https://social.technet.microsoft.com/Forums/office/en-US/88c2c219-e1b0-4ed2-807a-267dba1a2c0b/execute-permission-was-denied-on-the-object-procputobjecttvp?forum=sharepointadmin](https://social.technet.microsoft.com/Forums/office/en-US/88c2c219-e1b0-4ed2-807a-267dba1a2c0b/execute-permission-was-denied-on-the-object-procputobjecttvp?forum=sharepointadmin)>
+> References:
+>
+> **Search account got - Insufficient sql database permissions for user. EXECUTE permission was denied on the object proc_Gettimerrunningjobs**\
+> From <[https://social.technet.microsoft.com/Forums/en-US/a0d08e98-1fd6-42cf-b738-6ba3df082210/search-account-got-insufficient-sql-database-permissions-for-user-execute-permission-was-denied?forum=sharepointadmin](https://social.technet.microsoft.com/Forums/en-US/a0d08e98-1fd6-42cf-b738-6ba3df082210/search-account-got-insufficient-sql-database-permissions-for-user-execute-permission-was-denied?forum=sharepointadmin)>
+>
+> **Resolution of SharePoint Event ID 5214: EXECUTE permission was denied on the object �proc_putObjectTVP�, database �SharePoint_Config�**\
+> From <[http://sharepointpaul.blogspot.com/2013/09/resolution-of-sharepoint-event-id-5214.html](http://sharepointpaul.blogspot.com/2013/09/resolution-of-sharepoint-event-id-5214.html)>
+>
+> **EXECUTE permission was denied on the object 'proc_putObjectTVP'**\
+> From <[https://social.technet.microsoft.com/Forums/office/en-US/88c2c219-e1b0-4ed2-807a-267dba1a2c0b/execute-permission-was-denied-on-the-object-procputobjecttvp?forum=sharepointadmin](https://social.technet.microsoft.com/Forums/office/en-US/88c2c219-e1b0-4ed2-807a-267dba1a2c0b/execute-permission-was-denied-on-the-object-procputobjecttvp?forum=sharepointadmin)>
 
 ```PowerShell
 cls
@@ -1349,7 +1407,13 @@ cls
 
 ```PowerShell
 $appPoolCredential = Get-Credential "TECHTOOLBOX\s-web-intranet"
+```
 
+> **Note**
+>
+> When prompted, type the password for the service account.
+
+```PowerShell
 $appPoolAccount = New-SPManagedAccount -Credential $appPoolCredential
 
 $authProvider = New-SPAuthenticationProvider
@@ -1365,16 +1429,16 @@ New-SPWebApplication `
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **TT-SQL03**
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
 
-### -- Restore content database from SharePoint 2013
+### -- Restore content database from SharePoint 2016
 
 ```SQL
 RESTORE DATABASE [WSS_Content_ttweb]
-    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Backup\Full\WSS_Content_ttweb.bak'
+    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\Full\WSS_Content_ttweb.bak'
     WITH FILE = 1
-    , MOVE N'WSS_Content_ttweb' TO N'D:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\DATA\WSS_Content_ttweb.mdf'
-    , MOVE N'WSS_Content_ttweb_log' TO N'L:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Data\WSS_Content_ttweb_log.LDF'
+    , MOVE N'WSS_Content_ttweb' TO N'D:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\WSS_Content_ttweb.mdf'
+    , MOVE N'WSS_Content_ttweb_log' TO N'L:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Data\WSS_Content_ttweb_log.LDF'
     , NOUNLOAD, STATS = 5
 ```
 
@@ -1414,7 +1478,13 @@ cls
 
 ```PowerShell
 $appPoolCredential = Get-Credential "TECHTOOLBOX\s-web-my-team"
+```
 
+> **Note**
+>
+> When prompted, type the password for the service account.
+
+```PowerShell
 $appPoolAccount = New-SPManagedAccount -Credential $appPoolCredential
 
 $authProvider = New-SPAuthenticationProvider
@@ -1430,16 +1500,16 @@ New-SPWebApplication `
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **TT-SQL03**
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
 
-### -- Restore content database from SharePoint 2013
+### -- Restore content database from SharePoint 2016
 
 ```SQL
 RESTORE DATABASE [WSS_Content_Team1]
-    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Backup\Full\WSS_Content_Team1.bak'
+    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\Full\WSS_Content_Team1.bak'
     WITH FILE = 1
-    , MOVE N'WSS_Content_Team1' TO N'D:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\DATA\WSS_Content_Team1.mdf'
-    , MOVE N'WSS_Content_Team1_log' TO N'L:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Data\WSS_Content_Team1_log.LDF'
+    , MOVE N'WSS_Content_Team1' TO N'D:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\WSS_Content_Team1.mdf'
+    , MOVE N'WSS_Content_Team1_log' TO N'L:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Data\WSS_Content_Team1_log.LDF'
     , NOUNLOAD
     , STATS = 5
 ```
@@ -1493,16 +1563,16 @@ New-SPWebApplication `
 
 ---
 
-**SQL Server Management Studio** - Database Engine - **TT-SQL03**
+**SQL Server Management Studio** - Database Engine - **TT-SQL04**
 
-### -- Restore content database from SharePoint 2013
+### -- Restore content database from SharePoint 2016
 
 ```SQL
 RESTORE DATABASE [WSS_Content_MySites1]
-    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Backup\Full\WSS_Content_MySites.bak'
+    FROM DISK = N'Z:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup\Full\WSS_Content_MySites1.bak'
     WITH FILE = 1
-    , MOVE N'WSS_Content_MySites' TO N'D:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\DATA\WSS_Content_MySites1.mdf'
-    , MOVE N'WSS_Content_MySites_log' TO N'L:\Microsoft SQL Server\MSSQL14.MSSQLSERVER\MSSQL\Data\WSS_Content_MySites1_log.LDF'
+    , MOVE N'WSS_Content_MySites' TO N'D:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\WSS_Content_MySites1.mdf'
+    , MOVE N'WSS_Content_MySites_log' TO N'L:\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Data\WSS_Content_MySites1_log.LDF'
     , NOUNLOAD
     , STATS = 5
 ```
@@ -1548,26 +1618,196 @@ Set-SPProfileServiceApplication `
     -MySiteManagedPath sites
 ```
 
----
+```PowerShell
+cls
+```
 
-**TT-ADMIN02** - Run as administrator
+## # Configure SSL on web applications
+
+### # Create SSL certificates for web applications
+
+#### # Create certificate requests
+
+```PowerShell
+# Create certificate request for Central Administration (http://TT-SP02:22812)
+& "C:\NotBackedUp\Public\Toolbox\PowerShell\New-CertificateRequest.ps1" `
+    -Subject ("CN=spca02.technologytoolbox.com,OU=Informaton Technology," `
+        + "O=Technology Toolbox,L=Parker,S=CO,C=US") `
+    -SANs spca02.technologytoolbox.com
+
+# Create certificate request for intranet site (http://ttweb)
+& "C:\NotBackedUp\Public\Toolbox\PowerShell\New-CertificateRequest.ps1" `
+    -Subject ("CN=ttweb.technologytoolbox.com,OU=Informaton Technology," `
+        + "O=Technology Toolbox,L=Parker,S=CO,C=US") `
+    -SANs ttweb.technologytoolbox.com
+
+# Create certificate request for team sites (http://team)
+& "C:\NotBackedUp\Public\Toolbox\PowerShell\New-CertificateRequest.ps1" `
+    -Subject ("CN=team.technologytoolbox.com,OU=Informaton Technology," `
+        + "O=Technology Toolbox,L=Parker,S=CO,C=US") `
+    -SANs team.technologytoolbox.com
+
+# Create certificate request for personal (a.k.a. "My") sites (http://my)
+& "C:\NotBackedUp\Public\Toolbox\PowerShell\New-CertificateRequest.ps1" `
+    -Subject ("CN=my.technologytoolbox.com,OU=Informaton Technology," `
+        + "O=Technology Toolbox,L=Parker,S=CO,C=US") `
+    -SANs my.technologytoolbox.com
+```
+
+#### # Submit certificate requests to Certification Authority
+
+```PowerShell
+[Uri] $adcsUrl = [Uri] "https://cipher01.corp.technologytoolbox.com"
+
+Start-Process $adcsUrl.AbsoluteUri
+```
+
+> **Note**
+>
+> Copy the certificate request to the clipboard.
+
+**To submit the certificate request to an enterprise CA:**
+
+1. Start Internet Explorer, and browse to the Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
+2. On the **Welcome** page, click **Request a certificate**.
+3. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+4. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
+5. In the **Certificate Template** section, select the certificate template (**Technology Toolbox Web Server**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
+6. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
 
 ```PowerShell
 cls
 ```
 
-## # Delete VM checkpoint - "Before SharePoint Server 2016 configuration"
+#### # Import certificates into certificate store and then delete files
 
 ```PowerShell
-$vmHost = 'TT-HV05B'
-$vmName = 'TT-SP01'
+# Import certificate for Central Administration (http://TT-SP02:22812)
+$certFile = "C:\Users\setup-sharepoint\Downloads\certnew.cer"
+CertReq.exe -Accept $certFile
+Remove-Item $certFile
+
+# Import certificate for intranet site (http://ttweb)
+$certFile = "C:\Users\setup-sharepoint\Downloads\certnew (1).cer"
+CertReq.exe -Accept $certFile
+Remove-Item $certFile
+
+# Import certificate for team sites (http://team)
+$certFile = "C:\Users\setup-sharepoint\Downloads\certnew (2).cer"
+CertReq.exe -Accept $certFile
+Remove-Item $certFile
+
+# Import certificate for personal (a.k.a. "My") sites (http://my)
+$certFile = "C:\Users\setup-sharepoint\Downloads\certnew (3).cer"
+CertReq.exe -Accept $certFile
+Remove-Item $certFile
+```
+
+```PowerShell
+cls
+```
+
+### # Configure SSL on web applications
+
+#### # Add alternate access mappings (AAMs) for HTTPS
+
+```PowerShell
+Add-PSSnapin Microsoft.SharePoint.PowerShell
+
+# Add AAM for Central Administration (http://TT-SP02:22812)
+New-SPAlternateUrl `
+    -Url "https://spca02.technologytoolbox.com" `
+    -WebApplication "http://TT-SP02:22812" `
+    -Zone Internet
+
+# Add AAM for intranet site (http://ttweb)
+New-SPAlternateUrl `
+    -Url "https://ttweb.technologytoolbox.com" `
+    -WebApplication "http://ttweb" `
+    -Zone Internet
+
+# Add AAM for team sites (http://team)
+New-SPAlternateUrl `
+    -Url "https://team.technologytoolbox.com" `
+    -WebApplication "http://team" `
+    -Zone Internet
+
+# Add AAM for personal (a.k.a. "My") sites (http://my)
+New-SPAlternateUrl `
+    -Url "https://my.technologytoolbox.com" `
+    -WebApplication "http://my" `
+    -Zone Internet
+```
+
+```PowerShell
+cls
+```
+
+#### # Add HTTPS binding to sites in IIS
+
+```PowerShell
+function New-SslWebBinding(
+      [string] $WebsiteName,
+      [string] $HostHeader
+    )
+{
+    $cert = Get-ChildItem -Path Cert:\LocalMachine\My |
+      Where { $_.Subject -like "CN=$HostHeader,*" }
+
+    New-WebBinding `
+        -Name $WebsiteName `
+        -Protocol https `
+        -Port 443 `
+        -HostHeader $HostHeader `
+        -SslFlags 1 # SNI
+
+    $binding = Get-WebBinding -Name $WebsiteName -Protocol https |
+        Where-Object { $_.bindingInformation -eq "*:443:$HostHeader" }
+
+    $binding.AddSslCertificate($cert.Thumbprint, "My")
+}
+
+# Add HTTPS binding for Central Administration (http://TT-SP02:22812)
+New-SSlWebBinding `
+    -WebSiteName "SharePoint Central Administration v4" `
+    -HostHeader spca02.technologytoolbox.com
+
+# Add HTTPS binding for intranet site (http://ttweb)
+New-SSlWebBinding `
+    -WebSiteName "SharePoint - ttweb80" `
+    -HostHeader ttweb.technologytoolbox.com
+
+# Add HTTPS binding for team sites (http://team)
+New-SSlWebBinding `
+    -WebSiteName "SharePoint - team80" `
+    -HostHeader team.technologytoolbox.com
+
+# Add HTTPS binding for personal (a.k.a. "My") sites (http://my)
+New-SSlWebBinding `
+    -WebSiteName "SharePoint - my80" `
+    -HostHeader my.technologytoolbox.com
+```
+
+---
+
+**TT-ADMIN05** - Run as administrator
+
+```PowerShell
+cls
+```
+
+## # Delete VM checkpoint - "Before SharePoint Server 2019 configuration"
+
+```PowerShell
+$vmHost = 'TT-HV06E'
+$vmName = 'TT-SP02'
 
 Stop-VM -ComputerName $vmHost -VMName $vmName
 
 Remove-VMSnapshot `
     -ComputerName $vmHost `
     -VMName $vmName `
-    -Name 'Before SharePoint Server 2016 configuration'
+    -Name 'Before SharePoint Server 2019 configuration'
 
 # Wait a few seconds for merge to start...
 Start-Sleep -Seconds 5
@@ -1590,7 +1830,7 @@ Start-VM -ComputerName $vmHost -VMName $vmName
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -1599,13 +1839,13 @@ cls
 #### # Remove obsolete CName records for SharePoint sites
 
 ```PowerShell
-$names = @("my", "team", "ttweb")
+$names = @("my", "spca02", "team", "ttweb")
 
 $names |
     foreach {
         Remove-DnsServerResourceRecord `
-            -ComputerName TT-DC10 `
-            -ZoneName corp.technologytoolbox.com `
+            -ComputerName TT-DC12 `
+            -ZoneName technologytoolbox.com `
             -Name $_ `
             -RRType Cname `
             -Force
@@ -1615,13 +1855,24 @@ $names |
 #### # Add CName records for SharePoint sites
 
 ```PowerShell
+# Add records for "Internet" zone (e.g. https://my.technologytoolbox.com)
 $names |
     foreach {
         Add-DnsServerResourceRecordCName `
-            -ComputerName TT-DC10 `
+            -ComputerName TT-DC12 `
+            -ZoneName technologytoolbox.com `
+            -Name $_ `
+            -HostNameAlias TT-SP02.corp.technologytoolbox.com
+    }
+
+# Add records for "Default" zone (e.g. http://my)
+$names |
+    foreach {
+        Add-DnsServerResourceRecordCName `
+            -ComputerName TT-DC12 `
             -ZoneName corp.technologytoolbox.com `
             -Name $_ `
-            -HostNameAlias TT-SP01.corp.technologytoolbox.com
+            -HostNameAlias TT-SP02.corp.technologytoolbox.com
     }
 ```
 
@@ -1656,7 +1907,7 @@ Get-SPEnterpriseSearchServiceApplication |
 
 ---
 
-**TT-ADMIN02** - Run as administrator
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
@@ -1665,13 +1916,14 @@ cls
 ## # Delete VM checkpoint - "Baseline"
 
 ```PowerShell
-$vmHost = 'TT-HV05B'
-$vmName = 'TT-SP01'
+$vmHost = 'TT-HV06E'
+$vmName = 'TT-SP02'
 
 Remove-VMSnapshot `
     -ComputerName $vmHost `
     -VMName $vmName `
-    -Name 'Baseline'
+    -Name 'Baseline' `
+    -IncludeAllChildSnapshots
 
 # Wait a few seconds for merge to start...
 Start-Sleep -Seconds 5
@@ -1697,11 +1949,11 @@ cls
 ### # Install SCOM agent without Application Performance Monitoring (APM)
 
 ```PowerShell
-$installerPath = "\\TT-FS01\Products\Microsoft\System Center 2016\SCOM\Agent\AMD64" `
+$installerPath = "\\TT-FS01\Products\Microsoft\System Center 2019\SCOM\Agent\AMD64" `
     + "\MOMAgent.msi"
 
 $installerArguments = "MANAGEMENT_GROUP=HQ" `
-    + " MANAGEMENT_SERVER_DNS=TT-SCOM03" `
+    + " MANAGEMENT_SERVER_DNS=TT-SCOM01C" `
     + " ACTIONS_USE_COMPUTER_ACCOUNT=1" `
     + " NOAPM=1"
 
@@ -1713,95 +1965,52 @@ Start-Process `
 
 ### Approve manual agent install in Operations Manager
 
-**TODO** - Run as administrator
-
 ```PowerShell
 cls
 ```
 
-## # Enter a product key and activate Windows
+## # Install and configure Office Online Server
+
+### # Create binding between SharePoint 2019 and Office Online Server
 
 ```PowerShell
-slmgr /ipk {product key}
-```
+Add-PSSnapin Microsoft.SharePoint.PowerShell
 
-**Note:** When notified that the product key was set successfully, click **OK**.
-
-```Console
-slmgr /ato
+New-SPWOPIBinding -ServerName wac.technologytoolbox.com
 ```
 
 ```PowerShell
 cls
 ```
 
-## # Configure registry permissions to avoid errors with SharePoint timer jobs
-
-```PowerShell
-$identity = "$env:COMPUTERNAME\WSS_WPG"
-$registryPath = 'HKLM:SOFTWARE\Microsoft\Office Server\16.0'
-
-$acl = Get-Acl $registryPath
-$rule = New-Object System.Security.AccessControl.RegistryAccessRule(
-    $identity,
-    'ReadKey',
-    'ContainerInherit, ObjectInherit',
-    'None',
-    'Allow')
-
-$acl.SetAccessRule($rule)
-Set-Acl -Path $registryPath -AclObject $acl
-```
-
-### Reference
-
-Source: Microsoft-SharePoint Products-SharePoint Foundation\
-Event ID: 6398\
-Event Category: 12\
-User: TECHTOOLBOX\\s-sharepoint\
-Computer: POLARIS.corp.technologytoolbox.com\
-Event Description: The Execute method of job definition Microsoft.SharePoint.Publishing.Internal.PersistedNavigationTermSetSyncJobDefinition (ID ...) threw an exception. More information is included below.
-
-Requested registry access is not allowed.
-
-```PowerShell
-cls
-```
-
-## # Install and configure Office Web Apps
-
-### # Create the binding between SharePoint 2016 and Office Web Apps Server
-
-```PowerShell
-New-SPWOPIBinding -ServerName wac.fabrikam.com
-```
-
-```PowerShell
-cls
-```
-
-### # View the WOPI zone of SharePoint 2016
+### # View WOPI zone of SharePoint 2019
 
 ```PowerShell
 Get-SPWOPIZone
 ```
 
-### # Change the WOPI zone if necessary
+### # Change WOPI zone if necessary
 
 ```PowerShell
 Set-SPWOPIZone -zone "external-https"
 ```
 
-### Configure name resolution for Office Web Apps
+### Configure name resolution for Office Online Server
 
 ---
 
-**EXT-WAC02A** - Run as administrator
+**TT-WAC01** - Run as administrator
 
 ```PowerShell
+# HACK: We _should_ be able to use DNS for name resolution. However, the URLs
+# that are currently passed from SharePoint 2019 to Office Online Server are for
+# the "Default" zone (e.g. "http://my" instead of
+# "https://my.technologytoolbox.com"). To workaround this issue, add hostnames
+# to the C:\Windows\system32\drivers\etc\hosts file.
+
 C:\NotBackedUp\Public\Toolbox\PowerShell\Add-Hostnames.ps1 `
-    -IPAddress 192.168.10.37 `
-    -Hostnames POLARIS, my, team, ttweb
+    -IPAddress 10.0.15.169 `
+    -Hostnames TT-SP02, my, team, ttweb
 ```
 
 ---
@@ -1824,33 +2033,41 @@ Push-Location ("C:\Program Files\Common Files\microsoft shared" `
 Pop-Location
 ```
 
-### Reference
+> Reference:
+>
+> **Why I prefer PSCONFIGUI.EXE over PSCONFIG.EXE**\
+> From <[https://blogs.technet.microsoft.com/stefan_gossner/2015/08/20/why-i-prefer-psconfigui-exe-over-psconfig-exe/](https://blogs.technet.microsoft.com/stefan_gossner/2015/08/20/why-i-prefer-psconfigui-exe-over-psconfig-exe/)>
 
-**Why I prefer PSCONFIGUI.EXE over PSCONFIG.EXE**\
-From <[https://blogs.technet.microsoft.com/stefan_gossner/2015/08/20/why-i-prefer-psconfigui-exe-over-psconfig-exe/](https://blogs.technet.microsoft.com/stefan_gossner/2015/08/20/why-i-prefer-psconfigui-exe-over-psconfig-exe/)>
+---
 
-## Upgrade to Operations Manager 2019
+**TT-ADMIN05** - Run as administrator
 
 ```PowerShell
 cls
 ```
 
-### # Remove SCOM 2016 agent
+## # Disable setup account for SharePoint
 
 ```PowerShell
-msiexec /x `{742D699D-56EB-49CC-A04A-317DE01F31CD`}
+Disable-ADAccount -Identity setup-sharepoint
 ```
 
-### # Install SCOM agent
+---
+
+**TODO**
 
 ```PowerShell
-$msiPath = "\\TT-FS01\Products\Microsoft\System Center 2019\SCOM\agent\AMD64" `
-    + "\MOMAgent.msi"
-
-msiexec.exe /i $msiPath `
-    MANAGEMENT_GROUP=HQ `
-    MANAGEMENT_SERVER_DNS=TT-SCOM01C `
-    ACTIONS_USE_COMPUTER_ACCOUNT=1
+cls
 ```
 
-### Approve manual agent install in Operations Manager
+## # Enter a product key and activate Windows
+
+```PowerShell
+slmgr /ipk {product key}
+```
+
+**Note:** When notified the product key was set successfully, click **OK**.
+
+```Console
+slmgr /ato
+```
