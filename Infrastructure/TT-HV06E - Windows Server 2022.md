@@ -21,8 +21,7 @@ Thursday, February 13, 2026\
 
 > **Note**
 >
-> Join the **corp.technologytoolbox.com** domain and rename the computer to
-> **TT-HV06E**.
+> Join the **corp.technologytoolbox.com** domain and rename the computer to **TT-HV06E**.
 
 ---
 
@@ -217,8 +216,7 @@ New-NetIPAddress `
     -PrefixLength 24
 ```
 
-> **Note:** A default gateway is not configured on this interface, since it is
-> used exclusively for iSCSI storage.
+> **Note:** A default gateway is not configured on this interface, since it is used exclusively for iSCSI storage.
 
 ```PowerShell
 cls
@@ -250,8 +248,7 @@ New-NetIPAddress `
     -PrefixLength 24
 ```
 
-> **Note:** A default gateway is not configured on this interface, since it is
-> used exclusively for iSCSI storage.
+> **Note:** A default gateway is not configured on this interface, since it is used exclusively for iSCSI storage.
 
 ```PowerShell
 cls
@@ -1289,6 +1286,42 @@ Get-VM | where { $_.State -eq "Paused" } | Resume-VM
 ```PowerShell
 Resume-ClusterNode -Failback Immediate
 ```
+
+```PowerShell
+cls
+```
+
+## # Configure monitoring
+
+### # Install SCOM agent without Application Performance Monitoring (APM)
+
+```PowerShell
+$installerPath = "\\TT-FS01\Products\Microsoft\System Center 2019\SCOM" `
+    + "\Agent\AMD64\MOMAgent.msi"
+
+$installerArguments = "MANAGEMENT_GROUP=HQ" `
+    + " MANAGEMENT_SERVER_DNS=TT-SCOM01C" `
+    + " ACTIONS_USE_COMPUTER_ACCOUNT=1" `
+    + " NOAPM=1"
+
+Start-Process `
+    -FilePath msiexec.exe `
+    -ArgumentList "/i `"$installerPath`" $installerArguments" `
+    -Wait
+```
+
+> **Important**
+>
+> 1. On the **Agent Setup Options** step, select the **Connect the agent to System Center Operations Manager** checkbox.
+> 1. On the **Microsoft Update** step, select **Use Microsoft Update when I check for updates (recommended)**.
+
+### Approve manual agent install in Operations Manager
+
+### Configure SCOM agent for failover cluster node
+
+#### Enable agent proxy
+
+In the **Agent Properties** window, on the **Security** tab, select **Allow this agent to act as a proxy and discover managed objects on other computers** and then click **OK**.
 
 **TODO:**
 
