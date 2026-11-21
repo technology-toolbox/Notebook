@@ -2574,6 +2574,11 @@ Import-Module -Name PSPKI
 
 Get-CertificationAuthority |
     Remove-AdcsDatabaseRow `
+        -Filter ExpiredCerts `
+        -RemoveBefore $((Get-Date).AddMonths(-6))
+
+Get-CertificationAuthority |
+    Remove-AdcsDatabaseRow `
         -Filter ExpiredFailedPending `
         -RemoveBefore $((Get-Date).AddMonths(-6))
 ```
