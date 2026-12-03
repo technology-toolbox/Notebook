@@ -5,6 +5,7 @@
     }
   },
   "ignores": [
-    ".agents/**/*.md"
+    ".agents/**/*.md",
+    ".obsidian/**/*.md"
   ]
 }
