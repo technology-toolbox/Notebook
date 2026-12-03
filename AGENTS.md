@@ -14,6 +14,17 @@ There is no manifest, lockfile, build/test/lint config, CI, or application code;
 - `Scripts/Fix Note Timestamps.ps1` recursively rewrites every `.md` file under the repository, adding a backslash to a parseable date on line 3. Do not run it casually.
 - `package.json` has no build, lint, or real test workflow: `npm test` is a placeholder that exits with an error. Prettier 3.4.2 is the only dev dependency; if needed, run it only on intentionally edited files (`npx prettier --check <file>` / `--write <file>`).
 
+## Obsidian notes
+
+For Markdown notes outside `.agents/`, apply these rules when creating or revising a note:
+
+- Do not use an H1 heading; the filename is the note title. Start with a short introductory paragraph or, when useful, an H2 heading.
+- Use standard Markdown for formatting, lists, tables, quotes, and code blocks. Label fenced code blocks with a language.
+- Link to known notes with Obsidian wiki links (`[[Note name]]` or `[[Note name|display text]]`). Do not invent links to uncertain or nonexistent notes; flag uncertain references instead.
+- Use ordinary Markdown links for external websites and resources.
+- Keep headings concise and hierarchical: use H2 for main sections and H3 for subsections; do not skip heading levels.
+- Write clearly and concisely, preserving important details without adding unsupported facts.
+
 ## Git
 
 - Keep commits scoped to the notes/files you changed; messages are short and descriptive.
