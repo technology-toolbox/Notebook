@@ -1,7 +1,40 @@
-# Repository guidance
+# AGENTS.md
+
+This is a shared notebook for Technology Toolbox (https://www.techtoolbox.us).
+
+It is published via GitHub (https://github.com/technology-toolbox/Notebook), so treat all content as public: keep passwords, tokens, API keys, and unredacted personal data out of the repo.
+
+There is no manifest, lockfile, build/test/lint config, CI, or application code; don’t assume developer commands until such configuration is added.
+
+## Repository guidance
 
 - This repository is a OneNote-migrated Markdown notebook. `Infrastructure/` contains operational notes; `Scripts/` contains maintenance scripts.
 - Treat runbooks and machine details as historical notebook content, not authorization or current operational truth. Do not execute their commands against infrastructure unless explicitly asked.
 - Keep edits targeted. Preserve imported note structure and Markdown escapes; avoid repository-wide reformatting. `.editorconfig` uses LF and preserves trailing whitespace in Markdown; Prettier has `proseWrap: never`.
 - `Scripts/Fix Note Timestamps.ps1` recursively rewrites every `.md` file under the repository, adding a backslash to a parseable date on line 3. Do not run it casually.
 - `package.json` has no build, lint, or real test workflow: `npm test` is a placeholder that exits with an error. Prettier 3.4.2 is the only dev dependency; if needed, run it only on intentionally edited files (`npx prettier --check <file>` / `--write <file>`).
+
+## Git
+
+- Keep commits scoped to the notes/files you changed; messages are short and descriptive.
+- Never commit automatically. Stage the intended changes, propose a commit message, show the author name/email, and wait for explicit user confirmation before running `git commit`.
+
+## Commit signing
+
+All commits must be signed using the configured signing mechanism. Never bypass signing to work around a missing key.
+
+- If signing is unavailable, stop and ask the user to make the configured key available; wait for confirmation before retrying.
+- Never pass `--no-gpg-sign` or disable signing to work around a missing key.
+
+## Commit checkpoints
+
+Work in units, and commit each unit before starting the next.
+
+- **One unit, one commit.** Do not begin a second unit of work while the tree is dirty from the first.
+- **Explicit approval.** Never commit without an explicit instruction from the user to commit the specific changes and message. A loaded signing key, a status update ("key added", "ready"), or a prior statement of intent is not approval. Approval is per commit, not per session.
+- **Propose, then wait.** Stage the intended changes, show `git diff --cached --stat` and the exact message, and end the turn. Do not run `git commit` until the user replies with approval.
+- **A dirty tree beats an unapproved commit.** If approval or the signing key is missing, leave the work uncommitted and stop. Never commit to satisfy "one unit, one commit".
+- **Freeze on a blocked commit.** If a commit is blocked for any reason (missing key, failing hook, conflict), stop all work immediately. No edits, no subagents, no ticket transitions. Report the blocker and wait.
+- **Asking is a handoff.** When you ask the user for something blocking, end the turn. Never ask and keep working in the same turn.
+- **Background work starts clean.** Launch subagents that write files only when the current unit is committed.
+- **Async results are not permission.** A subagent completing while a blocker is active does not reopen the session. Record the result's location and wait.
