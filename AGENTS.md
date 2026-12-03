@@ -1,15 +1,15 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-03T11:49:46-07:00
+modified: 2026-12-03T16:29:19-07:00
 ---
 
-# AGENTS.md
+## Introduction
 
-This is a shared notebook for Technology Toolbox (https://www.techtoolbox.us).
+This is a shared notebook for Technology Toolbox (<https://www.techtoolbox.us>).
 
-It is published via GitHub (https://github.com/technology-toolbox/Notebook), so treat all content as public: keep passwords, tokens, API keys, and unredacted personal data out of the repo.
+It is published via GitHub (<https://github.com/technology-toolbox/Notebook>), so treat all content as public: keep passwords, tokens, API keys, and unredacted personal data out of the repo.
 
-There is no manifest, lockfile, build/test/lint config, CI, or application code; don’t assume developer commands until such configuration is added.
+There is no manifest, lockfile, build/test/lint config, CI, or application code; don't assume developer commands until such configuration is added.
 
 ## Repository guidance
 
