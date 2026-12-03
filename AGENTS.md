@@ -38,3 +38,17 @@ Work in units, and commit each unit before starting the next.
 - **Asking is a handoff.** When you ask the user for something blocking, end the turn. Never ask and keep working in the same turn.
 - **Background work starts clean.** Launch subagents that write files only when the current unit is committed.
 - **Async results are not permission.** A subagent completing while a blocker is active does not reopen the session. Record the result's location and wait.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked in this repo's GitHub Issues via `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the five default triage labels. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+This is a single-context repo; use the root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
