@@ -32,6 +32,7 @@ All commits must be signed using the configured signing mechanism. Never bypass 
 Work in units, and commit each unit before starting the next.
 
 - **One unit, one commit.** Do not begin a second unit of work while the tree is dirty from the first.
+- **Preserve staged/unstaged separation.** Once a file has staged changes, leave later edits to it unstaged for user review; do not re-stage them automatically. Treat any unstaged or untracked changes alongside a staged unit as a dirty, unfinished unit: stop and report rather than staging, committing, or starting another unit. A commit proposal covers only the exact staged diff; if that diff changes, propose it again and wait for approval.
 - **Explicit approval.** Never commit without an explicit instruction from the user to commit the specific changes and message. A loaded signing key, a status update ("key added", "ready"), or a prior statement of intent is not approval. Approval is per commit, not per session.
 - **Propose, then wait.** Stage the intended changes, show `git diff --cached --stat` and the exact message, and end the turn. Do not run `git commit` until the user replies with approval.
 - **A dirty tree beats an unapproved commit.** If approval or the signing key is missing, leave the work uncommitted and stop. Never commit to satisfy "one unit, one commit".
