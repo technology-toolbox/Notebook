@@ -1,5 +1,3 @@
-# EXT-FOOBAR2
-
 Tuesday, May 1, 2018\
 5:41 AM
 

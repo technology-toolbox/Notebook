@@ -1,5 +1,3 @@
-# ADFS Rebuild
-
 Tuesday, April 3, 2018\
 11:03 AM
 

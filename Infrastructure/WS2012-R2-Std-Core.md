@@ -1,5 +1,3 @@
-# WS2012-R2-Std-Core
-
 Thursday, February 2, 2017\
 8:04 AM
 

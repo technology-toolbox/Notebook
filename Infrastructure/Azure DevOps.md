@@ -1,5 +1,3 @@
-# Azure DevOps
-
 Wednesday, March 20, 2019\
 1:39 PM
 

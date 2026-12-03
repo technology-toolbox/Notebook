@@ -1,5 +1,3 @@
-# FOOBAR21 - Windows 10 Enterprise (x64)
-
 Thursday, June 20, 2019\
 5:12 AM
 

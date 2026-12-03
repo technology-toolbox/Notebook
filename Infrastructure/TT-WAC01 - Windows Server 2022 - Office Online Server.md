@@ -1,5 +1,3 @@
-# TT-WAC01 - Windows Server 2022 / Office Online Server
-
 Friday, November 13, 2026\
 1:20 PM
 

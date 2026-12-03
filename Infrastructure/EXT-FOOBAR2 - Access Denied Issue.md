@@ -1,5 +1,3 @@
-# Access Denied Issue
-
 Sunday, September 24, 2017\
 7:52 AM
 

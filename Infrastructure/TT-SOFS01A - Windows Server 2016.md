@@ -1,5 +1,3 @@
-# TT-SOFS01A - Windows Server 2016
-
 Tuesday, January 31, 2017\
 5:04 AM
 

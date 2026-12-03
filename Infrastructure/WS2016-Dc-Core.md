@@ -1,5 +1,3 @@
-# WS2016-Dc-Core
-
 Saturday, January 14, 2017\
 1:29 PM
 

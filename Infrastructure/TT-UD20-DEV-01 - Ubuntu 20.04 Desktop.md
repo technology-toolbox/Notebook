@@ -1,5 +1,3 @@
-# TT-UD20-DEV-01 - Ubuntu 20.04 Desktop
-
 Friday, May 15, 2020\
 7:55 AM
 

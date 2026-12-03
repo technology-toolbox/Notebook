@@ -1,5 +1,3 @@
-# Network Issue
-
 Tuesday, November 20, 2018\
 7:19 AM
 

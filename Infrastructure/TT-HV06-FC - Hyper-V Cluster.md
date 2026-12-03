@@ -1,5 +1,3 @@
-# TT-HV06-FC - Hyper-V Cluster
-
 Tuesday, January 14, 2025\
 9:16 AM
 

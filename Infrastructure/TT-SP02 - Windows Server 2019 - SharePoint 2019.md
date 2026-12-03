@@ -1,5 +1,3 @@
-# TT-SP02 - Windows Server 2022 / SharePoint 2019
-
 Tuesday, November 10, 2026\
 9:19 AM
 

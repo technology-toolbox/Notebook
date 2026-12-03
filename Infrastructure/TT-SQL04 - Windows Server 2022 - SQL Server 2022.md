@@ -1,5 +1,3 @@
-# TT-SQL04 - Windows Server 2022 / SQL Server 2022
-
 Monday, November 9, 2026\
 9:33 AM
 

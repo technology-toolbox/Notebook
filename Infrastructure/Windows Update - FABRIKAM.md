@@ -1,5 +1,3 @@
-# Windows Update - FABRIKAM
-
 Saturday, January 11, 2014\
 7:56 AM
 

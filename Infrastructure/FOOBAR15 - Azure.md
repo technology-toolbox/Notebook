@@ -1,5 +1,3 @@
-# FOOBAR15 - Azure
-
 Wednesday, February 25, 2015\
 6:16 AM
 

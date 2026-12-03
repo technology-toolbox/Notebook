@@ -1,5 +1,3 @@
-# Azure Dev/Test
-
 Friday, March 15, 2019\
 6:29 AM
 

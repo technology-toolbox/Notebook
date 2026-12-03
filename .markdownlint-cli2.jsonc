@@ -1,4 +1,9 @@
 {
+  "config": {
+    "MD041": {
+      "level": 2
+    }
+  },
   "ignores": [
     ".agents/**/*.md"
   ]

@@ -1,5 +1,3 @@
-# EXT-WIN8
-
 Tuesday, March 03, 2015\
 10:20 AM
 

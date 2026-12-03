@@ -1,5 +1,3 @@
-# TT-SQL01C - Windows Server 2019
-
 Sunday, January 19, 2025\
 11:48 AM
 

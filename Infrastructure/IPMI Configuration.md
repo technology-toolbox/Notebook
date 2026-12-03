@@ -1,5 +1,3 @@
-# IPMI Configuration
-
 Thursday, April 5, 2018\
 5:41 PM
 

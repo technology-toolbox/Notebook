@@ -1,5 +1,3 @@
-# TT-HV03 - Windows Server 2016
-
 Monday, January 30, 2017\
 4:39 PM
 

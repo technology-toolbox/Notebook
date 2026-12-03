@@ -1,5 +1,3 @@
-# EXT-SEQ02 - Ubuntu 18.04 Server
-
 Saturday, March 7, 2020\
 9:25 AM
 

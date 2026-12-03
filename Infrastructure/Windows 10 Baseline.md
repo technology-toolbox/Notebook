@@ -1,5 +1,3 @@
-# Windows 10 Baseline
-
 Monday, November 13, 2017\
 5:32 AM
 

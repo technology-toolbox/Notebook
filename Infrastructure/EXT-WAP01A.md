@@ -1,5 +1,3 @@
-# EXT-WAP01A
-
 Tuesday, January 24, 2017\
 5:49 AM
 

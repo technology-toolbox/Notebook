@@ -1,5 +1,3 @@
-# Replace Production VM network
-
 Tuesday, August 14, 2018\
 10:24 AM
 

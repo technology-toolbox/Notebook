@@ -1,5 +1,3 @@
-# TT-UD18-DEV-04 - Ubuntu 18.04 Desktop
-
 Tuesday, May 7, 2019\
 4:55 PM
 

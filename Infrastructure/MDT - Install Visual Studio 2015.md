@@ -1,5 +1,3 @@
-# VS2015
-
 Thursday, November 9, 2017\
 8:11 AM
 

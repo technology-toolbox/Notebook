@@ -1,5 +1,3 @@
-# TT-MDT-DEV2
-
 Friday, August 30, 2019\
 7:21 AM
 

@@ -1,5 +1,3 @@
-# Windows Update Slots
-
 Tuesday, January 23, 2018\
 11:33 AM
 

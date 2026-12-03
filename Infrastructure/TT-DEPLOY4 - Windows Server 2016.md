@@ -1,5 +1,3 @@
-# TT-DEPLOY4 - Windows Server 2016
-
 Friday, November 17, 2017\
 6:08 AM
 

@@ -1,5 +1,3 @@
-# WIN7-TEST2 - Microsoft bloat
-
 Friday, March 13, 2015\
 11:54 AM
 

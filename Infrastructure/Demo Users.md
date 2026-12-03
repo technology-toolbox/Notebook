@@ -1,5 +1,3 @@
-# Demo Users
-
 Wednesday, September 26, 2018\
 5:11 PM
 

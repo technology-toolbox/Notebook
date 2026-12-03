@@ -1,5 +1,3 @@
-# DPM Memory Issue
-
 Saturday, December 30, 2017\
 7:29 AM
 

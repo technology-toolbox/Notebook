@@ -1,5 +1,3 @@
-# Refresh from PROD
-
 Wednesday, February 14, 2018\
 7:23 AM
 

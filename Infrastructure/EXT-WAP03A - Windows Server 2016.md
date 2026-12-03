@@ -1,5 +1,3 @@
-# EXT-WAP03A - Windows Server 2016
-
 Thursday, March 29, 2018\
 1:27 PM
 
