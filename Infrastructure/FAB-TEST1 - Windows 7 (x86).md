@@ -1,5 +1,7 @@
-Tuesday, May 12, 2015\
-6:28 PM
+---
+created: 2015-05-12T18:28:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ```PowerShell
 cls

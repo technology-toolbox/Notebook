@@ -1,3 +1,8 @@
+---
+created: 2026-11-14T16:28:48-07:00
+modified: 2026-11-14T16:28:48-07:00
+---
+
 Technology Toolbox currently manages four Active Directory forests/domains:
 
 ![Active Directory forests](https://assets.techtoolbox.us/blog/jjameson/Images/Infrastructure/Active-Directory-forests-750x175.png)

@@ -1,3 +1,8 @@
+---
+created: 2026-12-03T09:41:48-07:00
+modified: 2026-12-03T09:45:04-07:00
+---
+
 # Issue tracker: GitHub
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.

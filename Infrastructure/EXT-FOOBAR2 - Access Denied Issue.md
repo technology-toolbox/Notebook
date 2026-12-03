@@ -1,5 +1,7 @@
-Sunday, September 24, 2017\
-7:52 AM
+---
+created: 2017-09-24T07:52:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ```PowerShell
 Enable-SharePointCmdlets

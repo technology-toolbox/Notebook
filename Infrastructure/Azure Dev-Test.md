@@ -1,5 +1,7 @@
-Friday, March 15, 2019\
-6:29 AM
+---
+created: 2019-03-15T06:29:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## Install the Azure PowerShell module
 

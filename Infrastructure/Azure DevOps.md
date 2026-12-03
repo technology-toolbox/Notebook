@@ -1,5 +1,7 @@
-Wednesday, March 20, 2019\
-1:39 PM
+---
+created: 2019-03-20T13:39:00-06:00
+modified: 2024-12-08T18:21:09-07:00
+---
 
 ## Create and configure project
 

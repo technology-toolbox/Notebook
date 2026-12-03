@@ -1,5 +1,7 @@
-Tuesday, August 14, 2018\
-10:24 AM
+---
+created: 2018-08-14T10:24:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ```PowerShell
 cls

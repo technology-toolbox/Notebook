@@ -1,5 +1,7 @@
-Wednesday, August 14, 2019\
-10:34 AM
+---
+created: 2019-08-14T10:34:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## Reference
 

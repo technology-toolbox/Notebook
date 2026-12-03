@@ -1,3 +1,8 @@
+---
+created: 2026-12-03T09:41:48-07:00
+modified: 2026-12-03T09:45:04-07:00
+---
+
 # Triage Labels
 
 The skills speak in terms of five canonical triage roles. This file maps those roles to the actual label strings used in this repo's issue tracker.

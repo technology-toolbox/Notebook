@@ -1,5 +1,7 @@
-Tuesday, March 03, 2015\
-10:20 AM
+---
+created: 2015-03-03T10:20:00-07:00
+modified: 2026-01-23T16:11:32-07:00
+---
 
 Error trying to remote PowerShell from EXT-DC03:
 

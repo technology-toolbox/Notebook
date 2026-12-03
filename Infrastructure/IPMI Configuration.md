@@ -1,5 +1,7 @@
-Thursday, April 5, 2018\
-5:41 PM
+---
+created: 2018-04-05T17:41:00-06:00
+modified: 2024-12-08T18:21:09-07:00
+---
 
 | Server | Motherboard S/N | BMC MAC Address | Switch Port | IP Address | URL |
 | --- | --- | --- | --- | --- | --- |

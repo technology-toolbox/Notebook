@@ -1,5 +1,7 @@
-Thursday, December 6, 2018\
-4:16 AM
+---
+created: 2018-12-06T04:16:00-07:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## Settings
 

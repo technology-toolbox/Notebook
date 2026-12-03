@@ -1,5 +1,7 @@
-Friday, July 31, 2015\
-3:12 PM
+---
+created: 2015-07-31T15:12:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## # Create virtual machine (WIN7-TEST1)
 

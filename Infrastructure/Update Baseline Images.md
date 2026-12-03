@@ -1,5 +1,7 @@
-Tuesday, June 12, 2018\
-8:14 AM
+---
+created: 2018-06-12T08:14:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## Build baseline images
 

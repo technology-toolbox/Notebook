@@ -1,5 +1,7 @@
-Tuesday, September 12, 2017\
-4:15 PM
+---
+created: 2017-09-12T16:15:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## Decrypt configuration file
 

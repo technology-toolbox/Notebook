@@ -1,5 +1,7 @@
-Monday, April 4, 2016\
-5:30 AM
+---
+created: 2016-04-04T05:30:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## Change administrator password
 

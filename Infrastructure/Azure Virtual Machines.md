@@ -1,5 +1,7 @@
-Friday, June 05, 2015\
-5:26 AM
+---
+created: 2015-06-05T05:26:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## # Start VMs - sync
 

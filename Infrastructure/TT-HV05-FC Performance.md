@@ -1,5 +1,7 @@
-Friday, March 9, 2018\
-5:57 AM
+---
+created: 2018-03-09T05:57:00-07:00
+modified: 2026-01-23T16:11:32-07:00
+---
 
 ```Console
 del '\\TT-HV05B\C$\NotBackedUp\Products' -Recurse

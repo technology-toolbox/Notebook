@@ -1,5 +1,7 @@
-Tuesday, January 23, 2018\
-11:33 AM
+---
+created: 2018-01-23T11:33:00-07:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ```PowerShell
 Function CreateResultObject([string] $ComputerName, [string] $Slot)

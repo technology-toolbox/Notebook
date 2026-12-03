@@ -1,5 +1,7 @@
-Wednesday, February 25, 2015\
-6:16 AM
+---
+created: 2015-02-25T06:16:00-07:00
+modified: 2026-01-23T16:11:32-07:00
+---
 
 Standard A4 VM - 8 CPU, 14 GB
 

@@ -1,5 +1,7 @@
-Thursday, May 11, 2017\
-2:40 PM
+---
+created: 2017-05-11T14:40:00-06:00
+modified: 2024-12-08T18:10:20-07:00
+---
 
 ## Reference
 

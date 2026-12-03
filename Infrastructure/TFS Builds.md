@@ -1,5 +1,7 @@
-Wednesday, April 4, 2018\
-11:13 AM
+---
+created: 2018-04-04T11:13:00-06:00
+modified: 2024-12-08T18:21:09-07:00
+---
 
 ## Configure build definition for team project
 

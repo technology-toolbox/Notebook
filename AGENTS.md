@@ -1,3 +1,8 @@
+---
+created: 2026-12-03T09:28:30-07:00
+modified: 2026-12-03T11:49:46-07:00
+---
+
 # AGENTS.md
 
 This is a shared notebook for Technology Toolbox (https://www.techtoolbox.us).
@@ -23,6 +28,11 @@ For Markdown notes outside `.agents/`, apply these rules when creating or revisi
 - Use ordinary Markdown links for external websites and resources.
 - Keep headings concise and hierarchical: use H2 for main sections and H3 for subsections; do not skip heading levels.
 - Write clearly and concisely, preserving important details without adding unsupported facts.
+
+## Markdown metadata
+
+- Every Markdown file outside `.agents/` must begin with YAML frontmatter containing `created` and `modified`, in that order and before any other properties. Use RFC 3339 timestamps in Denver local time with the correct UTC offset (`-07:00` or `-06:00`).
+- Preserve `created` after file creation and update `modified` whenever the file changes.
 
 ## Git
 
