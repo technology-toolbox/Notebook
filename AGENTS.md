@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-04T07:46:06-07:00
+modified: 2026-12-04T08:27:02-07:00
 ---
 
 ## Introduction
@@ -37,7 +37,7 @@ For Markdown notes outside `.agents/` and `.obsidian/`, apply these rules when c
 
 ## Git
 
-- Keep commits scoped to the notes/files you changed; messages are short and descriptive.
+- Keep commits scoped to the notes/files you changed. Use short, descriptive commit messages in sentence case; omit conventional-commit prefixes like `docs:` by default.
 - Never commit automatically. Stage the intended changes, propose a commit message, show the author name/email, and wait for explicit user confirmation before running `git commit`.
 - **AI co-authorship.** For every commit containing AI-generated or AI-assisted changes, append a `Co-authored-by` trailer that identifies the coding agent, its co-author email, and the LLM model, following the repository's established trailer format (for example: `Co-authored-by: <agent name> <agent email> using <model>`). Resolve these values from active-session/runtime metadata or verified repository commit metadata; do not hard-code a specific agent, email, or model in this file, and do not guess. If any value cannot be verified, ask the user before proposing the commit.
 
