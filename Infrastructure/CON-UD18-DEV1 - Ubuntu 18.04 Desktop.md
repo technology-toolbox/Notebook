@@ -1,6 +1,6 @@
 ---
 created: 2020-03-07T09:25:00-07:00
-modified: 2024-12-08T18:21:09-07:00
+modified: 2026-12-04T08:01:13-07:00
 ---
 
 ```Text
@@ -384,7 +384,7 @@ sudo apt install \
 
 > **Note**
 >
-> The default home directory path (specified by the **fallback_homedir** setting in **/etc/sssd/sssd.conf**) is **/home/%u@%d** (e.g. **/home/jjameson-admin@corp.contoso.com**). To create home directories under a "domain" directory (e.g. **/home/corp.contoso.com/jjameson-admin**), the **default-home** setting is specified in **/etc/realmd.conf** prior to joining the Active Directory domain.
+> The default home directory path (specified by the **fallback_homedir** setting in **/etc/sssd/sssd.conf**) is **/home/%u@%d** (e.g. **</home/jjameson-admin@corp.contoso.com>**). To create home directories under a "domain" directory (e.g. **/home/corp.contoso.com/jjameson-admin**), the **default-home** setting is specified in **/etc/realmd.conf** prior to joining the Active Directory domain.
 
 ```Shell
 clear

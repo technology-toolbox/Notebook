@@ -1,6 +1,6 @@
 ---
 created: 2018-03-26T13:50:00-06:00
-modified: 2024-12-08T18:10:20-07:00
+modified: 2026-12-04T08:01:11-07:00
 ---
 
 ```Text
@@ -865,7 +865,7 @@ Recurs every: <strong>1</strong> week on</p>
 <p><strong>File age:</strong></p>
 <ul>
 <li><strong>Delete files based on the age of the file at task run time</strong></li>
-<li><strong>Delete files older than the following: 2  Week(s)</strong></li>
+<li><strong>Delete files older than the following: 2 Week(s)</strong></li>
 </ul>
 <p><strong>Second Task (Remove Transaction Log Backups)</strong></p>
 <p><strong>Delete files of the following type:</strong></p>
@@ -885,7 +885,7 @@ Recurs every: <strong>1</strong> week on</p>
 <p><strong>File age:</strong></p>
 <ul>
 <li><strong>Delete files based on the age of the file at task run time</strong></li>
-<li><strong>Delete files older than the following: 2  Week(s)</strong></li>
+<li><strong>Delete files older than the following: 2 Week(s)</strong></li>
 </ul>
 <p><strong>Third Task (History Cleanup Task)</strong></p>
 <p><strong>Historical data to delete:</strong></p>

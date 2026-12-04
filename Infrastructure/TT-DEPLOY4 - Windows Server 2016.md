@@ -1,6 +1,6 @@
 ---
 created: 2017-11-17T06:08:00-07:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:10-07:00
 ---
 
 ```Text
@@ -4548,7 +4548,7 @@ Pop-Location
 
 ## Upgrade Windows Assessment and Deployment Kit (Windows ADK) for Windows 10
 
-### Uninstall previous verson of Windows ADK for Windows 10
+### Uninstall previous version of Windows ADK for Windows 10
 
 ```PowerShell
 cls

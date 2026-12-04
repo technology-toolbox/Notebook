@@ -1,6 +1,6 @@
 ---
 created: 2019-11-27T14:17:00-07:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:09-07:00
 ---
 
 ```Text
@@ -925,7 +925,6 @@ GO
       > The specified url may have been reserved by another product.
 
    1. Click **OK**.
-
 1. In the navigation pane, click **Database**.
 1. In the **Report Server Database** pane, click **Change Database**.
 1. In the **Report Server Database Configuration Wizard** window:
@@ -948,7 +947,6 @@ GO
        > The specified url may have been reserved by another product.
 
     1. Click **OK**.
-
 1. In the navigation pane, click **Encryption Keys**.
 1. In the **Encryption Keys** pane, click **Restore**.
 1. In the **Restore Encryption Key** window:

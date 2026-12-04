@@ -1,6 +1,6 @@
 ---
 created: 2017-07-05T08:21:00-06:00
-modified: 2024-12-08T18:10:20-07:00
+modified: 2026-12-04T08:01:13-07:00
 ---
 
 ```Console
@@ -643,7 +643,7 @@ $tokenIssuer.Update()
 
 [https://client-local-2.securitasinc.com/\_layouts/Securitas/EditProfile.aspx](https://client-local-2.securitasinc.com/_layouts/Securitas/EditProfile.aspx)
 
-Branch Manager: **smasters@technologytoolbox.com**\
+Branch Manager: **<smasters@technologytoolbox.com>**\
 TrackTik username:** opanduro2m**
 
 ##### HACK: Update TrackTik password for Angela.Parks

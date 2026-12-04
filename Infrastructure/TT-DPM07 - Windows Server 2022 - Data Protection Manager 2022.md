@@ -1,6 +1,6 @@
 ---
 created: 2025-01-15T08:17:00-07:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:09-07:00
 ---
 
 ```Text
@@ -628,7 +628,6 @@ cls
       > Report Server Web Service is not configured. Default values have been provided to you. To accept these defaults simply press the Apply button, else change them and then press Apply.
 
    1. Click **Apply**.
-
 1. In the navigation pane, click **Database**.
 1. In the **Report Server Database** pane, click **Change Database**.
 1. In the **Report Server Database Configuration Wizard** window:
@@ -645,7 +644,6 @@ cls
        > The Web Portal virtual directory name is not configured. To configure the directory, enter a name or use the default value that is provided, and then click Apply.
 
     1. Click **Apply**.
-
 1. In the navigation pane, click **E-mail Settings**.
 1. In the **E-mail Settings**:
     1. In the **Sender Address** box, type **<s-backup@technologytoolbox.com>**.

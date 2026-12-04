@@ -1,6 +1,6 @@
 ---
 created: 2017-11-02T07:24:00-06:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:08-07:00
 ---
 
 ```Text
@@ -344,7 +344,7 @@ Click **LAUNCH**.
 cls
 ```
 
-### # Install TFS Integation Tools
+### # Install TFS Integration Tools
 
 ```PowerShell
 $msiPath = "\\TT-FS01\Public\Download\Microsoft" `

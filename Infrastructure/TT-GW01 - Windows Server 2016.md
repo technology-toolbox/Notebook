@@ -1,6 +1,6 @@
 ---
 created: 2017-02-01T17:36:00-07:00
-modified: 2024-12-08T18:10:20-07:00
+modified: 2026-12-04T08:01:09-07:00
 ---
 
 ```Text
@@ -193,7 +193,7 @@ Invoke-Command -ComputerName $vmName -ScriptBlock $scriptBlock
 
 ## Configure networking
 
-### Login as fabric adminstrator
+### Login as fabric administrator
 
 ```Console
 PowerShell
@@ -252,7 +252,7 @@ Start-VM -ComputerName $vmHost -Name $vmName
 
 ---
 
-#### Login as fabric adminstrator
+#### Login as fabric administrator
 
 ```Console
 PowerShell

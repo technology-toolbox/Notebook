@@ -1,6 +1,6 @@
 ---
 created: 2018-07-02T11:20:00-06:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:10-07:00
 ---
 
 ```Text
@@ -257,7 +257,7 @@ On the **Software Selections** step:
 ### Disable background apps
 
 1. Open **Windows Settings**.
-1. In the **Windows Setttings** window, select **Privacy**.
+1. In the **Windows Settings** window, select **Privacy**.
 1. On the **Privacy** page, select **Background apps**.
 1. On the **Background apps** page, disable the following apps from running in the background:
    - **3D Viewer**
@@ -1629,7 +1629,7 @@ slmgr /ato
 ### Disable background apps
 
 1. Open **Windows Settings**.
-1. In the **Windows Setttings** window, select **Privacy**.
+1. In the **Windows Settings** window, select **Privacy**.
 1. On the **Privacy** page, select **Background apps**.
 1. On the **Background apps** page, disable the following apps from running in the background:
    - **3D Viewer**

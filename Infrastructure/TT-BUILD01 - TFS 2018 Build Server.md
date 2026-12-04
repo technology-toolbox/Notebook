@@ -1,6 +1,6 @@
 ---
 created: 2018-04-04T06:26:00-06:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:10-07:00
 ---
 
 ```Text
@@ -459,7 +459,7 @@ C:\NotBackedUp\Public\Toolbox\PowerShell\Add-PathFolders.ps1 `
 >    1. Select **Use the native Windows Secure Channel library**.
 >    1. Click **Next**.
 
-##### Configure Git to use https:// URLs (instead of git:// URLS)
+##### Configure Git to use https:// URLs (instead of <git://> URLS)
 
 (skipped)
 

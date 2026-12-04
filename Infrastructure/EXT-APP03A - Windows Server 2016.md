@@ -1,6 +1,6 @@
 ---
 created: 2018-03-26T16:03:00-06:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:13-07:00
 ---
 
 ```Text
@@ -2962,7 +2962,7 @@ Set-Location C:
 
 [https://client-test.securitasinc.com/\_layouts/Securitas/EditProfile.aspx](https://client-test.securitasinc.com/_layouts/Securitas/EditProfile.aspx)
 
-Branch Manager: **smasters@technologytoolbox.com**\
+Branch Manager: **<smasters@technologytoolbox.com>**\
 TrackTik username:** opanduro2m**
 
 ##### HACK: Update TrackTik password for Angela.Parks

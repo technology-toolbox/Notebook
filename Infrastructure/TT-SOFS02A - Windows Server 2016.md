@@ -1,6 +1,6 @@
 ---
 created: 2018-02-28T06:04:00-07:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:09-07:00
 ---
 
 ```Text
@@ -371,7 +371,7 @@ Start-SCVirtualMachine -VM $vm
 
 ---
 
-#### Login as fabric adminstrator
+#### Login as fabric administrator
 
 ```Console
 PowerShell

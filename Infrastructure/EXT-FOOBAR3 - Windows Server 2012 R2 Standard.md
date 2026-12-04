@@ -1,6 +1,6 @@
 ---
 created: 2016-07-26T08:03:00-06:00
-modified: 2024-12-08T18:21:09-07:00
+modified: 2026-12-04T08:01:12-07:00
 ---
 
 ```Text
@@ -2054,14 +2054,14 @@ cls
 
 | **User**   | **E-mail**                       |
 | ---------- | -------------------------------- |
-| test-abc1  | test-abc1@technologytoolbox.com  |
-| test-lite1 | test-lite1@technologytoolbox.com |
+| test-abc1  | <test-abc1@technologytoolbox.com>  |
+| test-lite1 | <test-lite1@technologytoolbox.com> |
 
 #### Create users for Securitas Branch Managers
 
 | **User** | **E-mail**                     |
 | -------- | ------------------------------ |
-| test-bm1 | test-bm1@technologytoolbox.com |
+| test-bm1 | <test-bm1@technologytoolbox.com> |
 
 #### Associate client users to Branch Managers
 

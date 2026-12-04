@@ -1,6 +1,6 @@
 ---
 created: 2015-03-25T08:05:00-06:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:10-07:00
 ---
 
 ```Text
@@ -3603,11 +3603,13 @@ Edit the task sequence to include the actions required to install SQL Server 201
          1. After the **Install SharePoint Server 2013 with Service Pack 1 - Prerequisites** action, add a new **Run Command Line** action with the following settings:
             1. Name: **Remove SharePoint prerequisite files**
             1. Command line: **PowerShell.exe -Command "& { Remove-Item C:\\PrerequisiteInstallerFiles_SP1 -Recurse -Force }"**
+
                > **Note:** I originally attempted to use the following command line...
                >
                > rmdir /S /Q C:\\PrerequisiteInstallerFiles_SP1
                >
                > ...but encountered numerous issues (despite adding "1" to the list of success codes -- since rmdir was found to return this value when deleting the folder). Consequently I switched to deleting the folder via PowerShell instead.
+
          1. After the **Remove SharePoint prerequisite files** action, add a new **Restart computer** action.
          1. Select **Custom Tasks (Pre-Windows Update)** and add a new **Install Application** action with the following settings:
             1. Name: **Install SharePoint Server 2013 with Service Pack 1**

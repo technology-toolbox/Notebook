@@ -1,6 +1,6 @@
 ---
 created: 2016-07-26T08:03:00-06:00
-modified: 2024-12-08T18:21:09-07:00
+modified: 2026-12-04T08:01:12-07:00
 ---
 
 ```Text
@@ -3265,7 +3265,7 @@ $path = "$path;C:\Program Files\Git\cmd"
 [Environment]::SetEnvironmentVariable("Path", $path, "Machine")
 ```
 
-##### Configure Git to use https:// URLs (instead of git:// URLS)
+##### Configure Git to use https:// URLs (instead of <git://> URLS)
 
 (skipped)
 
@@ -7234,7 +7234,7 @@ Set-Location C:
 
 [https://client-local-4.securitasinc.com/\_layouts/Securitas/EditProfile.aspx](https://client-local-4.securitasinc.com/_layouts/Securitas/EditProfile.aspx)
 
-Branch Manager: **smasters@technologytoolbox.com**\
+Branch Manager: **<smasters@technologytoolbox.com>**\
 TrackTik username:** opanduro2m**
 
 ##### HACK: Update TrackTik password for Angela.Parks

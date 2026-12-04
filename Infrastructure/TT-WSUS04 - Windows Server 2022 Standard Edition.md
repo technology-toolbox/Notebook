@@ -1,6 +1,6 @@
 ---
 created: 2022-12-03T06:38:00-07:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:08-07:00
 ---
 
 ```Text
@@ -566,9 +566,11 @@ Set-ItemProperty `
 1. On the **Choose Upstream Server** page, ensure the **Synchronize from Microsoft Update** option is selected and click **Next**.
 1. On the **Specify Proxy Server** page, ensure the **Use a proxy server when synchronizing** checkbox is not selected, and click **Next**.
 1. On the **Connect to Upstream Server** page, click **Start Connecting**.
+
    > **Note**
    >
    > When connecting to the upstream server, WSUS performs a partial synchronization (which subsequently appears in the **Synchronizations** list in the WSUS console). This initial synchronization may take approximately 30 minutes to complete.
+
 1. Wait for the information to be downloaded and then click **Next**.
 1. On the **Choose Languages** page:
    1. Select the **Download updates in only these languages** option.
@@ -648,7 +650,6 @@ Set-ItemProperty `
        > Ensure the **Driver Sets** and **Drivers** classifications are _not_ selected. WSUS has a number of known issues when drivers are included.
 
     1. Click **Next**.
-
 1. On the **Set Sync Schedule** page:
     1. Select the **Synchronize automatically** option.
     1. In the **First synchronization** box, specify **11:10:00 PM**.

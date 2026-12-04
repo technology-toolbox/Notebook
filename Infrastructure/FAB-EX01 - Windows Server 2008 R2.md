@@ -1,6 +1,6 @@
 ---
 created: 2015-05-13T13:55:00-06:00
-modified: 2026-01-23T16:11:32-07:00
+modified: 2026-12-04T08:01:10-07:00
 ---
 
 ```Text
@@ -660,7 +660,9 @@ Applying Exchange Server SP3 reverts the configuration change made previously in
 ### Repro steps
 
 1. Open Internet Explorer and browse to [http://mail.fabrikam.com/owa](http://mail.fabrikam.com/owa)
+
    > **Note:** In this case, IIS does not redirect to [https://mail.fabrikam.com/owa](https://mail.fabrikam.com/owa).
+
 1. On the Outlook Web App login page, type the user credentials and click **Sign in**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/78/912114981A271CBDF9338BC9589B358FFE92C378.png)
