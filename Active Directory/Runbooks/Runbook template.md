@@ -1,0 +1,65 @@
+---
+created: 2026-12-04T14:38:14-07:00
+modified: 2026-12-04T14:38:28-07:00
+---
+
+Use this template for operational runbooks. Replace bracketed guidance with reviewed, environment-appropriate content. Keep sections that apply; for an inapplicable section, retain it and state why it does not apply. Do not invent environment facts or procedures.
+
+## Scope
+
+Describe the systems and conditions covered, plus important exclusions or stop conditions.
+
+## Trigger
+
+Describe when to start the runbook and what initial details to record.
+
+## Safety
+
+Describe risks, prohibited actions, required approvals, and conditions that require stopping.
+
+## Required access
+
+List required tools, permissions, connectivity, and approved evidence storage.
+
+## Decision flow
+
+Summarize the diagnostic or operational branches. Use a table or diagram when it helps; otherwise state why a separate flow is unnecessary.
+
+## Procedure
+
+Break the work into numbered steps. State where to run commands and what values must be replaced before execution. Label every command block so its effects are clear:
+
+- `# READ-ONLY` for commands that inspect system state.
+- `# LOCAL-EVIDENCE` for commands that write evidence to local storage.
+- `# CHANGE — approval required` for state-changing commands; identify the approval or change control required.
+
+Combine labels when a block has more than one effect, and explain any meaningful risk before the command.
+
+### 1. [Step]
+
+[Purpose and instructions.]
+
+```powershell
+# READ-ONLY
+[Commands]
+```
+
+## Validation
+
+Define observable criteria for successful completion and any monitoring period or follow-up checks.
+
+## Rollback
+
+Describe how to reverse applicable changes. If the procedure makes no changes, explicitly state that rollback is not applicable and why.
+
+## Escalation
+
+List conditions that require escalation and the information to provide.
+
+## Evidence to retain
+
+List the reviewed evidence, timestamps, provenance, caveats, and handling requirements. Do not retain secrets or unreviewed sensitive output.
+
+## References
+
+Link to authoritative documentation and related runbooks.

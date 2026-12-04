@@ -1,58 +1,83 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-04T14:34:52-07:00
+modified: 2026-12-04T14:47:33-07:00
 ---
 
 ## Introduction
 
-This runbook collects a read-only baseline for one Active Directory forest. Run it once per forest in the agreed order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 1 for all four forests before starting Phase 2.
+This runbook collects a read-only baseline for one Active Directory forest during Phase 1 discovery. Run it once per forest in the following order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 1 for all four forests before starting Phase 2.
 
-## Requirements and handling
+## Scope
 
-- Run from a Windows admin workstation with the ActiveDirectory PowerShell module (RSAT) available and network/DNS connectivity to the target forest.
-- Use an account with directory read access. The commands use the current logon credentials; do not enter credentials into this runbook or save them in the repository.
-- The commands below use `Get-*` cmdlets and do not modify Active Directory.
-- Review output before sharing it. Technical topology details are approved for public documentation, but remove any credentials, secrets, or unredacted personal data. Do not commit raw output without review.
-- If a query fails because the workstation cannot reach a domain or the current account lacks access, record the error and the query/domain that failed. Do not paste credentials into the documentation.
+Collect forest and domain roles and modes, trusts, sites, domain controllers, and root-domain creation-date evidence. This phase does not collect site subnet or site-link details, and it does not change Active Directory.
 
-## 1. Check the module and discover the forest
+## Trigger
+
+Run once for each forest as part of the Phase 1 discovery. Complete this phase for all four forests before beginning Phase 2. Record the collection date, the runbook revision, and the forest being queried.
+
+## Safety
+
+- Use an account with directory read access. The commands use the current logon credentials. Do not enter credentials into this runbook or save them in the repository.
+- The directory queries use `Get-*` cmdlets and do not modify Active Directory.
+- Review output before sharing it. Technical topology details are approved for public documentation, but remove any credentials, secrets, and unredacted personal data. Do not commit raw output without review.
+- Distinguish an empty result from a failed query. A failed query is not evidence that an object or relationship does not exist.
+- If a query fails because the workstation cannot reach a domain or the current account lacks access, record the error and the query/domain that failed.
+
+## Required access
+
+- A Windows admin workstation with the Active Directory PowerShell module (RSAT) available.
+- Network and DNS connectivity to the target forest.
+- An account with directory read access.
+
+## Decision flow
+
+- If RSAT is unavailable, or the workstation cannot reach the target forest, stop the affected query and record the blocker. Do not interpret missing output as an empty result.
+- If a query succeeds, review and record the finding with its source and any caveats.
+- If a query fails because of connectivity or permissions, record the query, domain, and error without including credentials. Mark the affected coverage incomplete and follow the escalation guidance.
+- After Phase 1 is complete for each forest in the agreed order, proceed to Phase 2.
+
+## Procedure
+
+### 1. Import Active Directory module and get forest information
 
 Run this procedure using an account in the forest being documented. Run the procedure once with an account from each forest, in the order listed in the introduction. Confirm the returned forest name and root domain match the forest being documented.
 
 ```powershell
+# READ-ONLY (directory; module import affects only this PowerShell session)
 Import-Module ActiveDirectory
 Get-Module ActiveDirectory | Select-Object Name, Version
 
 $Forest = Get-ADForest
-```
 
-## 2. Forest summary
-
-```powershell
-$Forest | Select-Object Name, RootDomain, ForestMode, Domains, Sites, GlobalCatalogs, SchemaMaster, DomainNamingMaster | Format-List
+$Forest |
+    Select-Object Name, RootDomain, ForestMode, Domains, Sites,
+        GlobalCatalogs, SchemaMaster, DomainNamingMaster |
+    Format-List
 ```
 
 Record the forest name/root, forest functional level, domain list, configured sites, global catalog list, and forest-wide operations masters.
 
-## 3. Domains and domain functional levels
+### 2. List domains and domain functional levels
 
 ```powershell
+# READ-ONLY
 $DomainSummary = foreach ($DomainName in $Forest.Domains) {
     Get-ADDomain -Identity $DomainName -Server $DomainName |
-        Select-Object DNSRoot, NetBIOSName, ParentDomain, DomainMode, DistinguishedName,
-            PDCEmulator, RIDMaster, InfrastructureMaster
+        Select-Object DNSRoot, NetBIOSName, ParentDomain, DomainMode,
+            DistinguishedName, PDCEmulator, RIDMaster, InfrastructureMaster
 }
 
-$DomainSummary | Sort-Object DNSRoot | Format-Table -AutoSize
+$DomainSummary | Sort-Object DNSRoot | Format-List
 ```
 
 Record every domain, its NetBIOS name, parent (if any), domain mode, and domain operations-master role holders.
 
-## 4. Trusts
+### 3. Identify trust relationships
 
 Query each domain because trust objects are stored in the directory. A relationship may be reported from more than one queried domain; preserve the queried-domain context when reviewing results.
 
 ```powershell
+# READ-ONLY
 $TrustSummary = foreach ($DomainName in $Forest.Domains) {
     Get-ADTrust -Filter * -Server $DomainName |
         Select-Object @{Name = 'QueriedDomain'; Expression = { $DomainName }},
@@ -61,12 +86,12 @@ $TrustSummary = foreach ($DomainName in $Forest.Domains) {
             SIDFilteringForestAware, SIDFilteringQuarantined
 }
 
-$TrustSummary | Sort-Object QueriedDomain, Target | Format-Table -AutoSize
+$TrustSummary | Sort-Object QueriedDomain, Target | Format-List
 ```
 
 Record the trust partner, direction, type, transitivity, and relevant filtering/authentication properties returned. Note whether no trust objects were returned or a query failed; do not interpret a failed query as "no trusts."
 
-## 5. Schema version and details
+### 4. Get schema version and details
 
 The forest summary includes the schema master. Query the schema naming context from RootDSE and read its `objectVersion` attribute. This records the schema version value; it is not an inventory of individual schema extensions.
 
@@ -82,20 +107,22 @@ $SchemaObject |
 
 Record the schema master, schema naming context, and `objectVersion`. Note query failures or unavailable values rather than inferring the schema version.
 
-## 6. Sites
+### 5. List site information
 
 ```powershell
+# READ-ONLY
 Get-ADReplicationSite -Filter * -Server $Forest.RootDomain |
     Select-Object Name, Description |
     Sort-Object Name |
-    Format-Table -AutoSize
+    Format-List
 ```
 
 Record the site names and any descriptions. Site subnet and site-link details are outside this phase.
 
-## 7. Domain controllers
+### 6. List domain controller information
 
 ```powershell
+# READ-ONLY
 $DomainControllerSummary = foreach ($DomainName in $Forest.Domains) {
     Get-ADDomainController -Filter * -Server $DomainName |
         Select-Object @{Name = 'QueriedDomain'; Expression = { $DomainName }},
@@ -104,16 +131,17 @@ $DomainControllerSummary = foreach ($DomainName in $Forest.Domains) {
 
 $DomainControllerSummary |
     Sort-Object QueriedDomain, HostName |
-    Format-Table -AutoSize
+    Format-List
 ```
 
 Record the domain controller host name, domain, site, global catalog/read-only status, and reported operating system.
 
-## 8. Root-domain creation-date evidence
+### 7. Get forest creation-date evidence
 
 Active Directory's `whenCreated` attribute records when an object was created. This query reads that attribute from the forest root domain object. Treat it as the best-supported available proxy for the forest's creation date, not as a dedicated forest-creation timestamp. Record the raw timestamp, its source object, the interpretation, and confidence; use another source to corroborate it if available.
 
 ```powershell
+# READ-ONLY
 $RootDSE = Get-ADRootDSE -Server $Forest.RootDomain
 $RootDomainObject = Get-ADObject -Identity $RootDSE.rootDomainNamingContext `
     -Server $Forest.RootDomain -Properties whenCreated
@@ -123,11 +151,12 @@ $RootDomainObject |
     Format-List
 ```
 
-## 9. Domain machine-account quota
+### 8. Get domain machine-account quota
 
 The `ms-DS-MachineAccountQuota` attribute records the number of computer accounts a user may create in the domain. Query the domain object in each domain and record the returned value; this value alone does not describe all permissions for joining computers to the domain.
 
 ```powershell
+# READ-ONLY
 $MachineAccountQuotaSummary = foreach ($DomainName in $Forest.Domains) {
     $Domain = Get-ADDomain -Identity $DomainName -Server $DomainName
     $DomainObject = Get-ADObject -Identity $Domain.DistinguishedName `
@@ -140,24 +169,43 @@ $MachineAccountQuotaSummary = foreach ($DomainName in $Forest.Domains) {
     }
 }
 
-$MachineAccountQuotaSummary | Sort-Object Domain | Format-Table -AutoSize
+$MachineAccountQuotaSummary | Sort-Object Domain | Format-List
 ```
 
 Note the value for each domain and any query failures. Do not treat an unavailable value or failed query as zero.
 
-## Interview capture checklist
+## Validation
 
-For the forest page, capture:
+Phase 1 discovery for this forest is complete when its reviewed forest page records the following and no required query remains failed or unrun:
 
 - Execution start timestamp, runbook version/revision, and forest/root domain identifiers.
 - Forest name, functional level, domains, sites, global catalogs, and forest role holders.
+- Domain names, NetBIOS names, parent domains, functional levels, and domain role holders.
 - Trust relationships, retaining query context and noting incomplete/failed queries.
 - Schema master, schema naming context, and schema object's `objectVersion` value.
 - Domain names, NetBIOS names, parent domains, functional levels, domain role holders, and machine-account quota values.
 - The root domain object's `whenCreated` value, evidence source, interpretation, confidence, and any corroborating source.
 - Caveats such as inaccessible domains, empty results, or query failures. Distinguish "not found" from "not queried."
 
-## Microsoft references
+Do not begin Phase 2 until Phase 1 is complete for all four forests in the agreed order.
+
+## Rollback
+
+Not applicable: this procedure runs read-only directory queries and does not change Active Directory.
+
+## Escalation
+
+If a query remains blocked by workstation connectivity, DNS, or account permissions, use the organization's normal support path. Provide the affected forest/domain, query, error, and collection time. Do not include credentials. Keep the affected discovery incomplete until the blocker is resolved; document any unresolved limitation.
+
+## Evidence to retain
+
+- Reviewed forest-page findings, with collection date, runbook revision, source, and caveats.
+- The root domain object's raw `whenCreated` timestamp, source object, interpretation, confidence, and any corroborating evidence.
+- Query failures or incomplete coverage, including the forest/domain, query, error, and collection time.
+
+Review command output before sharing it. Raw output is not automatically added to this public repository.
+
+## References
 
 - [Get-ADForest](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adforest?view=windowsserver2025-ps)
 - [Get-ADDomain](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addomain?view=windowsserver2025-ps)
