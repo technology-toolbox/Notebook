@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-03T16:29:19-07:00
+modified: 2026-12-04T07:46:06-07:00
 ---
 
 ## Introduction
@@ -20,7 +20,7 @@ There is no manifest, lockfile, build/test/lint config, CI, or application code;
 
 ## Obsidian notes
 
-For Markdown notes outside `.agents/`, apply these rules when creating or revising a note:
+For Markdown notes outside `.agents/` and `.obsidian/`, apply these rules when creating or revising a note:
 
 - Do not use an H1 heading; the filename is the note title. Start with a short introductory paragraph or, when useful, an H2 heading.
 - Use standard Markdown for formatting, lists, tables, quotes, and code blocks. Label fenced code blocks with a language.
@@ -31,7 +31,7 @@ For Markdown notes outside `.agents/`, apply these rules when creating or revisi
 
 ## Markdown metadata
 
-- Every Markdown file outside `.agents/` must begin with YAML frontmatter containing `created` and `modified`, in that order and before any other properties. Use RFC 3339 timestamps in Denver local time with the correct UTC offset (`-07:00` or `-06:00`).
+- Every Markdown file outside `.agents/` and `.obsidian/` must begin with YAML frontmatter containing `created` and `modified`, in that order and before any other properties. Use RFC 3339 timestamps in Denver local time with the correct UTC offset (`-07:00` or `-06:00`).
 - Preserve `created` after file creation and update `modified` whenever the file changes.
 
 ## Git
