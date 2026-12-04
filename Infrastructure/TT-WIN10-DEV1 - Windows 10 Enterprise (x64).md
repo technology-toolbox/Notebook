@@ -326,9 +326,9 @@ Click **LAUNCH**.
 ### Install Visual Studio 2012 Update 5
 
 1. Open Visual Studio.
-2. On the **TOOLS** menu, click **Extensions and Updates**.
-3. In the **Extensions and Updates** window, click **Updates**.
-4. In the **Visual Studio 2012 Update 5** item, click **Update**.
+1. On the **TOOLS** menu, click **Extensions and Updates**.
+1. In the **Extensions and Updates** window, click **Updates**.
+1. In the **Visual Studio 2012 Update 5** item, click **Update**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/46/1BAE0D9BCF48AAC0178C64847226746215A9D446.png)
 
@@ -459,7 +459,7 @@ slmgr /ato
 ## Activate Microsoft Office
 
 1. Start Word 2016
-2. Enter product key
+1. Enter product key
 
 ---
 

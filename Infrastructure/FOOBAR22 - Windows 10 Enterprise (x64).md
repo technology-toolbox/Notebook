@@ -307,7 +307,7 @@ At line:1 char:1
 **Workaround:**
 
 1. Open the **Start** menu and search for **Turn Windows features on or off**.
-2. In the **Windows Features** dialog, expand **Hyper-V** and then select **Hyper-V Management Tools** and click **OK**.
+1. In the **Windows Features** dialog, expand **Hyper-V** and then select **Hyper-V Management Tools** and click **OK**.
 
 ```PowerShell
 cls
@@ -534,4 +534,4 @@ slmgr /ato
 ## Activate Microsoft Office
 
 1. Start Microsoft Word
-2. Enter product key
+1. Enter product key

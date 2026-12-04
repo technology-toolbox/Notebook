@@ -291,15 +291,15 @@ cls
 ```
 
 1. On the **Specify Location** page, click **Next**.
-2. On the **Windows Kits Privacy** page, click **Next**.
-3. On the **License Agreement** page:
+1. On the **Windows Kits Privacy** page, click **Next**.
+1. On the **License Agreement** page:
    1. Review the software license terms.
-   2. If you agree to the terms, click **Accept**.
-4. On the **Select the features you want to install** page:
+   1. If you agree to the terms, click **Accept**.
+1. On the **Select the features you want to install** page:
    1. Select the following items:
       - **Deployment Tools**
       - **User State Migration Tool (USMT)**
-   2. Click **Install**.
+   1. Click **Install**.
 
 ```PowerShell
 cls
@@ -313,15 +313,15 @@ cls
 ```
 
 1. On the **Specify Location** page, click **Next**.
-2. On the **Windows Kits Privacy** page, click **Next**.
-3. On the **License Agreement** page:
+1. On the **Windows Kits Privacy** page, click **Next**.
+1. On the **License Agreement** page:
    1. Review the software license terms.
-   2. If you agree to the terms, click **Accept**.
-4. On the **Select the features you want to install** page:
+   1. If you agree to the terms, click **Accept**.
+1. On the **Select the features you want to install** page:
    1. Select the following items:
       - **Deployment Tools**
       - **User State Migration Tool (USMT)**
-   2. Click **Install**.
+   1. Click **Install**.
 
 ```PowerShell
 cls
@@ -366,19 +366,19 @@ icacls C:\MDT /remove:g "BUILTIN\Users"
 #### Change monitoring host to TT-MDT-DEV2
 
 1. Open **Deployment Workbench** and expand **Deployment Shares**.
-2. Right-click **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Properties**.
-3. In the **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) Properties** window:
+1. Right-click **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Properties**.
+1. In the **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) Properties** window:
    1. On the **Monitoring** tab, in the **Monitoring host** box, type **TT-MDT-DEV2**.
-   2. Click **OK**.
+   1. Click **OK**.
 
 #### Update MDT deployment shares (to regenerate the boot images)
 
 1. Open **Deployment Workbench** and expand **Deployment Shares**.
-2. Right-click **MDT ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Update Deployment Share**.
-3. In the **Update Deployment Share Wizard**:
+1. Right-click **MDT ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Update Deployment Share**.
+1. In the **Update Deployment Share Wizard**:
    1. On the **Options** step, select **Completely regenerate the boot images**, and then click **Next**.
-   2. On the **Summary** step, click **Next**.
-   3. Wait for the deployment share to be updated, verify no errors occurred during the update, and then click **Finish**.
+   1. On the **Summary** step, click **Next**.
+   1. Wait for the deployment share to be updated, verify no errors occurred during the update, and then click **Finish**.
 
 ---
 

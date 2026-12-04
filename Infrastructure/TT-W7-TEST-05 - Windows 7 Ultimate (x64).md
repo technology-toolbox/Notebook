@@ -149,14 +149,14 @@ netsh interface set interface name="Local Area Connection" `
 **Note:** Get-NetAdapterAdvancedProperty is not available on Windows 7
 
 1. Open **Network and Sharing Center**.
-2. In the **Network and Sharing Center** window, click **Management**.
-3. In the **Management Status** window, click **Properties**.
-4. In the **Management Properties** window, on the **Networking** tab, click **Configure**.
-5. In the **Microsoft Hyper-V Network Adapter Properties** window:
+1. In the **Network and Sharing Center** window, click **Management**.
+1. In the **Management Status** window, click **Properties**.
+1. In the **Management Properties** window, on the **Networking** tab, click **Configure**.
+1. In the **Microsoft Hyper-V Network Adapter Properties** window:
    1. On the **Advanced** tab:
       1. In the **Property** list, select **Jumbo Packet**.
-      2. In the **Value** dropdown, select **9014 Bytes**.
-   2. Click **OK**.
+      1. In the **Value** dropdown, select **9014 Bytes**.
+   1. Click **OK**.
 
 ```PowerShell
 cls
@@ -177,14 +177,14 @@ cls
 **Note:** Get-NetAdapter is not available on Windows 7
 
 1. Open **Network and Sharing Center**.
-2. In the **Network and Sharing Center** window, click **Management**.
-3. In the **Management Status** window, click **Properties**.
-4. In the **Management Properties** window, on the **Networking** tab, select **Internet Protocol Version 4 (TCP/IPv4)**, and click **Properties**.
-5. In the **Internet Protocol Version 4 (TCP/IPv4) Properties** window, click **Advanced...**:
-6. In the **Advanced TCP/IP Settings** window:
+1. In the **Network and Sharing Center** window, click **Management**.
+1. In the **Management Status** window, click **Properties**.
+1. In the **Management Properties** window, on the **Networking** tab, select **Internet Protocol Version 4 (TCP/IPv4)**, and click **Properties**.
+1. In the **Internet Protocol Version 4 (TCP/IPv4) Properties** window, click **Advanced...**:
+1. In the **Advanced TCP/IP Settings** window:
    1. On the **NetBIOS setting** section, select **Disable NetBIOS over TCP/IP**.
-   2. Click **OK**.
-7. In the **Internet Protocol Version 4 (TCP/IPv4) Properties** window, click **OK**.
+   1. Click **OK**.
+1. In the **Internet Protocol Version 4 (TCP/IPv4) Properties** window, click **OK**.
 
 ### Configure storage
 
@@ -342,7 +342,7 @@ slmgr /ato
 ### Activate Microsoft Office
 
 1. Start Word 2013
-2. Enter product key
+1. Enter product key
 
 ```PowerShell
 cls

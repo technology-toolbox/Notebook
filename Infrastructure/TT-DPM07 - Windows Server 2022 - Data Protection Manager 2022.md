@@ -612,52 +612,52 @@ cls
 ##### Configure SQL Server Reporting Services
 
 1. Start **Report Server Configuration Manager**. If prompted by User Account Control to allow the program to make changes to the computer, click **Yes**.
-2. In the **Report Server Configuration Connection** window, ensure the name of the server and SQL Server instance are both correct, and then click **Connect**.
-3. In the **Report Server Status** pane, click **Start** if the server is not already started.
-4. In the navigation pane, click **Service Account**.
-5. In the **Service Account** pane, ensure **Use built-in account** is selected, select **Network Service** from the dropdown list, and click **Apply**.
+1. In the **Report Server Configuration Connection** window, ensure the name of the server and SQL Server instance are both correct, and then click **Connect**.
+1. In the **Report Server Status** pane, click **Start** if the server is not already started.
+1. In the navigation pane, click **Service Account**.
+1. In the **Service Account** pane, ensure **Use built-in account** is selected, select **Network Service** from the dropdown list, and click **Apply**.
 
    > **Important**
    >
    > DPM 2022 does not support the default service account (**Virtual Service Account**).
 
-6. In the navigation pane, click **Web Service URL**.
-7. In the **Web Service URL** pane:
+1. In the navigation pane, click **Web Service URL**.
+1. In the **Web Service URL** pane:
    1. Confirm the following warning message appears:
 
       > Report Server Web Service is not configured. Default values have been provided to you. To accept these defaults simply press the Apply button, else change them and then press Apply.
 
-   2. Click **Apply**.
+   1. Click **Apply**.
 
-8. In the navigation pane, click **Database**.
-9. In the **Report Server Database** pane, click **Change Database**.
-10. In the **Report Server Database Configuration Wizard** window:
+1. In the navigation pane, click **Database**.
+1. In the **Report Server Database** pane, click **Change Database**.
+1. In the **Report Server Database Configuration Wizard** window:
     1. In the **Action** pane, ensure **Create a new report server database** is selected, and then click **Next**.
-    2. In the **Database Server** pane, ensure the local computer name is in the **Server Name** box, click **Test Connection** and confirm the test succeeded, and then click **Next**.
-    3. In the **Database** pane, ensure the **Database Name** is set to **ReportServer**, and click **Next**.
-    4. In the **Credentials** pane, ensure **Authentication Type** is set to **Service Credentials** and then click **Next**.
-    5. On the **Summary** page, verify the information is correct, and then click **Next**.
-    6. Wait for the database to be created and then click **Finish** to close the wizard.
-11. In the navigation pane, click **Web Portal URL**.
-12. In the **Web Portal URL** pane:
+    1. In the **Database Server** pane, ensure the local computer name is in the **Server Name** box, click **Test Connection** and confirm the test succeeded, and then click **Next**.
+    1. In the **Database** pane, ensure the **Database Name** is set to **ReportServer**, and click **Next**.
+    1. In the **Credentials** pane, ensure **Authentication Type** is set to **Service Credentials** and then click **Next**.
+    1. On the **Summary** page, verify the information is correct, and then click **Next**.
+    1. Wait for the database to be created and then click **Finish** to close the wizard.
+1. In the navigation pane, click **Web Portal URL**.
+1. In the **Web Portal URL** pane:
     1. Confirm the following warning message appears:
 
        > The Web Portal virtual directory name is not configured. To configure the directory, enter a name or use the default value that is provided, and then click Apply.
 
-    2. Click **Apply**.
+    1. Click **Apply**.
 
-13. In the navigation pane, click **E-mail Settings**.
-14. In the **E-mail Settings**:
+1. In the navigation pane, click **E-mail Settings**.
+1. In the **E-mail Settings**:
     1. In the **Sender Address** box, type **<s-backup@technologytoolbox.com>**.
-    2. In the **SMTP Server** box, type **smtp-test.technologytoolbox.com**.
-    3. Click **Apply**.
-15. In the navigation pane, click **Encryption Keys**.
-16. In the **Encryption Keys** pane, click **Backup**.
-17. In the **Backup Encryption Key** window:
+    1. In the **SMTP Server** box, type **smtp-test.technologytoolbox.com**.
+    1. Click **Apply**.
+1. In the navigation pane, click **Encryption Keys**.
+1. In the **Encryption Keys** pane, click **Backup**.
+1. In the **Backup Encryption Key** window:
     1. Specify the location of the file that will contain a copy of the key.
-    2. Specify the password used to lock and unlock the file.
-    3. Click **OK**.
-18. Click **Exit** to close **Report Server Configuration Manager**.
+    1. Specify the password used to lock and unlock the file.
+    1. Click **OK**.
+1. Click **Exit** to close **Report Server Configuration Manager**.
 
 ```PowerShell
 cls
@@ -1232,65 +1232,65 @@ Ending at:<strong> 11:59:59 PM</strong></p>
 #### Create maintenance plan for full backup of all databases
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
-3. In the **Maintenance Plan Wizard** window:
+1. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
+1. In the **Maintenance Plan Wizard** window:
    1. On the starting page, click **Next**.
-   2. On the **Select Plan Properties** page:
+   1. On the **Select Plan Properties** page:
       1. In the **Name** box, type **Full Backup of All Databases**.
-      2. In the **Schedule** section, click **Change...**
-      3. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
-      4. Click **Next**.
-   3. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Full)**, and click **Next**.
-   4. On the **Select Maintenance Task Order** page, click **Next**.
-   5. On the **Define Back Up Database (Full) Task** page:
+      1. In the **Schedule** section, click **Change...**
+      1. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
+      1. Click **Next**.
+   1. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Full)**, and click **Next**.
+   1. On the **Select Maintenance Task Order** page, click **Next**.
+   1. On the **Define Back Up Database (Full) Task** page:
       1. On the **General** tab, In the **Database(s)** dropdown, select **All databases**.
-      2. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Backup\\Full**.
-      3. On the **Options** tab, in the **Set backup compression** dropdown, ensure **Use the default server setting** is selected.
-      4. Click **Next**.
-   6. On the **Select Report Options** page, click **Next**.
-   7. On the **Complete the Wizard** page, click **Finish**.
+      1. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Backup\\Full**.
+      1. On the **Options** tab, in the **Set backup compression** dropdown, ensure **Use the default server setting** is selected.
+      1. Click **Next**.
+   1. On the **Select Report Options** page, click **Next**.
+   1. On the **Complete the Wizard** page, click **Finish**.
 
 #### Create maintenance plan for differential backup of all databases
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
-3. In the **Maintenance Plan Wizard** window:
+1. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
+1. In the **Maintenance Plan Wizard** window:
    1. On the starting page, click **Next**.
-   2. On the **Select Plan Properties** page:
+   1. On the **Select Plan Properties** page:
       1. In the **Name** box, type **Differential Backup of All Databases**.
-      2. In the **Schedule** section, click **Change...**
-      3. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
-      4. Click **Next**.
-   3. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Differential)**, and click **Next**.
-   4. On the **Select Maintenance Task Order** page, click **Next**.
-   5. On the **Define Back Up Database (Differential) Task** page:
+      1. In the **Schedule** section, click **Change...**
+      1. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
+      1. Click **Next**.
+   1. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Differential)**, and click **Next**.
+   1. On the **Select Maintenance Task Order** page, click **Next**.
+   1. On the **Define Back Up Database (Differential) Task** page:
       1. On the **General** tab, In the **Database(s)** dropdown, select **All databases**.
-      2. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Backup\\Differential**.
-      3. On the **Options** tab, in the **Set backup compression** dropdown, ensure **Use the default server setting** is selected.
-      4. Click **Next**.
-   6. On the **Select Report Options** page, click **Next**.
-   7. On the **Complete the Wizard** page, click **Finish**.
+      1. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Backup\\Differential**.
+      1. On the **Options** tab, in the **Set backup compression** dropdown, ensure **Use the default server setting** is selected.
+      1. Click **Next**.
+   1. On the **Select Report Options** page, click **Next**.
+   1. On the **Complete the Wizard** page, click **Finish**.
 
 #### Create maintenance plan for transaction log backup of all databases
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
-3. In the **Maintenance Plan Wizard** window:
+1. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
+1. In the **Maintenance Plan Wizard** window:
    1. On the starting page, click **Next**.
-   2. On the **Select Plan Properties** page:
+   1. On the **Select Plan Properties** page:
       1. In the **Name** box, type **Transaction Log Backup of All Databases**.
-      2. In the **Schedule** section, click **Change...**
-      3. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
-      4. Click **Next**.
-   3. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Transaction Log)**, and click **Next**.
-   4. On the **Select Maintenance Task Order** page, click **Next**.
-   5. On the **Define Back Up Database (Transaction Log) Task** page:
+      1. In the **Schedule** section, click **Change...**
+      1. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
+      1. Click **Next**.
+   1. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Transaction Log)**, and click **Next**.
+   1. On the **Select Maintenance Task Order** page, click **Next**.
+   1. On the **Define Back Up Database (Transaction Log) Task** page:
       1. On the **General** tab, In the **Database(s)** dropdown, select **All databases**.
-      2. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Backup\\Transaction Log**.
-      3. On the **Options** tab, in the **Set backup compression** dropdown, ensure **Use the default server setting** is selected.
-      4. Click **Next**.
-   6. On the **Select Report Options** page, click **Next**.
-   7. On the **Complete the Wizard** page, click **Finish**.
+      1. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Backup\\Transaction Log**.
+      1. On the **Options** tab, in the **Set backup compression** dropdown, ensure **Use the default server setting** is selected.
+      1. Click **Next**.
+   1. On the **Select Report Options** page, click **Next**.
+   1. On the **Complete the Wizard** page, click **Finish**.
 
 ### Create cleanup maintenance plan
 
@@ -1379,61 +1379,61 @@ Recurs every: <strong>1</strong> week on</p>
 #### Create maintenance plan to remove old Full and Differential backups
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
-3. In the **Maintenance Plan Wizard** window:
+1. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
+1. In the **Maintenance Plan Wizard** window:
    1. On the starting page, click **Next**.
-   2. On the **Select Plan Properties** page:
+   1. On the **Select Plan Properties** page:
       1. In the **Name** box, type **Remove Old Database Backups**.
-      2. In the **Schedule** section, click **Change...**
-      3. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
-      4. Click **Next**.
-   3. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Maintenance Cleanup Task**, and click **Next**.
-   4. On the **Select Maintenance Task Order** page, click **Next**.
-   5. On the **Define Maintenance Cleanup Task** page:
+      1. In the **Schedule** section, click **Change...**
+      1. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
+      1. Click **Next**.
+   1. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Maintenance Cleanup Task**, and click **Next**.
+   1. On the **Select Maintenance Task Order** page, click **Next**.
+   1. On the **Define Maintenance Cleanup Task** page:
       1. In the **Folder** box, type **Z:\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Backup\\**.
-      2. In the **File extension** box, type **bak**.
-      3. Select the **Include first-level subfolders** checkbox.
-      4. In the **File age** section, configure the settings to delete files older than **2 Week(s)**.
-      5. Click **Next**.
-   6. On the **Select Report Options** page, click **Next**.
-   7. On the **Complete the Wizard** page, click **Finish**.
+      1. In the **File extension** box, type **bak**.
+      1. Select the **Include first-level subfolders** checkbox.
+      1. In the **File age** section, configure the settings to delete files older than **2 Week(s)**.
+      1. Click **Next**.
+   1. On the **Select Report Options** page, click **Next**.
+   1. On the **Complete the Wizard** page, click **Finish**.
 
 #### Modify maintenance plan to remove old Transaction Log backups
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, expand **Maintenance Plans**, right-click **Remove Old Database Backups** and click **Modify**.
-3. In the Maintenance Plan designer:
+1. In **Object Explorer**, expand **Management**, expand **Maintenance Plans**, right-click **Remove Old Database Backups** and click **Modify**.
+1. In the Maintenance Plan designer:
    1. Right-click **Maintenance Cleanup Task** and click **Properties**.
-   2. In the **Properties** window:
+   1. In the **Properties** window:
       1. If necessary, expand the **Identification** section.
-      2. In the **Name** box, type **Remove Full and Differential Backups**.
-   3. Use the **Toolbox** to add a new **Maintenance Cleanup Task**.
-   4. Right-click the new task and click **Properties**.
-   5. In the **Properties** window:
+      1. In the **Name** box, type **Remove Full and Differential Backups**.
+   1. Use the **Toolbox** to add a new **Maintenance Cleanup Task**.
+   1. Right-click the new task and click **Properties**.
+   1. In the **Properties** window:
       1. If necessary, expand the **Identification** section.
-      2. In the **Name** box, type **Remove Transaction Log Backups**.
-   6. Right-click the **Remove Transaction Log Backups** task and click **Edit...**
-   7. In the **Maintenance Cleanup Task** window:
+      1. In the **Name** box, type **Remove Transaction Log Backups**.
+   1. Right-click the **Remove Transaction Log Backups** task and click **Edit...**
+   1. In the **Maintenance Cleanup Task** window:
       1. In the **Folder** box, type **Z:\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Backup\\Transaction Log\\**.
-      2. In the **File extension** box, type **trn**.
-      3. In the **File age** section, configure the settings to delete files older than **2 Week(s)**.
-      4. Click **OK**.
-4. On the **File** menu, click **Save Selected Items**.
+      1. In the **File extension** box, type **trn**.
+      1. In the **File age** section, configure the settings to delete files older than **2 Week(s)**.
+      1. Click **OK**.
+1. On the **File** menu, click **Save Selected Items**.
 
 #### Modify maintenance plan to remove historical data
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, expand **Maintenance Plans**, right-click **Remove Old Database Backups** and click **Modify**.
-3. In the Maintenance Plan designer:
+1. In **Object Explorer**, expand **Management**, expand **Maintenance Plans**, right-click **Remove Old Database Backups** and click **Modify**.
+1. In the Maintenance Plan designer:
    1. Use the **Toolbox** to add a new **History Cleanup Task**.
-   2. Right-click **History Cleanup Task** and click **Edit...**
-   3. In the **History Cleanup Task** window:
+   1. Right-click **History Cleanup Task** and click **Edit...**
+   1. In the **History Cleanup Task** window:
       1. Ensure the **Backup and restore history** checkbox is selected.
-      2. Ensure the **SQL Server Agent job history** checkbox is selected.
-      3. Ensure the **Maintenance plan history** checkbox is selected.
-      4. Ensure the default timespan -- **4 Week(s)** -- is specified.
-      5. Click **OK**.
-4. On the **File** menu, click **Save Selected Items**.
+      1. Ensure the **SQL Server Agent job history** checkbox is selected.
+      1. Ensure the **Maintenance plan history** checkbox is selected.
+      1. Ensure the default timespan -- **4 Week(s)** -- is specified.
+      1. Click **OK**.
+1. On the **File** menu, click **Save Selected Items**.
 
 ### Execute maintenance plan to backup all databases
 
@@ -1500,8 +1500,8 @@ cls
 ### Add disks to DPM storage pool
 
 1. In DPM Administrator Console, click **Management**, and then click the **Disk Storage**.
-2. Click **Add** on the tool ribbon. The **Add Disks to Storage Pool** dialog box appears. The **Available disks** section lists the disks that you can add to the storage pool.
-3. Select one or more disks, click **Add**, and then click **OK**.
+1. Click **Add** on the tool ribbon. The **Add Disks to Storage Pool** dialog box appears. The **Available disks** section lists the disks that you can add to the storage pool.
+1. Select one or more disks, click **Add**, and then click **OK**.
 
 Pasted from <[http://technet.microsoft.com/en-us/library/hh758075.aspx](http://technet.microsoft.com/en-us/library/hh758075.aspx)>
 
@@ -1877,13 +1877,13 @@ Dismount-DiskImage -ImagePath $imagePath
    & "C:\NotBackedUp\Temp\System Center 2022 Virtual Machine Manager\Setup.exe"
    ```
 
-2. On the main setup page, click **Install**.
-3. On the **Select features to install** page, select the **VMM console** check box, and click **Next**.
-4. On the **Please read this notice** page, review the license agreement, select the **I agree with the terms of this notice** check box, and then click **Next**.
-5. On the **Diagnostic and Usage Data** page, review the data collection and usage policy and then click **Next**.
-6. On the **Installation location** page, ensure the default path is specified (**C:\\Program Files\\Microsoft System Center\\Virtual Machine Manager**), and then click **Next**.
-7. On the **Port configuration** page, ensure the default port number (**8100**) is specified for communication with the VMM management server, and click **Next**.
-8. On the **Installation summary** page, review your selections and do one of the following:
+1. On the main setup page, click **Install**.
+1. On the **Select features to install** page, select the **VMM console** check box, and click **Next**.
+1. On the **Please read this notice** page, review the license agreement, select the **I agree with the terms of this notice** check box, and then click **Next**.
+1. On the **Diagnostic and Usage Data** page, review the data collection and usage policy and then click **Next**.
+1. On the **Installation location** page, ensure the default path is specified (**C:\\Program Files\\Microsoft System Center\\Virtual Machine Manager**), and then click **Next**.
+1. On the **Port configuration** page, ensure the default port number (**8100**) is specified for communication with the VMM management server, and click **Next**.
+1. On the **Installation summary** page, review your selections and do one of the following:
    - Click **Previous** to change any selections.
    - Click **Install** to install the VMM console.
 
@@ -1896,11 +1896,11 @@ Dismount-DiskImage -ImagePath $imagePath
    > - File Server Remote Management
    > - Windows Standards-Based Storage Management firewall rules
 
-9. On the **Setup completed...** page:
+1. On the **Setup completed...** page:
    1. Review any warnings that occurred.
-   2. Clear the **Check for the latest Virtual Machine Manager updates** checkbox.
-   3. Clear the **Open the VMM console when this wizard closes** checkbox.
-   4. Click **Close** to finish the installation.
+   1. Clear the **Check for the latest Virtual Machine Manager updates** checkbox.
+   1. Clear the **Open the VMM console when this wizard closes** checkbox.
+   1. Click **Close** to finish the installation.
 
 ```PowerShell
 cls

@@ -281,27 +281,27 @@ Get-Disk 4 |
 > If you attempt to complete the installation of SQL Server using the shortcut provided on the start menu, the product key is not specified by default. To ensure the MSDN product key is specified, complete the SQL Server installation from the corresponding MSDN media.
 
 1. Insert the installation ISO for SQL Server 2014 into the virtual DVD drive and launch the setup program.
-2. When prompted by UAC to allow the program to make changes to the computer, click **Yes**.
-3. In the **SQL Server Installation Center** window, on the **Advanced** page, click **Image completion of a prepared stand-alone instance of SQL Server**.
-4. In the **Complete Image of SQL Server 2014** window:
+1. When prompted by UAC to allow the program to make changes to the computer, click **Yes**.
+1. In the **SQL Server Installation Center** window, on the **Advanced** page, click **Image completion of a prepared stand-alone instance of SQL Server**.
+1. In the **Complete Image of SQL Server 2014** window:
    1. On the **Product Key** step, ensure **Enter the product key** is selected and a product key is specified by default, and click **Next**.
-   2. On the **License Terms** step, review the software license terms, click **I accept the license terms**, and click **Next**.
-   3. On the **Microsoft Update** step, select **Use Microsoft Update to check for updates (recommended)**, and click **Next**.
-   4. On the **Complete Image Rules** step, ensure the only warning is for Windows Firewall, and click **Next**.
-   5. On the **Select Prepared Features** step, ensure **Complete a prepared instance of SQL Server 2014** is selected, and click **Next**.
-   6. On the **Feature Review** step:
+   1. On the **License Terms** step, review the software license terms, click **I accept the license terms**, and click **Next**.
+   1. On the **Microsoft Update** step, select **Use Microsoft Update to check for updates (recommended)**, and click **Next**.
+   1. On the **Complete Image Rules** step, ensure the only warning is for Windows Firewall, and click **Next**.
+   1. On the **Select Prepared Features** step, ensure **Complete a prepared instance of SQL Server 2014** is selected, and click **Next**.
+   1. On the **Feature Review** step:
       1. Ensure the following items are selected:
          - **Database Engine Services**
          - **Management Tools - Complete**
            - **Management Tools - Complete**
          - **SQL Client Connectivity SDK**
-      2. Click** Next**.
-   7. On the **Instance Configuration** step, select **Default instance**, and click **Next**.
-   8. On the **Server Configuration** step:
+      1. Click** Next**.
+   1. On the **Instance Configuration** step, select **Default instance**, and click **Next**.
+   1. On the **Server Configuration** step:
       - For the **SQL Server Agent** service, change the **Startup Type** to **Automatic**.
       - For the **SQL Server Browser** service, leave the **Startup Type** as **Disabled**.
       - Click **Next**.
-   9. On the **Database Engine Configuration** step:
+   1. On the **Database Engine Configuration** step:
       - On the **Server Configuration** tab, in the **Specify SQL Server administrators** section, click **Add...** and then add the domain group for SQL Server administrators.
       - On the **Data Directories** tab:
         - In the **Data root directory** box, type **D:\\Microsoft SQL Server\\**.
@@ -309,7 +309,7 @@ Get-Disk 4 |
         - In the **Temp DB directory** box, change the drive letter to **T:** (the value should be **T:\\Microsoft SQL Server\\MSSQL11.MSSQLSERVER\\MSSQL\\Data**).
         - In the **Backup directory** box, change the drive letter to **Z:** (the value should be **Z:\\Microsoft SQL Server\\MSSQL11.MSSQLSERVER\\MSSQL\\Backup**).
       - Click **Next**.
-   10. On the **Read to Complete Image** step, click **Complete**.
+   1. On the **Read to Complete Image** step, click **Complete**.
 
 ```PowerShell
 cls
@@ -708,7 +708,7 @@ cd C:\NotBackedUp\Public\Toolbox\SharePoint\Scripts
 When prompted for the credentials for the farm service account:
 
 1. In the **User name** box, type **TECHTOOLBOX\\s-sharepoint-dev**.
-2. In the **Password** box, type the password for the service account.
+1. In the **Password** box, type the password for the service account.
 
 When prompted for the **Passphrase**, type a passphrase that meets the following criteria:
 
@@ -1039,7 +1039,7 @@ cls
 When prompted for the credentials to use for SharePoint service applications:
 
 1. In the **User name** box, type **TECHTOOLBOX\\s-spserviceapp-dev**.
-2. In the **Password** box, type the password for the service account.
+1. In the **Password** box, type the password for the service account.
 
 ```PowerShell
 cls
@@ -1054,7 +1054,7 @@ cls
 When prompted for the credentials for the default content access account:
 
 1. In the **User name** box, type **TECHTOOLBOX\\s-index-dev**.
-2. In the **Password** box, type the password for the service account.
+1. In the **Password** box, type the password for the service account.
 
 **Note:** Expect the Search Service Application configuration to take about 5.5. minutes.
 

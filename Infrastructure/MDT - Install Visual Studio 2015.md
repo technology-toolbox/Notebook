@@ -262,14 +262,14 @@ Import-MDTApplication `
 #### # Configure application bundle
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Applications / Microsoft**, right-click **Visual Studio 2015 for SP2013 Development**, and click **Properties**.
-2. In the **Visual Studio 2015 for SP2013 Development Properties** window:
+1. In the **Visual Studio 2015 for SP2013 Development Properties** window:
    1. On the **Dependencies** tab:
       1. Add the following applications:
          1. **Visual Studio 2015 with Update 3 - SP2013 Development**
-         2. **Office Developer Tools Update 2 for Visual Studio 2015**
-         3. **Microsoft SQL Server Update for database tooling (VS2015)**
-      2. Ensure the applications in the previous step are listed in the specified order. Use the **Up** or **Down** buttons to reorder the applications as necessary.
-   2. Click **OK**.
+         1. **Office Developer Tools Update 2 for Visual Studio 2015**
+         1. **Microsoft SQL Server Update for database tooling (VS2015)**
+      1. Ensure the applications in the previous step are listed in the specified order. Use the **Up** or **Down** buttons to reorder the applications as necessary.
+   1. Click **OK**.
 
 ---
 
@@ -450,14 +450,14 @@ $tf = "C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\Common7\ID
 ### Modify task sequence to install Office 2016 and Visual Studio 2015
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Task Sequences / Windows Server 2012 R2**, right-click **SharePoint Server 2013 - Development**, and click **Properties**.
-2. In the **SharePoint Server 2013 - Development Properties** window:
+1. In the **SharePoint Server 2013 - Development Properties** window:
    1. On the **General** tab, configure the following settings:
       1. Comments: **Reference image - Windows Server 2012 R2, MaxPatchCacheSize = 0, Toolbox content, Windows features for SharePoint 2013, PowerShell help files, SQL Server 2014, SharePoint Designer 2013, Office 2016, SharePoint Server 2013, Visual Studio 2015 with Update 3, latest patches, and cleanup before Sysprep**
-   2. On the **Task Sequence** tab:
+   1. On the **Task Sequence** tab:
       1. Modify the task previously created to install Office 2013 to now install Office 2016.
-      2. Move the Office 2016 installation task after the task to install SharePoint Designer 2013.
-      3. Modify the task previously created to install Visual Studio 2013 to now install Visual Studio 2015.
-   3. Click **OK**.
+      1. Move the Office 2016 installation task after the task to install SharePoint Designer 2013.
+      1. Modify the task previously created to install Visual Studio 2013 to now install Visual Studio 2015.
+   1. Click **OK**.
 
 ---
 
@@ -489,16 +489,16 @@ robocopy $source $destination /E /XD Applications Backup Boot Captures Logs "Ope
 ### Add action to task sequence to install Office 2016
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Task Sequences / Windows 10**, right-click **Windows 10 Enterprise (x64) - Baseline**, and click **Properties**.
-2. In the **Windows 10 Enterprise (x64) - Baseline Properties** window:
+1. In the **Windows 10 Enterprise (x64) - Baseline Properties** window:
    1. On the **General** tab, configure the following settings:
       1. Comments: **Reference image - Toolbox content, .NET Framework 3.5, Office 2016, and latest patches**
-   2. On the **Task Sequence** tab, configure the following settings:
+   1. On the **Task Sequence** tab, configure the following settings:
       1. **State Restore**
          1. Select the **Custom Tasks (Pre-Windows Update)** group and add a new **Install Application** action with the following settings:
             1. Name: **Install Microsoft Office 2016 Professional Plus (x86)**
-            2. **Install a single application**
-            3. Application to install: **Applications / Microsoft / Office 2016 Professional Plus (x86)**
-   3. Click **OK**.
+            1. **Install a single application**
+            1. Application to install: **Applications / Microsoft / Office 2016 Professional Plus (x86)**
+   1. Click **OK**.
 
 ---
 
@@ -575,16 +575,16 @@ cd C:\NotBackedUp\TechnologyToolbox\Infrastructure\Main\Scripts
 ### Add action to set MaxPatchCacheSize to 0
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Task Sequences / Windows 10**, right-click **Windows 10 Enterprise (x64) - Baseline**, and click **Properties**.
-2. In the **Windows 10 Enterprise (x64) - Baseline Properties** window:
+1. In the **Windows 10 Enterprise (x64) - Baseline Properties** window:
    1. On the **General** tab, configure the following settings:
       1. Comments: **Reference image - MaxPatchCacheSize = 0, Toolbox content, .NET Framework 3.5, Office 2016, and latest patches**
-   2. On the **Task Sequence** tab, configure the following settings:
+   1. On the **Task Sequence** tab, configure the following settings:
       1. **State Restore**
          1. In the **Custom Tasks (Pre-Windows Update)** group, add a new **Run Command Line** action with the following settings:
             1. Name: **Set MaxPatchCacheSize to 0**
-            2. Command Line: **PowerShell.exe -Command "& { New-Item -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Installer'; New-ItemProperty -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Installer' -Name MaxPatchCacheSize -PropertyType DWord -Value 0 | Out-Null }"**
-         2. Move **Set MaxPatchCache to 0** to be the first action in the **Custom Tasks (Pre-Windows Update)** group.
-   3. Click **OK**.
+            1. Command Line: **PowerShell.exe -Command "& { New-Item -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Installer'; New-ItemProperty -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Installer' -Name MaxPatchCacheSize -PropertyType DWord -Value 0 | Out-Null }"**
+         1. Move **Set MaxPatchCache to 0** to be the first action in the **Custom Tasks (Pre-Windows Update)** group.
+   1. Click **OK**.
 
 ---
 
@@ -697,15 +697,15 @@ $tf = "C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\Common7\ID
 ### Add action to cleanup image before Sysprep
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Task Sequences / Windows 8.1**, right-click **Windows 8.1 Enterprise (x64) - Baseline**, and click **Properties**.
-2. In the **Windows 8.1 Enterprise (x64) - Baseline Properties** window, on the **Task Sequence** tab:
+1. In the **Windows 8.1 Enterprise (x64) - Baseline Properties** window, on the **Task Sequence** tab:
    1. Right-click the **Cleanup before Sysprep **group and click **Copy**.
-   2. Click **Cancel**.
-3. Expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Task Sequences / Windows 10**, right-click **Windows 10 Enterprise (x64) - Baseline**, and click **Properties**.
-4. In the **Windows 10 Enterprise (x64) - Baseline Properties** window:
+   1. Click **Cancel**.
+1. Expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Task Sequences / Windows 10**, right-click **Windows 10 Enterprise (x64) - Baseline**, and click **Properties**.
+1. In the **Windows 10 Enterprise (x64) - Baseline Properties** window:
    1. On the **General** tab, configure the following settings:
       1. Comments: **Reference image - MaxPatchCacheSize = 0, Toolbox content, .NET Framework 3.5, Office 2016, latest patches, and cleanup before Sysprep**
-   2. On the **Task Sequence** tab, add the cleanup action to the task sequence(right-click the **Apply Local GPO Package** action and then click **Paste**).
-   3. Click **OK**.
+   1. On the **Task Sequence** tab, add the cleanup action to the task sequence(right-click the **Apply Local GPO Package** action and then click **Paste**).
+   1. Click **OK**.
 
 ---
 

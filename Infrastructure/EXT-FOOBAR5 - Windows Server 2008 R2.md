@@ -916,4 +916,4 @@ Remove-Item C:\Windows\SoftwareDistribution -Recurse
 ## Activate Microsoft Office
 
 1. Start Word 2013
-2. Enter product key
+1. Enter product key

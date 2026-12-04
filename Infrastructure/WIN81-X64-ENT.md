@@ -14,10 +14,10 @@ modified: 2024-12-08T18:10:20-07:00
 ## Start VM
 
 1. Set timezone to **(UTC-07:00) Mountain Time (US & Canada)**
-2. Create user - **foo2**
-3. Sign out
-4. Login as **foo**
-5. Delete **foo2** account
+1. Create user - **foo2**
+1. Sign out
+1. Login as **foo**
+1. Delete **foo2** account
 
 ## # Set MaxPatchCacheSize to 0
 

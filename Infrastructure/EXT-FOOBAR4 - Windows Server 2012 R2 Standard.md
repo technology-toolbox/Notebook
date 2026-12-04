@@ -952,11 +952,11 @@ Copy-Item `
 ```
 
 1. In the **Prince** window, click the **Help** menu and then click **License**.
-2. In the **Prince License** window:
+1. In the **Prince License** window:
    1. Click **Open** and then locate the license file (**[\\\\ICEMAN\\Products\\Prince\\Prince-license.dat](\ICEMAN\Products\Prince\Prince-license.dat)**).
-   2. Click **Accept** to save the license information.
-   3. Verify the license information and then click **Close**.
-3. Close the Prince application.
+   1. Click **Accept** to save the license information.
+   1. Verify the license information and then click **Close**.
+1. Close the Prince application.
 
 ### DEV - Install Visual Studio 2015 with Update 3
 
@@ -994,10 +994,10 @@ Set-VMDvdDrive -VMName $vmName -Path $imagePath
 ### DEV - Enter product key for Visual Studio
 
 1. Start Visual Studio.
-2. On the **Help** menu, click **Register Product**.
-3. In the **Sign in to Visual Studio** window, click **Unlock with a Product Key**.
-4. In the **Enter a product key** window, type the product key and click **Apply**.
-5. In the **Sign in to Visual Studio** window, click **Close**.
+1. On the **Help** menu, click **Register Product**.
+1. In the **Sign in to Visual Studio** window, click **Unlock with a Product Key**.
+1. In the **Enter a product key** window, type the product key and click **Apply**.
+1. In the **Sign in to Visual Studio** window, click **Close**.
 
 ### DEV - Install update for Office developer tools in Visual Studio
 
@@ -1597,9 +1597,9 @@ The Managed Metadata Service or Connection is currently not available. The Appli
 ##### Solution
 
 1. Edit the MMS properties to temporarily change the database name (**ManagedMetadataService_tmp**).
-2. Edit the MMS properties to revert to the restored database (**ManagedMetadataService**).
-3. Reset IIS.
-4. Delete temporary database (**ManagedMetadataService_tmp**).
+1. Edit the MMS properties to revert to the restored database (**ManagedMetadataService**).
+1. Reset IIS.
+1. Delete temporary database (**ManagedMetadataService_tmp**).
 
 ##### Reference
 

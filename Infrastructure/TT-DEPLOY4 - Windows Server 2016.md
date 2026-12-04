@@ -328,16 +328,16 @@ cls
 ```
 
 1. On the **Specify Location** page, click **Next**.
-2. On the **Windows Kits Privacy** page, click **Next**.
-3. On the **License Agreement** page:
+1. On the **Windows Kits Privacy** page, click **Next**.
+1. On the **License Agreement** page:
    1. Review the software license terms.
-   2. If you agree to the terms, click **Accept**.
-4. On the **Select the features you want to install** page:
+   1. If you agree to the terms, click **Accept**.
+1. On the **Select the features you want to install** page:
    1. Select the following items:
       - **Deployment Tools**
       - **Windows Preinstallation Environment (Windows PE)**
       - **User State Migration Tool (USMT)**
-   2. Click **Install**.
+   1. Click **Install**.
 
 ```PowerShell
 cls
@@ -355,21 +355,21 @@ cls
 #### Change monitoring host to TT-DEPLOY4
 
 1. Open **Deployment Workbench** and expand **Deployment Shares**.
-2. Right-click **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Properties**.
-3. In the **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) Properties** window:
+1. Right-click **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Properties**.
+1. In the **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) Properties** window:
    1. On the **Monitoring** tab, in the **Monitoring host** box, type **TT-DEPLOY4**.
-   2. Click **OK**.
-4. Repeat the previous steps to update the **MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$))** deployment share.
+   1. Click **OK**.
+1. Repeat the previous steps to update the **MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$))** deployment share.
 
 #### Update MDT deployment shares (to regenerate the boot images)
 
 1. Open **Deployment Workbench** and expand **Deployment Shares**.
-2. Right-click **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Update Deployment Share**.
-3. In the **Update Deployment Share Wizard**:
+1. Right-click **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Update Deployment Share**.
+1. In the **Update Deployment Share Wizard**:
    1. On the **Options** step, select **Completely regenerate the boot images**, and then click **Next**.
-   2. On the **Summary** step, click **Next**.
-   3. Wait for the deployment share to be updated, verify no errors occurred during the update, and then click **Finish**.
-4. Repeat the previous steps to update the **MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$))** deployment share.
+   1. On the **Summary** step, click **Next**.
+   1. Wait for the deployment share to be updated, verify no errors occurred during the update, and then click **Finish**.
+1. Repeat the previous steps to update the **MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$))** deployment share.
 
 ```PowerShell
 cls
@@ -2022,13 +2022,13 @@ Import-MDTApplication `
 #### # Configure application bundle - Microsoft Report Viewer 2012 (bundle)
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$)) / Applications / Microsoft**, right-click **Microsoft Report Viewer 2012 (bundle)**, and click **Properties**.
-2. In the **Microsoft Report Viewer 2012 (bundle) Properties** window:
+1. In the **Microsoft Report Viewer 2012 (bundle) Properties** window:
    1. On the **Dependencies** tab:
       1. Add the following applications:
          1. **Microsoft System CLR Types for SQL Server 2012**
-         2. **Microsoft Report Viewer 2012**
-      2. Ensure the applications in the previous step are listed in the specified order. Use the **Up** or **Down** buttons to reorder the applications as necessary.
-   2. Click **OK**.
+         1. **Microsoft Report Viewer 2012**
+      1. Ensure the applications in the previous step are listed in the specified order. Use the **Up** or **Down** buttons to reorder the applications as necessary.
+   1. Click **OK**.
 
 ```PowerShell
 cls
@@ -2151,14 +2151,14 @@ Import-MDTApplication `
 ##### # Configure application bundle - System Center Operations Manager 2016 - Operations console (bundle)
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$)) / Applications / Microsoft**, right-click **System Center Operations Manager 2016 - Operations console (bundle)**, and click **Properties**.
-2. In the **System Center Operations Manager 2016 - Operations console (bundle) Properties** window:
+1. In the **System Center Operations Manager 2016 - Operations console (bundle) Properties** window:
    1. On the **Dependencies** tab:
       1. Add the following applications:
          1. **Microsoft System CLR Types for SQL Server 2014**
-         2. **Microsoft Report Viewer 2015**
-         3. **System Center Operations Manager 2016 - Operations console**
-      2. Ensure the applications in the previous step are listed in the specified order. Use the **Up** or **Down** buttons to reorder the applications as necessary.
-   2. Click **OK**.
+         1. **Microsoft Report Viewer 2015**
+         1. **System Center Operations Manager 2016 - Operations console**
+      1. Ensure the applications in the previous step are listed in the specified order. Use the **Up** or **Down** buttons to reorder the applications as necessary.
+   1. Click **OK**.
 
 ```PowerShell
 cls
@@ -2239,14 +2239,14 @@ Import-MDTApplication `
 ##### # Configure application bundle - System Center Data Protection Manager 2016 - Central Console (bundle)
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$)) / Applications / Microsoft**, right-click **System Center Data Protection Manager 2016 - Central Console (bundle)**, and click **Properties**.
-2. In the **System Center Data Protection Manager 2016 - Central Console (bundle) Properties** window:
+1. In the **System Center Data Protection Manager 2016 - Central Console (bundle) Properties** window:
    1. On the **Dependencies** tab:
       1. Add the following applications:
          1. **Visual C++ 2008 Redistributable**
-         2. **Visual C++ 2010 Redistributable**
-         3. **System Center Data Protection Manager 2016 - Central Console**
-      2. Ensure the applications in the previous step are listed in the specified order. Use the **Up** or **Down** buttons to reorder the applications as necessary.
-   2. Click **OK**.
+         1. **Visual C++ 2010 Redistributable**
+         1. **System Center Data Protection Manager 2016 - Central Console**
+      1. Ensure the applications in the previous step are listed in the specified order. Use the **Up** or **Down** buttons to reorder the applications as necessary.
+   1. Click **OK**.
 
 ```PowerShell
 cls
@@ -3015,12 +3015,12 @@ Restart-Service WDSServer
 ```
 
 1. Open the **Windows Deployment Services** console.
-2. Expand the **Servers** node, right-click the server name, and click **Properties**.
-3. In the **Properties** window:
+1. Expand the **Servers** node, right-click the server name, and click **Properties**.
+1. In the **Properties** window:
    1. Select the **TFTP** tab.
-   2. In the **Variable Window Extension** section, clear the **Enable Variable Window Extension** checkbox.
-   3. Click **OK**.
-4. Restart the server.
+   1. In the **Variable Window Extension** section, clear the **Enable Variable Window Extension** checkbox.
+   1. Click **OK**.
+1. Restart the server.
 
 ### References
 
@@ -3407,27 +3407,27 @@ cls
 Edit the task sequence to include the actions required to update the reference image with the latest updates from WSUS, copy Toolbox content from TT-FS01, and easily suspend the deployment process after installing applications.
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Task Sequences / Windows Server 2019**, right-click **Windows Server 2019 - Baseline**, and click **Properties**.
-2. In the **Windows Server 2019 - Baseline Properties** window:
+1. In the **Windows Server 2019 - Baseline Properties** window:
    1. On the **General** tab, configure the following settings:
       1. Comments: **Reference image - Toolbox content and latest patches**
-   2. On the **Task Sequence** tab, configure the following settings:
+   1. On the **Task Sequence** tab, configure the following settings:
       1. **State Restore**
          1. Enable the **Windows Update (Pre-Application Installation)** action.
-         2. Clear the **Continue on error** checkbox for the **Windows Update (Pre-Application Installation)** action.
-         3. Enable the **Windows Update (Post-Application Installation)** action.
-         4. Clear the **Continue on error** checkbox for the **Windows Update (Post-Application Installation)** action.
-         5. After the **Tattoo** action, add a new **Group** action with the following setting:
+         1. Clear the **Continue on error** checkbox for the **Windows Update (Pre-Application Installation)** action.
+         1. Enable the **Windows Update (Post-Application Installation)** action.
+         1. Clear the **Continue on error** checkbox for the **Windows Update (Post-Application Installation)** action.
+         1. After the **Tattoo** action, add a new **Group** action with the following setting:
             1. Name: **Custom Tasks (Pre-Windows Update)**
-         6. After the **Windows Update (Post-Application Installation)** action, rename the **Custom Tasks** group to **Custom Tasks (Post-Windows Update)**.
-         7. Select the **Custom Tasks (Pre-Windows Update)** group and add a new **Run Command Line** action with the following settings:
+         1. After the **Windows Update (Post-Application Installation)** action, rename the **Custom Tasks** group to **Custom Tasks (Post-Windows Update)**.
+         1. Select the **Custom Tasks (Pre-Windows Update)** group and add a new **Run Command Line** action with the following settings:
             1. Name: **Copy Toolbox content from TT-FS01**
-            2. Command line: **robocopy [\\\\TT-FS01\\Public\\Toolbox](\TT-FS01\Public\Toolbox) C:\\NotBackedUp\\Public\\Toolbox /E**
-            3. Success codes: **0 1 2 3 4 5 6 7 8 16**
-         8. After the **Install Applications** action, add a new **Run Command Line** action with the following settings:
+            1. Command line: **robocopy [\\\\TT-FS01\\Public\\Toolbox](\TT-FS01\Public\Toolbox) C:\\NotBackedUp\\Public\\Toolbox /E**
+            1. Success codes: **0 1 2 3 4 5 6 7 8 16**
+         1. After the **Install Applications** action, add a new **Run Command Line** action with the following settings:
             1. Name: **Suspend**
-            2. Command line: **cscript.exe "%SCRIPTROOT%\\LTISuspend.wsf"**
-            3. Disable this step: **Yes (checked)**
-   3. Click **OK**.
+            1. Command line: **cscript.exe "%SCRIPTROOT%\\LTISuspend.wsf"**
+            1. Disable this step: **Yes (checked)**
+   1. Click **OK**.
 
 > **Note**
 >
@@ -3637,25 +3637,25 @@ robocopy \\TT-FS01\MDT-Deploy$ Main\MDT-Deploy$ /E /XD Applications Backup Boot 
 Edit the task sequence to include actions to set MaxPatchCacheSize to 0 and clean up the image after patching.
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$)) / Task Sequences / Windows Server 2019**, right-click **Windows Server 2019 - Baseline**, and click **Properties**.
-2. In the **Windows Server 2019 - Baseline Properties** window:
+1. In the **Windows Server 2019 - Baseline Properties** window:
    1. On the **General** tab, configure the following settings:
       1. Comments: **Reference image - MaxPatchCacheSize = 0, Toolbox content, latest patches, and cleanup before Sysprep**
-   2. On the **Task Sequence** tab, configure the following settings:
+   1. On the **Task Sequence** tab, configure the following settings:
       1. **State Restore**
          1. Select the **Custom Tasks (Pre-Windows Update)** group and add a new **Run Command Line** action with the following settings:
             1. Name: **Set MaxPatchCacheSize to 0**
-            2. Command line: **PowerShell.exe -Command "& { New-Item -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Installer'; New-ItemProperty -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Installer' -Name MaxPatchCacheSize -PropertyType DWord -Value 0 | Out-Null }"**
-         2. After the **Apply Local GPO Package** action, add a new group with the following setting:
+            1. Command line: **PowerShell.exe -Command "& { New-Item -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Installer'; New-ItemProperty -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Installer' -Name MaxPatchCacheSize -PropertyType DWord -Value 0 | Out-Null }"**
+         1. After the **Apply Local GPO Package** action, add a new group with the following setting:
             1. Name: **Cleanup before Sysprep**
-         3. Select the **Cleanup before Sysprep** group created in the previous step and add a new group with the following setting:
+         1. Select the **Cleanup before Sysprep** group created in the previous step and add a new group with the following setting:
             1. Name: **Compress the image**
-         4. Select the **Compress the image** group and add a new **Restart computer** action.
-         5. After the new **Restart computer** action added in the previous step, add a new **Install Application** action with the following settings:
+         1. Select the **Compress the image** group and add a new **Restart computer** action.
+         1. After the new **Restart computer** action added in the previous step, add a new **Install Application** action with the following settings:
             1. Name: **Action - Cleanup before Sysprep**
-            2. **Install a single application**
-            3. Application to install: **Action - Cleanup before Sysprep**
-         6. After the action added in the previous step, add a new **Restart computer** action.
-   3. Click **OK**.
+            1. **Install a single application**
+            1. Application to install: **Action - Cleanup before Sysprep**
+         1. After the action added in the previous step, add a new **Restart computer** action.
+   1. Click **OK**.
 
 ---
 
@@ -4273,10 +4273,10 @@ Download the patch (**MDT_KB4564442.exe**) from Microsoft KB article 4564442 and
 #### Update Microsoft.BDD.Utility.dll files on MDT server
 
 1. Close **Deployment Workbench**.
-2. Backup the existing versions of the Microsoft.BDD.Utility.dll file in the following locations:\
+1. Backup the existing versions of the Microsoft.BDD.Utility.dll file in the following locations:\
    %ProgramFiles%\Microsoft Deployment Toolkit\Templates\Distribution\Tools\x86\
    %ProgramFiles%\Microsoft Deployment Toolkit\Templates\Distribution\Tools\x64\
-3. Copy the new files extracted from MDT_KB4564442.exe over the old versions.
+1. Copy the new files extracted from MDT_KB4564442.exe over the old versions.
 
 ```PowerShell
 cls
@@ -4308,10 +4308,10 @@ Copy-Item `
 #### Update MDT deployment share
 
 1. Open **Deployment Workbench**.
-2. Select the **MDT Build Lab (\\\\TT-FS01\MDT-Build\$)** deployment share.
-3. On the **Action** menu, click **Update Deployment Share**.
-4. In the **Update Deployment Share Wizard**, select the **Completely regenerate the boot images** option.
-5. Repeat the previous steps for the **MDT Deployment (\\\\TT-FS01\MDT-Deploy\$)** deployment share.
+1. Select the **MDT Build Lab (\\\\TT-FS01\MDT-Build\$)** deployment share.
+1. On the **Action** menu, click **Update Deployment Share**.
+1. In the **Update Deployment Share Wizard**, select the **Completely regenerate the boot images** option.
+1. Repeat the previous steps for the **MDT Deployment (\\\\TT-FS01\MDT-Deploy\$)** deployment share.
 
 ```PowerShell
 cls
@@ -4415,7 +4415,7 @@ Pop-Location
 1. Open the Windows Update script on the **MDT Build Lab** share:\
    \\\\TT-FS01\\MDT-Build\$\\Scripts\\ZTIWindowsUpdate.wsf
 
-2. Comment out the following lines (297-299) by prepending each line with a single quote:
+1. Comment out the following lines (297-299) by prepending each line with a single quote:
 
    ```VBScript
        If item.InstallationBehavior.CanRequestUserInput then
@@ -4423,7 +4423,7 @@ Pop-Location
        End if
    ```
 
-3. Save the file.
+1. Save the file.
 
 ---
 
@@ -4562,15 +4562,15 @@ cls
 ```
 
 1. On the **Specify Location** page, click **Next**.
-2. On the **Windows Kits Privacy** page, click **Next**.
-3. On the **License Agreement** page:
+1. On the **Windows Kits Privacy** page, click **Next**.
+1. On the **License Agreement** page:
    1. Review the software license terms.
-   2. If you agree to the terms, click **Accept**.
-4. On the **Select the features you want to install** page:
+   1. If you agree to the terms, click **Accept**.
+1. On the **Select the features you want to install** page:
    1. Select the following items:
       - **Deployment Tools**
       - **User State Migration Tool (USMT)**
-   2. Click **Install**.
+   1. Click **Install**.
 
 ```PowerShell
 cls
@@ -4584,24 +4584,24 @@ cls
 ```
 
 1. On the **Specify Location** page, click **Next**.
-2. On the **Windows Kits Privacy** page, click **Next**.
-3. On the **License Agreement** page:
+1. On the **Windows Kits Privacy** page, click **Next**.
+1. On the **License Agreement** page:
    1. Review the software license terms.
-   2. If you agree to the terms, click **Accept**.
-4. On the **Select the features you want to install** page:
+   1. If you agree to the terms, click **Accept**.
+1. On the **Select the features you want to install** page:
    1. Select the following items:
       - **Windows Preinstallation Environment (Windows PE)**
-   2. Click **Install**.
+   1. Click **Install**.
 
 ### Update MDT deployment shares (to regenerate the boot images)
 
 1. Open **Deployment Workbench** and expand **Deployment Shares**.
-2. Right-click **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Update Deployment Share**.
-3. In the **Update Deployment Share Wizard**:
+1. Right-click **MDT Build Lab ([\\\\TT-FS01\\MDT-Build\$](\TT-FS01\MDT-Build$))** and then click **Update Deployment Share**.
+1. In the **Update Deployment Share Wizard**:
    1. On the **Options** step, select **Completely regenerate the boot images**, and then click **Next**.
-   2. On the **Summary** step, click **Next**.
-   3. Wait for the deployment share to be updated, verify no errors occurred during the update, and then click **Finish**.
-4. Repeat the previous steps to update the **MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$))** deployment share.
+   1. On the **Summary** step, click **Next**.
+   1. Wait for the deployment share to be updated, verify no errors occurred during the update, and then click **Finish**.
+1. Repeat the previous steps to update the **MDT Deployment ([\\\\TT-FS01\\MDT-Deploy\$](\TT-FS01\MDT-Deploy$))** deployment share.
 
 ```PowerShell
 cls
@@ -4765,7 +4765,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows 10 Enterprise, Version 20H2
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows 10 Enterprise in W10Ent-20H2-x64 install.wim**
 
@@ -4857,7 +4857,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows Server 2019
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows Server 2019 SERVERSTANDARD in WS2019-Oct-2020 install.wim**
 
@@ -4952,7 +4952,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows 10 Enterprise, Version 20H2
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows 10 Enterprise in W10Ent-20H2-Mar-2021-x64 install.wim**
 
@@ -5044,7 +5044,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows Server 2019
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows Server 2019 SERVERSTANDARD in WS2019-Mar-2021 install.wim**
 
@@ -5139,7 +5139,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows 10 Enterprise, Version 21H1
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows 10 Enterprise in W10Ent-21H1-Aug-2021-x64 install.wim**
 
@@ -5231,7 +5231,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows Server 2019
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows Server 2019 SERVERSTANDARD in WS2019-Aug-2021 install.wim**
 
@@ -5875,12 +5875,12 @@ Edit the task sequence to include the actions required to update the reference i
          1. After the **Windows Update (Post-Application Installation)** action, rename the **Custom Tasks** group to **Custom Tasks (Post-Windows Update)**.
          1. Select the **Custom Tasks (Pre-Windows Update)** group and add a new **Run Command Line** action with the following settings:
             1. Name: **Copy Toolbox content from TT-FS01**
-            2. Command line: **robocopy [\\\\TT-FS01\\Public\\Toolbox](\TT-FS01\Public\Toolbox) C:\\NotBackedUp\\Public\\Toolbox /E**
-            3. Success codes: **0 1 2 3 4 5 6 7 8 16**
+            1. Command line: **robocopy [\\\\TT-FS01\\Public\\Toolbox](\TT-FS01\Public\Toolbox) C:\\NotBackedUp\\Public\\Toolbox /E**
+            1. Success codes: **0 1 2 3 4 5 6 7 8 16**
          1. After the **Install Applications** action, add a new **Run Command Line** action with the following settings:
             1. Name: **Suspend**
-            2. Command line: **cscript.exe "%SCRIPTROOT%\\LTISuspend.wsf"**
-            3. Disable this step: **Yes (checked)**
+            1. Command line: **cscript.exe "%SCRIPTROOT%\\LTISuspend.wsf"**
+            1. Disable this step: **Yes (checked)**
    1. Click **OK**.
 
 > **Note**
@@ -6233,7 +6233,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows Server 2022
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows Server 2022 SERVERSTANDARD in WS2022-Oct-2021 install.wim**
 
@@ -6328,7 +6328,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows 10 Enterprise, Version 21H2
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows 10 Enterprise in W10Ent-21H2-Jun-2022-x64 install.wim**
 
@@ -6420,7 +6420,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows Server 2022
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows Server 2022 SERVERSTANDARD in WS2022-Jun-2022 install.wim**
 
@@ -6514,7 +6514,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows Server 2016
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows Server 2016 SERVERSTANDARD in WS2016-Dec-2024 install.wim**
 
@@ -6618,7 +6618,7 @@ Dismount-DiskImage -ImagePath $imagePath
 ### Modify task sequence to use new version of Windows 10
 
 1. Expand the **Install** group and select the **Install Operating System** task.
-2. In the **Operating system to install** section, click **Browse** and select the following item:
+1. In the **Operating system to install** section, click **Browse** and select the following item:
 
    **Windows 10 Enterprise in W10Ent-22H2-Dec-2024 install.wim**
 

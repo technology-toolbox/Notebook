@@ -454,10 +454,10 @@ C:\NotBackedUp\Public\Toolbox\PowerShell\Add-PathFolders.ps1 `
 >
 > 1. On the **Choosing the default editor used by Git** step:
 >    1. In the dropdown list, select **Use the Nano editor by default**.
->    2. Click **Next**.
-> 2. On the **Choosing HTTPS transport backend** step:
+>    1. Click **Next**.
+> 1. On the **Choosing HTTPS transport backend** step:
 >    1. Select **Use the native Windows Secure Channel library**.
->    2. Click **Next**.
+>    1. Click **Next**.
 
 ##### Configure Git to use https:// URLs (instead of git:// URLS)
 

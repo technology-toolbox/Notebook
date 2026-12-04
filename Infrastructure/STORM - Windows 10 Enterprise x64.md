@@ -245,7 +245,7 @@ Start-Process -FilePath $setupPath -Wait
 On the **Software Selections** step:
 
 1. Click **Customize Software Selections**.
-2. Clear the checkboxes for the following items:
+1. Clear the checkboxes for the following items:
    - **HP Update**
    - **HP Photosmart 6510 series Product Improvement**
    - **Bing Bar for HP (includes HP Smart Print)**
@@ -257,9 +257,9 @@ On the **Software Selections** step:
 ### Disable background apps
 
 1. Open **Windows Settings**.
-2. In the **Windows Setttings** window, select **Privacy**.
-3. On the **Privacy** page, select **Background apps**.
-4. On the **Background apps** page, disable the following apps from running in the background:
+1. In the **Windows Setttings** window, select **Privacy**.
+1. On the **Privacy** page, select **Background apps**.
+1. On the **Background apps** page, disable the following apps from running in the background:
    - **3D Viewer**
    - **Calculator**
    - **Camera**
@@ -453,7 +453,7 @@ Start-Process -FilePath $setupPath -Wait
    C:\NotBackedUp\Public\Toolbox\HxD\HxD.exe "C:\Program Files (x86)\Microsoft Money Plus\MNYCoreFiles\mnyob99.dll"
    ```
 
-2. Make the following changes:
+1. Make the following changes:
 
    File offset **003FACE8**: Change **85** to **8D**\
    File offset **003FACED**: Change **50** to **51**\
@@ -498,9 +498,9 @@ cls
 In the **New Template** window:
 
 1. Ensure **Create new template** is selected and click **Next**.
-2. In the **Name** box, type **Technology Toolbox** and click **Next**.
-3. Ensure **Portrait** is selected and click **Finish**.
-4. On the **File** menu, click **Save**.
+1. In the **Name** box, type **Technology Toolbox** and click **Next**.
+1. Ensure **Portrait** is selected and click **Finish**.
+1. On the **File** menu, click **Save**.
 
 > **Note**
 >
@@ -909,7 +909,7 @@ darfka.vbscript
 #### Configure Visual Studio Code settings
 
 1. Press **Ctrl+Shift+P**
-2. Select **Preferences: Open Settings (JSON)**
+1. Select **Preferences: Open Settings (JSON)**
 
 ---
 
@@ -1195,7 +1195,7 @@ Install-Module -Name 'posh-git'
 #### Remove AzureRM module
 
 1. Open **Programs and Features**
-2. Uninstall **Microsoft Azure PowerShell - April 2018**
+1. Uninstall **Microsoft Azure PowerShell - April 2018**
 
 ```PowerShell
 cls
@@ -1629,9 +1629,9 @@ slmgr /ato
 ### Disable background apps
 
 1. Open **Windows Settings**.
-2. In the **Windows Setttings** window, select **Privacy**.
-3. On the **Privacy** page, select **Background apps**.
-4. On the **Background apps** page, disable the following apps from running in the background:
+1. In the **Windows Setttings** window, select **Privacy**.
+1. On the **Privacy** page, select **Background apps**.
+1. On the **Background apps** page, disable the following apps from running in the background:
    - **3D Viewer**
    - **Calculator**
    - **Camera**

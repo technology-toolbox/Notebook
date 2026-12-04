@@ -673,11 +673,11 @@ Copy-Item `
 ```
 
 1. In the **Prince** window, click the **Help** menu and then click **License**.
-2. In the **Prince License** window:
+1. In the **Prince License** window:
    1. Click **Open** and then locate the license file (**C:\\NotBackedUp\\Temp\\Prince\\Prince-license.dat**).
-   2. Click **Accept** to save the license information.
-   3. Verify the license information and then click **Close**.
-3. Close the Prince application.
+   1. Click **Accept** to save the license information.
+   1. Verify the license information and then click **Close**.
+1. Close the Prince application.
 
 ```PowerShell
 cls
@@ -1890,11 +1890,11 @@ Start-Process $adcsUrl.AbsoluteUri
 **To submit the certificate request to an enterprise CA:**
 
 1. On the computer hosting the Operations Manager feature for which you are requesting a certificate, start Internet Explorer, and browse to Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
-2. On the **Welcome** page, click **Request a certificate**.
-3. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
-4. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
-5. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
-6. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
+1. On the **Welcome** page, click **Request a certificate**.
+1. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+1. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
+1. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
+1. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
 
 ```PowerShell
 cls

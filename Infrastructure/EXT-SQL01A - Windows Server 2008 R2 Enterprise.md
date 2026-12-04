@@ -180,21 +180,21 @@ $adapterConfig.SetTcpipNetbios(2)
 **Note:** Get-NetAdapterAdvancedProperty is not available on Windows Server 2008 R2
 
 1. Open **Network and Sharing Center**.
-2. In the **Network and Sharing Center** window, click **Production**.
-3. In the **Production Status** window, click **Properties**.
-4. In the **Production Properties** window, on the **Networking** tab, click **Configure**.
-5. In the **Microsoft Virtual Machine Bus Network Adapter Properties** window:
+1. In the **Network and Sharing Center** window, click **Production**.
+1. In the **Production Status** window, click **Properties**.
+1. In the **Production Properties** window, on the **Networking** tab, click **Configure**.
+1. In the **Microsoft Virtual Machine Bus Network Adapter Properties** window:
    1. On the **Advanced** tab:
       1. In the **Property** list, select **Jumbo Packet**.
-      2. In the **Value** dropdown, select **9014 Bytes**.
-   2. Click **OK**.
-6. Repeat the previous steps for the **Storage** network adapter.
-7. Open Task Scheduler.
-8. Click **Import Task...**
-9. In the **Open** dialog:
+      1. In the **Value** dropdown, select **9014 Bytes**.
+   1. Click **OK**.
+1. Repeat the previous steps for the **Storage** network adapter.
+1. Open Task Scheduler.
+1. Click **Import Task...**
+1. In the **Open** dialog:
    1. In the **File name** box, type **C:\\NotBackedUp\\Public\\Toolbox\\PowerShell\\Remove Old Database Backups.xml**.
-   2. Click **Open**.
-10. In the **Create Task **dialog, click **OK**.
+   1. Click **Open**.
+1. In the **Create Task **dialog, click **OK**.
 
 ```Console
 netsh interface ipv4 show interface
@@ -393,8 +393,8 @@ On the **Discovery** tab, click **Discover Portal...**
 In the **Discover Target Portal** window:
 
 1. In the **IP address or DNS name** box, type **10.1.10.106**.
-2. Ensure **Port** is set to the default (**3260**).
-3. Click **OK**.
+1. Ensure **Port** is set to the default (**3260**).
+1. Click **OK**.
 
 ## Create iSCSI virtual disks
 
@@ -419,7 +419,7 @@ Click **Connect**.
 In the Connect To Target window:
 
 1. Ensure **Add this connection to the list of Favorite Targets** is selected.
-2. Click **OK**.
+1. Click **OK**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/AF/2AE588CD3B9A672DC74995AB45446DD528C75EAF.png)
 
@@ -625,8 +625,8 @@ On the **Cluster Network Configuration** page:
 
 1. In the **IPv4** row:
    1. Clear the checkbox in the **DHCP** column.
-   2. In the **Address** column, type the IP address (**192.168.10.205**) corresponding to the SQL Server cluster name.
-2. In the **IPv6** row, clear the checkbox to prevent IPv6 from being used for the cluster network.
+   1. In the **Address** column, type the IP address (**192.168.10.205**) corresponding to the SQL Server cluster name.
+1. In the **IPv6** row, clear the checkbox to prevent IPv6 from being used for the cluster network.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/4D/C58149F179EDD10BA67A6AC5E03AB55BEBED824D.png)
 
@@ -837,11 +837,11 @@ cls
 **To submit the certificate request to an enterprise CA:**
 
 1. On the computer hosting the Operations Manager feature for which you are requesting a certificate, start Internet Explorer, and browse to Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
-2. On the **Welcome** page, click **Request a certificate**.
-3. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
-4. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
-5. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
-6. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
+1. On the **Welcome** page, click **Request a certificate**.
+1. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+1. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
+1. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
+1. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
 
 ```PowerShell
 cls

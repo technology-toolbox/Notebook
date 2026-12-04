@@ -306,7 +306,7 @@ At line:1 char:1
 **Workaround:**
 
 1. Open the **Start** menu and search for **Turn Windows features on or off**.
-2. In the **Windows Features** dialog, expand **Hyper-V** and then select **Hyper-V Management Tools** and click **OK**.
+1. In the **Windows Features** dialog, expand **Hyper-V** and then select **Hyper-V Management Tools** and click **OK**.
 
 ```PowerShell
 cls
@@ -668,7 +668,7 @@ Start-SCVirtualMachine -VM $vmName
 #### Configure Visual Studio Code settings
 
 1. Press **Ctrl+Shift+P**
-2. Select **Preferences: Open Settings (JSON)**
+1. Select **Preferences: Open Settings (JSON)**
 
 ---
 
@@ -722,7 +722,7 @@ Open the **Microsoft Store** app and install **Windows Terminal**.
 
    **\\\\TT-FS01\Public\\Download\\Microsoft\\Fonts\\CascadiaCode-2008.25\\ttf**
 
-2. Right-click **Cascadia Code PL.ttf** and click **Install for all users**.
+1. Right-click **Cascadia Code PL.ttf** and click **Install for all users**.
 
 ```PowerShell
 cls

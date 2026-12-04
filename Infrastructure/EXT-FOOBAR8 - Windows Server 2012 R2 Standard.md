@@ -904,11 +904,11 @@ Copy-Item `
 ```
 
 1. In the **Prince** window, click the **Help** menu and then click **License**.
-2. In the **Prince License** window:
+1. In the **Prince License** window:
    1. Click **Open** and then locate the license file (**[\\\\ICEMAN\\Products\\Prince\\Prince-license.dat](\ICEMAN\Products\Prince\Prince-license.dat)**).
-   2. Click **Accept** to save the license information.
-   3. Verify the license information and then click **Close**.
-3. Close the Prince application.
+   1. Click **Accept** to save the license information.
+   1. Verify the license information and then click **Close**.
+1. Close the Prince application.
 
 ### DEV - Install Visual Studio 2015 with Update 3
 
@@ -950,10 +950,10 @@ Set-VMDvdDrive -ComputerName $vmHost -VMName $vmName -Path $imagePath
 ### DEV - Enter product key for Visual Studio
 
 1. Start Visual Studio.
-2. On the **Help** menu, click **Register Product**.
-3. In the **Sign in to Visual Studio** window, click **Unlock with a Product Key**.
-4. In the **Enter a product key** window, type the product key and click **Apply**.
-5. In the **Sign in to Visual Studio** window, click **Close**.
+1. On the **Help** menu, click **Register Product**.
+1. In the **Sign in to Visual Studio** window, click **Unlock with a Product Key**.
+1. In the **Enter a product key** window, type the product key and click **Apply**.
+1. In the **Sign in to Visual Studio** window, click **Close**.
 
 ### DEV - Install update for Office developer tools in Visual Studio
 
@@ -1840,19 +1840,19 @@ Restart-Service SPTimerV4
 #### Grant the SharePoint farm service account the Remote Enable permission to Forefront Identity Manager
 
 1. On the server that is running the synchronization service, click **Start**.
-2. Type **wmimgmt.msc**, and then press Enter.
-3. Right click **WMI Control**, and then click **Properties**.
-4. In the **WMI Control Properties** window:
+1. Type **wmimgmt.msc**, and then press Enter.
+1. Right click **WMI Control**, and then click **Properties**.
+1. In the **WMI Control Properties** window:
    1. Click the **Security** tab.
-   2. Expand the **Root** list, and then select **MicrosoftIdentityIntegrationServer**.
-   3. Click the **Security** button.
-   4. In the **Security for ROOT\\MicrosoftIdentityIntegrationServer** window:
+   1. Expand the **Root** list, and then select **MicrosoftIdentityIntegrationServer**.
+   1. Click the **Security** button.
+   1. In the **Security for ROOT\\MicrosoftIdentityIntegrationServer** window:
       1. Add the SharePoint farm service account to the list of groups and users.
-      2. In the **Group or user names** list, select the SharePoint farm service account.
-      3. In the **Permissions **section, select the **Allow** checkbox for the **Remote Enable** permission.
-      4. Click **OK**.
-   5. Click **OK**.
-5. Close the WmiMgmt console.
+      1. In the **Group or user names** list, select the SharePoint farm service account.
+      1. In the **Permissions **section, select the **Allow** checkbox for the **Remote Enable** permission.
+      1. Click **OK**.
+   1. Click **OK**.
+1. Close the WmiMgmt console.
 
 ##### Reference
 
@@ -2835,65 +2835,65 @@ Ending at:<strong> 11:59:59 PM</strong></p>
 ##### Create maintenance plan for full backup of all databases
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
-3. In the **Maintenance Plan Wizard** window:
+1. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
+1. In the **Maintenance Plan Wizard** window:
    1. On the starting page, click **Next**.
-   2. On the **Select Plan Properties** page:
+   1. On the **Select Plan Properties** page:
       1. In the **Name** box, type **Full Backup of All Databases**.
-      2. In the **Schedule** section, click **Change...**
-      3. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
-      4. Click **Next**.
-   3. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Full)**, and click **Next**.
-   4. On the **Select Maintenance Task Order** page, click **Next**.
-   5. On the **Define Back Up Database (Full) Task** page:
+      1. In the **Schedule** section, click **Change...**
+      1. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
+      1. Click **Next**.
+   1. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Full)**, and click **Next**.
+   1. On the **Select Maintenance Task Order** page, click **Next**.
+   1. On the **Define Back Up Database (Full) Task** page:
       1. On the **General** tab, In the **Database(s) **dropdown, select **All databases**.
-      2. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL12.MSSQLSERVER\\MSSQL\\Backup\\Full**.
-      3. On the **Options** tab, in the **Set backup compression** dropdown, select **Compress backup**.
-      4. Click **Next**.
-   6. On the **Select Report Options** page, click **Next**.
-   7. On the **Complete the Wizard** page, click **Finish**.
+      1. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL12.MSSQLSERVER\\MSSQL\\Backup\\Full**.
+      1. On the **Options** tab, in the **Set backup compression** dropdown, select **Compress backup**.
+      1. Click **Next**.
+   1. On the **Select Report Options** page, click **Next**.
+   1. On the **Complete the Wizard** page, click **Finish**.
 
 ##### Create maintenance plan for differential backup of all databases
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
-3. In the **Maintenance Plan Wizard** window:
+1. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
+1. In the **Maintenance Plan Wizard** window:
    1. On the starting page, click **Next**.
-   2. On the **Select Plan Properties** page:
+   1. On the **Select Plan Properties** page:
       1. In the **Name** box, type **Differential Backup of All Databases**.
-      2. In the **Schedule** section, click **Change...**
-      3. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
-      4. Click **Next**.
-   3. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Differential)**, and click **Next**.
-   4. On the **Select Maintenance Task Order** page, click **Next**.
-   5. On the **Define Back Up Database (Differential) Task** page:
+      1. In the **Schedule** section, click **Change...**
+      1. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
+      1. Click **Next**.
+   1. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Differential)**, and click **Next**.
+   1. On the **Select Maintenance Task Order** page, click **Next**.
+   1. On the **Define Back Up Database (Differential) Task** page:
       1. On the **General** tab, In the **Database(s) **dropdown, select **All databases**.
-      2. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL12.MSSQLSERVER\\MSSQL\\Backup\\Differential**.
-      3. On the **Options** tab, in the **Set backup compression** dropdown, select **Compress backup**.
-      4. Click **Next**.
-   6. On the **Select Report Options** page, click **Next**.
-   7. On the **Complete the Wizard** page, click **Finish**.
+      1. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL12.MSSQLSERVER\\MSSQL\\Backup\\Differential**.
+      1. On the **Options** tab, in the **Set backup compression** dropdown, select **Compress backup**.
+      1. Click **Next**.
+   1. On the **Select Report Options** page, click **Next**.
+   1. On the **Complete the Wizard** page, click **Finish**.
 
 ##### Create maintenance plan for transaction log backup of all databases
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
-3. In the **Maintenance Plan Wizard** window:
+1. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
+1. In the **Maintenance Plan Wizard** window:
    1. On the starting page, click **Next**.
-   2. On the **Select Plan Properties** page:
+   1. On the **Select Plan Properties** page:
       1. In the **Name** box, type **Transaction Log Backup of All Databases**.
-      2. In the **Schedule** section, click **Change...**
-      3. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
-      4. Click **Next**.
-   3. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Transaction Log)**, and click **Next**.
-   4. On the **Select Maintenance Task Order** page, click **Next**.
-   5. On the **Define Back Up Database (Full) Task** page:
+      1. In the **Schedule** section, click **Change...**
+      1. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
+      1. Click **Next**.
+   1. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Back Up Database (Transaction Log)**, and click **Next**.
+   1. On the **Select Maintenance Task Order** page, click **Next**.
+   1. On the **Define Back Up Database (Full) Task** page:
       1. On the **General** tab, In the **Database(s) **dropdown, select **All databases**.
-      2. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL12.MSSQLSERVER\\MSSQL\\Backup\\Transaction Log**.
-      3. On the **Options** tab, in the **Set backup compression** dropdown, select **Compress backup**.
-      4. Click **Next**.
-   6. On the **Select Report Options** page, click **Next**.
-   7. On the **Complete the Wizard** page, click **Finish**.
+      1. On the **Destination** tab, in the Folder box, type **Z:\\Microsoft SQL Server\\MSSQL12.MSSQLSERVER\\MSSQL\\Backup\\Transaction Log**.
+      1. On the **Options** tab, in the **Set backup compression** dropdown, select **Compress backup**.
+      1. Click **Next**.
+   1. On the **Select Report Options** page, click **Next**.
+   1. On the **Complete the Wizard** page, click **Finish**.
 
 ##### Create cleanup maintenance plan
 
@@ -2974,46 +2974,46 @@ Recurs every: <strong>1</strong> week on</p>
 ##### Create maintenance plan to remove old Full and Differential backups
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
-3. In the **Maintenance Plan Wizard** window:
+1. In **Object Explorer**, expand **Management**, right-click **Maintenance Plans**, and click **Maintenance Plan Wizard**.
+1. In the **Maintenance Plan Wizard** window:
    1. On the starting page, click **Next**.
-   2. On the **Select Plan Properties** page:
+   1. On the **Select Plan Properties** page:
       1. In the **Name** box, type **Remove Old Database Backups**.
-      2. In the **Schedule** section, click **Change...**
-      3. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
-      4. Click **Next**.
-   3. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Maintenance Cleanup Task**, and click **Next**.
-   4. On the **Select Maintenance Task Order** page, click **Next**.
-   5. On the **Define Maintenance Cleanup Task** page:
+      1. In the **Schedule** section, click **Change...**
+      1. In the **New Job Schedule** window, configure the settings according to the configuration specified above, and click **OK**.
+      1. Click **Next**.
+   1. On the **Select Maintenance Tasks** page, in the list of maintenance tasks, select **Maintenance Cleanup Task**, and click **Next**.
+   1. On the **Select Maintenance Task Order** page, click **Next**.
+   1. On the **Define Maintenance Cleanup Task** page:
       1. In the **Folder** box, type **Z:\\Microsoft SQL Server\\MSSQL12.MSSQLSERVER\\MSSQL\\Backup\\**.
-      2. In the **File extension** box, type **bak**.
-      3. Select the **Include first-level subfolders** checkbox.
-      4. In the **File age** section, configure the settings to delete files older than **1 Hour(s)**.
-      5. Click **Next**.
-   6. On the **Select Report Options** page, click **Next**.
-   7. On the **Complete the Wizard** page, click **Finish**.
+      1. In the **File extension** box, type **bak**.
+      1. Select the **Include first-level subfolders** checkbox.
+      1. In the **File age** section, configure the settings to delete files older than **1 Hour(s)**.
+      1. Click **Next**.
+   1. On the **Select Report Options** page, click **Next**.
+   1. On the **Complete the Wizard** page, click **Finish**.
 
 ##### Modify maintenance plan to remove old Transaction Log backups
 
 1. Open **SQL Server Management Studio**.
-2. In **Object Explorer**, expand **Management**, expand **Maintenance Plans**, right-click **Remove Old Database Backups** and click **Modify**.
-3. In the Maintenance Plan designer:
+1. In **Object Explorer**, expand **Management**, expand **Maintenance Plans**, right-click **Remove Old Database Backups** and click **Modify**.
+1. In the Maintenance Plan designer:
    1. Right-click **Maintenance Cleanup Task** and click **Properties**.
-   2. In the **Properties** window:
+   1. In the **Properties** window:
       1. If necessary, expand the **Identification** section.
-      2. In the **Name** box, type **Remove Full and Differential Backups**.
-   3. Use the **Toolbox** to add a new **Maintenance Cleanup Task**.
-   4. Right-click the new task and click **Properties**.
-   5. In the **Properties** window:
+      1. In the **Name** box, type **Remove Full and Differential Backups**.
+   1. Use the **Toolbox** to add a new **Maintenance Cleanup Task**.
+   1. Right-click the new task and click **Properties**.
+   1. In the **Properties** window:
       1. If necessary, expand the **Identification** section.
-      2. In the **Name** box, type **Remove Transaction Log Backups**.
-   6. Right-click the **Remove Transaction Log Backups** task and click **Edit...**
-   7. In the **Maintenance Cleanup Task** window:
+      1. In the **Name** box, type **Remove Transaction Log Backups**.
+   1. Right-click the **Remove Transaction Log Backups** task and click **Edit...**
+   1. In the **Maintenance Cleanup Task** window:
       1. In the **Folder** box, type **Z:\\Microsoft SQL Server\\MSSQL12.MSSQLSERVER\\MSSQL\\Backup\\Transaction Log\\**.
-      2. In the **File extension** box, type **trn**.
-      3. In the **File age** section, configure the settings to delete files older than **1 Hour(s)**.
-      4. Click **OK**.
-4. On the **File** menu, click **Save Selected Items**.
+      1. In the **File extension** box, type **trn**.
+      1. In the **File age** section, configure the settings to delete files older than **1 Hour(s)**.
+      1. Click **OK**.
+1. On the **File** menu, click **Save Selected Items**.
 
 #### Execute maintenance plan - Full Backup of All Databases
 
@@ -3956,10 +3956,10 @@ Notepad C:\inetpub\wwwroot\employee-local-8.securitasinc.com\Web.config
 ```
 
 1. Set the value of the **GoogleAnalytics.TrackingId** application setting to **UA-25949832-3**.
-2. In the **`<errorMail>`** element, change the **smtpServer** attribute to **smtp-test.technologytoolbox.com**.
-3. Replace all instances of **[http://client2-local](http://client2-local)** with **[https://client2-local-8](https://client2-local-8)**.
-4. Replace all instances of **[http://cloud2-local](http://cloud2-local)** with **[https://cloud2-local-8](https://cloud2-local-8)**.
-5. Replace all instances of **TransportCredentialOnly** with **Transport**.
+1. In the **`<errorMail>`** element, change the **smtpServer** attribute to **smtp-test.technologytoolbox.com**.
+1. Replace all instances of **[http://client2-local](http://client2-local)** with **[https://client2-local-8](https://client2-local-8)**.
+1. Replace all instances of **[http://cloud2-local](http://cloud2-local)** with **[https://cloud2-local-8](https://cloud2-local-8)**.
+1. Replace all instances of **TransportCredentialOnly** with **Transport**.
 
 #### Deploy Employee Portal website content to other web servers in farm
 
@@ -6948,11 +6948,11 @@ Start-Process $adcsUrl.AbsoluteUri
 **To submit the certificate request to an enterprise CA:**
 
 1. Start Internet Explorer, and browse to Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
-2. On the **Welcome** page, click **Request a certificate**.
-3. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
-4. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
-5. In the **Certificate Template** section, select the appropriate certificate template (**Technology Toolbox Web Server**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
-6. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
+1. On the **Welcome** page, click **Request a certificate**.
+1. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+1. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
+1. In the **Certificate Template** section, select the appropriate certificate template (**Technology Toolbox Web Server**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
+1. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
 
 ```PowerShell
 cls

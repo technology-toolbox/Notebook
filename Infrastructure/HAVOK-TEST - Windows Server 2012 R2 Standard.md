@@ -694,7 +694,7 @@ In the **Tfs_Analysis** database, add **TECHTOOLBOX\\s-tfs-reports-test** to **T
 Modify **Tfs_AnalysisDataSource** to:
 
 1. Change the database server in the **Connection String** property to **HAVOK-TEST**.
-2. Change the service account specified in the **Impersonation Info** property to **TECHTOOLBOX\\s-tfs-reports-test**.
+1. Change the service account specified in the **Impersonation Info** property to **TECHTOOLBOX\\s-tfs-reports-test**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/E7/B92862848EBC745B9D14CB14B584CD827511D7E7.png)
 

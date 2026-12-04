@@ -354,6 +354,6 @@ slmgr /ato
 ### Activate Microsoft Office
 
 1. Start Word 2016
-2. Enter product key
+1. Enter product key
 
 ### Install Wireshark

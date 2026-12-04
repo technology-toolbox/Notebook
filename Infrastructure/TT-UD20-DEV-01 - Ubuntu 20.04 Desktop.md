@@ -66,12 +66,12 @@ Start-VM -Name $vmName
 > When prompted, restart the computer to complete the installation.
 
 1. On the **Connect Your Online Accounts** page, click **Skip**.
-2. On the **Livepatch** page, click **Next**.
-3. On the **Help improve Ubuntu** page:
+1. On the **Livepatch** page, click **Next**.
+1. On the **Help improve Ubuntu** page:
    1. Click **No, don't send system info**.
-   2. Click **Next**.
-4. On the **Privacy** page, ensure **Location Services** is disabled and click **Next**.
-5. On the **You're ready to go!** page, click **Done**.
+   1. Click **Next**.
+1. On the **Privacy** page, ensure **Location Services** is disabled and click **Next**.
+1. On the **You're ready to go!** page, click **Done**.
 
 > **Note**
 >
@@ -1817,8 +1817,8 @@ ext install vscode-icons-team.vscode-icons
 #### User settings
 
 1. Open the Command Palette (press **Ctrl+Shift+P**).
-2. Type **Preferences: Open User Settings**.
-3. Click **Open settings (JSON)**.
+1. Type **Preferences: Open User Settings**.
+1. Click **Open settings (JSON)**.
 
 ```JSON
 {
@@ -1838,7 +1838,7 @@ From <[https://github.com/oh-my-fish/theme-bobthefish/issues/125](https://github
 ### Configure Visual Studio Code settings
 
 1. Open the **Command Palette** (press **Ctrl+Shift+P**)
-2. Select **Preferences: Open Settings (JSON)**
+1. Select **Preferences: Open Settings (JSON)**
 
 ---
 

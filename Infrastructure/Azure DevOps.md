@@ -19,9 +19,9 @@ modified: 2024-12-08T18:21:09-07:00
 #### Configure iterations
 
 1. Rename **Iteration 1** to **M1**
-2. Rename **Iteration 2** to **M2**
-3. Rename **Iteration 3** to **M3**
-4. Add iteration: **vNext**
+1. Rename **Iteration 2** to **M2**
+1. Rename **Iteration 3** to **M3**
+1. Add iteration: **vNext**
 
 #### Configure areas
 
@@ -40,4 +40,4 @@ modified: 2024-12-08T18:21:09-07:00
 #### Configure team areas
 
 1. Browse to the **Team configuration** settings page (**Project settings ? Boards ? Team configuration**).
-2. For the top-level area, open the context menu (**...**), and select **Include sub areas**.
+1. For the top-level area, open the context menu (**...**), and select **Include sub areas**.

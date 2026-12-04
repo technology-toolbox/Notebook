@@ -672,4 +672,4 @@ slmgr /ato
 ## Activate Microsoft Office
 
 1. Start Microsoft Word
-2. Enter product key
+1. Enter product key

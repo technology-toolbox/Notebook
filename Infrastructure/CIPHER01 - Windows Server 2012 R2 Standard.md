@@ -157,17 +157,17 @@ certutil -addstore -f `
 ## Prepare the CAPolicy.inf for the issuing CA
 
 1. At the command prompt, type the following:
-2. When prompted to create a new file, click **Yes**.
-3. Enter the following as the contents of the file:
-4. On the **File** menu, click **Save As**.
-5. In the **Save As** window:
+1. When prompted to create a new file, click **Yes**.
+1. Enter the following as the contents of the file:
+1. On the **File** menu, click **Save As**.
+1. In the **Save As** window:
    1. Ensure the following:
-   2. **File name** is set to **CAPolicy.inf**
-   3. **Save as type** is set to **All Files**
-   4. **Encoding** is set to **ANSI**
-   5. Click **Save**.
-6. When you are prompted to replace the file, click **Yes**.
-7. Close Notepad.
+   1. **File name** is set to **CAPolicy.inf**
+   1. **Save as type** is set to **All Files**
+   1. **Encoding** is set to **ANSI**
+   1. Click **Save**.
+1. When you are prompted to replace the file, click **Yes**.
+1. Close Notepad.
 
 ```Console
 notepad C:\Windows\CAPolicy.inf
@@ -561,7 +561,7 @@ In the **Select Users, Computers, Service Accounts, or Groups** window, type **W
 In the **Technology Toolbox Web Server Properties** window:
 
 1. In the **Permissions for Web Servers** list, click the **Allow** checkbox for **Enroll**.
-2. Click **OK**.
+1. Click **OK**.
 
 ### Enable the certificate template on the issuing CA
 
@@ -617,15 +617,15 @@ In the **Certificate Properties** window:
 1. On the **Subject** tab:
    1. In the **Alternative Name** section:
       1. In the **Type** list, select **DNS**.
-      2. In the **Value** box, type the short name for the issuing CA server.
-      3. Click **Add >**.
-      4. Repeat the previous steps to add the FQDN for the issuing CA server.
-   2. Click **Apply**.
-2. On the **General** tab:
+      1. In the **Value** box, type the short name for the issuing CA server.
+      1. Click **Add >**.
+      1. Repeat the previous steps to add the FQDN for the issuing CA server.
+   1. Click **Apply**.
+1. On the **General** tab:
    1. In the **Friendly name** box, type **SSL Cert - cipher01**.
-   2. Click **OK**.
-3. On the **Request Certificates** step, click **Enroll**.
-4. On the **Certificate Installation Results** step, ensure the certificate enrollment succeeded and click **Finish**.
+   1. Click **OK**.
+1. On the **Request Certificates** step, click **Enroll**.
+1. On the **Certificate Installation Results** step, ensure the certificate enrollment succeeded and click **Finish**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/C7/58C74CEAD59BF58AAF3367574BB4912D02ED3EC7.png)
 
@@ -654,8 +654,8 @@ In the **Site Bindings** window, **Add...**
 In the **Add Site Binding** window:
 
 1. In the **Type** drop-down, select **https**.
-2. In the **SSL certificate** drop-down, select **SSL Cert - CIPHER01**.
-3. Click **OK**.
+1. In the **SSL certificate** drop-down, select **SSL Cert - CIPHER01**.
+1. Click **OK**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/50/9EA42566CF2139EEB41FF8CA8F4704648A384150.png)
 
@@ -672,7 +672,7 @@ Double-click **SSL Settings**.
 In the **SSL Settings** view:
 
 1. Select the **Require SSL** checkbox.
-2. In the **Actions** pane, click **Apply**.
+1. In the **Actions** pane, click **Apply**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/7C/7E99A3A8719E6763F83DCF49BD328BBDCA531C7C.png)
 
@@ -710,42 +710,42 @@ Membership in **Domain Admins** or **Enterprise Admins** is required to complete
 ### [WIN8-TEST1] To configure autoenrollment Group Policy for a domain
 
 1. In Server Manager, click **Tools**, and then click **Group Policy Management**.
-2. In the console tree, expand the following objects: **Forest: corp.technologytoolbox.com**, **Domains**, **corp.technologytoolbox.com**.
-3. Right-click the **Default Domain Policy** GPO, and then click **Edit**...
-4. In the console tree of the **Group Policy Management Editor** window, under **User Configuration**, expand the following objects: **Policies**, **Windows Settings**, **Security Settings**, and then click **Public Key Policies**.
-5. In the details pane, double-click **Certificate Services Client - Auto-Enrollment**.
-6. In the **Certificate Services Client - Auto-Enrollment Properties** window:
+1. In the console tree, expand the following objects: **Forest: corp.technologytoolbox.com**, **Domains**, **corp.technologytoolbox.com**.
+1. Right-click the **Default Domain Policy** GPO, and then click **Edit**...
+1. In the console tree of the **Group Policy Management Editor** window, under **User Configuration**, expand the following objects: **Policies**, **Windows Settings**, **Security Settings**, and then click **Public Key Policies**.
+1. In the details pane, double-click **Certificate Services Client - Auto-Enrollment**.
+1. In the **Certificate Services Client - Auto-Enrollment Properties** window:
    1. In the **Configuration Model** drop-down, select **Enabled**.
-   2. Select the **Renew expired certificates, update pending certificates, and remove revoked certificates** checkbox.
-   3. Select the **Update certificates that use certificate templates** checkbox.
-   4. Select the **Display user notifications for expiring certificates in user and machine MY store** checkbox.
-   5. Click **OK**.
-7. In the console tree of the **Group Policy Management Editor** window, under **Computer Configuration**, expand the following objects: **Policies**, **Windows Settings**, **Security Settings**, and then click **Public Key Policies**.
-8. In the details pane, double-click **Certificate Services Client - Auto-Enrollment**.
-9. In the **Certificate Services Client - Auto-Enrollment Properties** window:
+   1. Select the **Renew expired certificates, update pending certificates, and remove revoked certificates** checkbox.
+   1. Select the **Update certificates that use certificate templates** checkbox.
+   1. Select the **Display user notifications for expiring certificates in user and machine MY store** checkbox.
+   1. Click **OK**.
+1. In the console tree of the **Group Policy Management Editor** window, under **Computer Configuration**, expand the following objects: **Policies**, **Windows Settings**, **Security Settings**, and then click **Public Key Policies**.
+1. In the details pane, double-click **Certificate Services Client - Auto-Enrollment**.
+1. In the **Certificate Services Client - Auto-Enrollment Properties** window:
    1. In the **Configuration Model** drop-down, select **Enabled**.
-   2. Select the **Renew expired certificates, update pending certificates, and remove revoked certificates** checkbox.
-   3. Select the **Update certificates that use certificate templates** checkbox.
-   4. Click **OK**.
-10. Close Group Policy Management Editor and Group Policy Management Console.
+   1. Select the **Renew expired certificates, update pending certificates, and remove revoked certificates** checkbox.
+   1. Select the **Update certificates that use certificate templates** checkbox.
+   1. Click **OK**.
+1. Close Group Policy Management Editor and Group Policy Management Console.
 
 ### To configure user and client computer certificate templates for autoenrollment
 
 1. Start the **Certification Authority** console (certsrv.msc).
-2. In the console tree, expand the CA, right-click **Certificate Templates**, and click **Manage**.
-3. In the **Certificate Templates Console** window:
+1. In the console tree, expand the CA, right-click **Certificate Templates**, and click **Manage**.
+1. In the **Certificate Templates Console** window:
    1. In the details pane, right-click **User** and then click **Duplicate Template**.
-   2. In the **Properties of New Template** window:
+   1. In the **Properties of New Template** window:
       1. On the **General** tab, in **Template display name**, type **Technology Toolbox User**.
-      2. On the **Security** tab, in the **Group or user names** section, click **Domain Users (TECHTOOLBOX\\Domain Users)**.
-      3. In the **Permissions for Domain Users** section, in the **Autoenroll** row, select the **Allow** checkbox. This will cause all domain users to automatically enroll for certificates using this template.
-      4. Click **OK**.
-   3. In the details pane, right-click **Workstation Authentication** and then click **Duplicate Template**.
-   4. In the **Properties of New Template** window:
+      1. On the **Security** tab, in the **Group or user names** section, click **Domain Users (TECHTOOLBOX\\Domain Users)**.
+      1. In the **Permissions for Domain Users** section, in the **Autoenroll** row, select the **Allow** checkbox. This will cause all domain users to automatically enroll for certificates using this template.
+      1. Click **OK**.
+   1. In the details pane, right-click **Workstation Authentication** and then click **Duplicate Template**.
+   1. In the **Properties of New Template** window:
       1. On the **General** tab, in **Template display name**, type **Technology Toolbox Workstation Authentication**.
-      2. On the click the **Security** tab, in the **Group or user names** section, click **Domain Computers (TECHTOOLBOX\\Domain Computers)**.
-      3. In the **Permissions for Domain Computers** section, in the **Autoenroll** row, select the **Allow** checkbox. This will cause all domain computers to automatically enroll for certificates using this template.
-      4. Click **OK**.
+      1. On the click the **Security** tab, in the **Group or user names** section, click **Domain Computers (TECHTOOLBOX\\Domain Computers)**.
+      1. In the **Permissions for Domain Computers** section, in the **Autoenroll** row, select the **Allow** checkbox. This will cause all domain computers to automatically enroll for certificates using this template.
+      1. Click **OK**.
 
 > **Note**
 >
@@ -760,12 +760,12 @@ The certificate templates that you have enabled for autoenrollment must be assig
 ### To assign certificate templates to an enterprise CA
 
 1. Start the **Certification Authority** console (certsrv.msc).
-2. In the console tree, right-click **Certificate Templates**, point to **New**, and click **Certificate Template to Issue**.
-3. In the **Enable Certificate Templates** window:
+1. In the console tree, right-click **Certificate Templates**, point to **New**, and click **Certificate Template to Issue**.
+1. In the **Enable Certificate Templates** window:
    1. Select the following certificates:
       1. **Technology Toolbox User**
-      2. **Technology Toolbox Workstation Authentication**
-   2. Click **OK**.
+      1. **Technology Toolbox Workstation Authentication**
+   1. Click **OK**.
 
 ## Resolve SCOM alerts due to disk fragmentation
 
@@ -799,23 +799,23 @@ Register-ScheduledTask -TaskName "Optimize Drives" -Xml $xml
 ### Duplicate the Code Signing certificate template
 
 1. Start the **Certification Authority** console (certsrv.msc).
-2. Expand the CA, right-click **Certificate Templates**, and click **Manage**.
-3. In the **Certificate Templates Console** window, in the list of certificate templates, right-click **Code Signing** and then click **Duplicate Template**.
-4. In the **Properties of New Template** window:
+1. Expand the CA, right-click **Certificate Templates**, and click **Manage**.
+1. In the **Certificate Templates Console** window, in the list of certificate templates, right-click **Code Signing** and then click **Duplicate Template**.
+1. In the **Properties of New Template** window:
    1. On the **General** tab, in the **Template display name** box, type **Technology Toolbox Code Signing**.
-   2. On the **Security** tab, click **Add...**
-   3. In the **Select Users, Computers, Service Accounts, or Groups** window, type **All Developers**, click **Check Names**, and then click **OK**.
-   4. On the **Security** tab of the template properties window, in the **Permissions for All Developers** list, click the **Allow** checkbox for **Enroll**.
-   5. Click **OK**.
-5. Close or minimize the **Certificate Templates Console** window.
+   1. On the **Security** tab, click **Add...**
+   1. In the **Select Users, Computers, Service Accounts, or Groups** window, type **All Developers**, click **Check Names**, and then click **OK**.
+   1. On the **Security** tab of the template properties window, in the **Permissions for All Developers** list, click the **Allow** checkbox for **Enroll**.
+   1. Click **OK**.
+1. Close or minimize the **Certificate Templates Console** window.
 
 ### Enable the custom code signing certificate template on the issuing CA
 
 #### To make the code signing certificate available on the CA
 
 1. Start the **Certification Authority** console (certsrv.msc).
-2. Expand the CA, right-click **Certificate Templates**, select **New**, then **Certificate Template to Issue**.
-3. In the **Enable Certificate Templates** window, select **Technology Toolbox Code Signing**, and then click **OK**.
+1. Expand the CA, right-click **Certificate Templates**, select **New**, then **Certificate Template to Issue**.
+1. In the **Enable Certificate Templates** window, select **Technology Toolbox Code Signing**, and then click **OK**.
 
 ## Request code signing certificate
 
@@ -976,8 +976,8 @@ Click **Edit...**
 In the **Edit Site Binding** window:
 
 1. In the **Host name** box, type **cipher01.corp.technologytoolbox.com**.
-2. Select **Require Server Name Indication**.
-3. Click **OK**.
+1. Select **Require Server Name Indication**.
+1. Click **OK**.
 
 ### Configure redirect from [http://cipher01](http://cipher01) to [https://cipher01.corp.technologytoolbox.com/certsrv](https://cipher01.corp.technologytoolbox.com/certsrv)
 
@@ -986,8 +986,8 @@ In the **Features View**, in the **IIS** section, double-click **HTTP Redirect**
 On the **HTTP Redirect** page:
 
 1. Select **Redirect requests to this destination** and type **[https://cipher01.corp.technologytoolbox.com/certsrv](https://cipher01.corp.technologytoolbox.com/certsrv)** in the corresponding box.
-2. In the **Redirect Behavior** section, select **Only redirect requests to content in this directory (not subdirectories)**.
-3. In the **Actions** pane, click **Apply**.
+1. In the **Redirect Behavior** section, select **Only redirect requests to content in this directory (not subdirectories)**.
+1. In the **Actions** pane, click **Apply**.
 
 ### Verify [http://cipher01](http://cipher01) automatically redirects to [https://cipher01.corp.technologytoolbox.com/certsrv](https://cipher01.corp.technologytoolbox.com/certsrv)
 
@@ -996,8 +996,8 @@ On the **HTTP Redirect** page:
 ### Enroll certificate for [https://pki.technologytoolbox.com](https://pki.technologytoolbox.com)
 
 1. Open MMC.
-2. Add **Certificates** snap-in for **Computer account** (**Local computer**).
-3. Expand **Certificates (Local Computer)**, right-click **Personal**, select **All Tasks**, and then click **Request New Certificate...**
+1. Add **Certificates** snap-in for **Computer account** (**Local computer**).
+1. Expand **Certificates (Local Computer)**, right-click **Personal**, select **All Tasks**, and then click **Request New Certificate...**
 
 The **Certificate Enrollment** wizard opens.
 
@@ -1020,13 +1020,13 @@ In the **Certificate Properties** window:
 1. On the **Subject** tab:
    1. In the **Alternative Name** section:
       1. In the **Type** list, select **DNS**.
-      2. In the **Value** box, type **pki.technologytoolbox.com**.
-   2. Click **Apply**.
-2. On the **General** tab:
+      1. In the **Value** box, type **pki.technologytoolbox.com**.
+   1. Click **Apply**.
+1. On the **General** tab:
    1. In the **Friendly name** box, type **pki.technologytoolbox.com**.
-   2. Click **OK**.
-3. On the **Request Certificates** step, click **Enroll**.
-4. On the **Certificate Installation Results** step, ensure the certificate enrollment succeeded and click **Finish**.
+   1. Click **OK**.
+1. On the **Request Certificates** step, click **Enroll**.
+1. On the **Certificate Installation Results** step, ensure the certificate enrollment succeeded and click **Finish**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/71/BB57659E31164B4A154F9089D50CB7DCC1802A71.png)
 
@@ -1055,10 +1055,10 @@ In the **Site Bindings** window, **Add...**
 In the **Add Site Binding** window:
 
 1. In the **Type** drop-down, select **https**.
-2. In the **Host name** box, type **pki.technologytoolbox.com**.
-3. Select **Require Server Name Indication**.
-4. In the **SSL certificate** drop-down, select **pki.technologytoolbox.com**.
-5. Click **OK**.
+1. In the **Host name** box, type **pki.technologytoolbox.com**.
+1. Select **Require Server Name Indication**.
+1. In the **SSL certificate** drop-down, select **pki.technologytoolbox.com**.
+1. Click **OK**.
 
 In the **Site Bindings** window, click **Close**.
 
@@ -1073,21 +1073,21 @@ In the **Site Bindings** window, click **Close**.
 ### Create certificate template
 
 1. Start the **Certification Authority** console (certsrv.msc).
-2. Expand the CA, right-click **Certificate Templates**, and click **Manage**.
-3. In the **Certificate Templates Console** window, in the list of certificate templates, right-click **Web Server** and then click **Duplicate Template**.
-4. On the **General** tab, in the **Template display name** box, type **Technology Toolbox Web Server - Exportable**.
-5. On the **Request Handling** tab, select **Allow private key to be exported**.
-6. On the **Security** tab:
+1. Expand the CA, right-click **Certificate Templates**, and click **Manage**.
+1. In the **Certificate Templates Console** window, in the list of certificate templates, right-click **Web Server** and then click **Duplicate Template**.
+1. On the **General** tab, in the **Template display name** box, type **Technology Toolbox Web Server - Exportable**.
+1. On the **Request Handling** tab, select **Allow private key to be exported**.
+1. On the **Security** tab:
    1. Click **Add...**
-   2. In the **Select Users, Computers, Service Accounts, or Groups** window, type **Web Servers**, click **Check Names**, and then click **OK**.
-   3. In the **Permissions for Web Servers** list, click the **Allow** checkbox for **Enroll**.
-7. Click **OK**.
+   1. In the **Select Users, Computers, Service Accounts, or Groups** window, type **Web Servers**, click **Check Names**, and then click **OK**.
+   1. In the **Permissions for Web Servers** list, click the **Allow** checkbox for **Enroll**.
+1. Click **OK**.
 
 ### Enable the certificate template on the issuing CA
 
 1. Start the **Certification Authority** console (certsrv.msc).
-2. Expand the CA, right-click **Certificate Templates**, select **New**, then **Certificate Template to Issue**.
-3. In the **Enable Certificate Templates** window, select **Technology Toolbox Web Server - Exportable**, and then click **OK**.
+1. Expand the CA, right-click **Certificate Templates**, select **New**, then **Certificate Template to Issue**.
+1. In the **Enable Certificate Templates** window, select **Technology Toolbox Web Server - Exportable**, and then click **OK**.
 
 ## # Configure firewall rule for [http://poshpaig.codeplex.com/](POSHPAIG)
 
@@ -1130,32 +1130,32 @@ From <[https://technet.microsoft.com/en-US/library/hh467900.aspx#BKMK_CreateTemp
 ### Create certificate template
 
 1. Start the **Certification Authority** console (certsrv.msc).
-2. Expand the CA, right-click **Certificate Templates**, and click **Manage**.
-3. In the **Certificate Templates Console** window, in the list of certificate templates, right-click **IPsec (Offline request)** and then click **Duplicate Template**.
-4. In the **Properties of New Template** window:
+1. Expand the CA, right-click **Certificate Templates**, and click **Manage**.
+1. In the **Certificate Templates Console** window, in the list of certificate templates, right-click **IPsec (Offline request)** and then click **Duplicate Template**.
+1. In the **Properties of New Template** window:
    1. On the **Compatibility** tab, in the **Compatibility Settings** section, click the **Certification Authority** dropdown and select **Windows Server 2008**.
-   2. On the **General** tab, in the **Template display name** box, type **Technology Toolbox Operations Manager**.
-   3. On the **Request Handling** tab, select **Allow private key to be exported**.
-   4. On the **Extensions** tab:
+   1. On the **General** tab, in the **Template display name** box, type **Technology Toolbox Operations Manager**.
+   1. On the **Request Handling** tab, select **Allow private key to be exported**.
+   1. On the **Extensions** tab:
       1. In the **Extensions included in this template** list, select **Application Policies**.
-      2. Click **Edit...**
-      3. In the **Edit Application Policies Extension** window:
+      1. Click **Edit...**
+      1. In the **Edit Application Policies Extension** window:
          1. In the **Application policies** list, select **IP security IKE intermediate**.
-         2. Click **Remove**.
-         3. Click **Add...**
-         4. In the **Add Application Policy** window, select **Client Authentication** and **Server Authentication** and then click **OK**.
-      4. Click **OK**.
-   5. **TODO:** On the **Security** tab:
+         1. Click **Remove**.
+         1. Click **Add...**
+         1. In the **Add Application Policy** window, select **Client Authentication** and **Server Authentication** and then click **OK**.
+      1. Click **OK**.
+   1. **TODO:** On the **Security** tab:
       1. Click **Add...**
-      2. In the **Select Users, Computers, Service Accounts, or Groups** window, type **Web Servers**, click **Check Names**, and then click **OK**.
-      3. In the **Permissions for Web Servers** list, click the **Allow** checkbox for **Enroll**.
-   6. Click **OK**.
+      1. In the **Select Users, Computers, Service Accounts, or Groups** window, type **Web Servers**, click **Check Names**, and then click **OK**.
+      1. In the **Permissions for Web Servers** list, click the **Allow** checkbox for **Enroll**.
+   1. Click **OK**.
 
 ### Enable the certificate template on the issuing CA
 
 1. Start the **Certification Authority** console (certsrv.msc).
-2. Expand the CA, right-click **Certificate Templates**, select **New**, then **Certificate Template to Issue**.
-3. In the **Enable Certificate Templates** window, select **Technology Toolbox Operations Manager**, and then click **OK**.
+1. Expand the CA, right-click **Certificate Templates**, select **New**, then **Certificate Template to Issue**.
+1. In the **Enable Certificate Templates** window, select **Technology Toolbox Operations Manager**, and then click **OK**.
 
 ## Resolve issue with Active Directory Certificate Services
 

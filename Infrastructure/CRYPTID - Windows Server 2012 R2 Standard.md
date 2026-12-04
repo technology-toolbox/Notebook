@@ -61,17 +61,17 @@ tzutil /g
 ## Prepare the CAPolicy.inf for the standalone root CA
 
 1. At the command prompt, type the following:
-2. When prompted to create a new file, click **Yes**.
-3. Enter the following as the contents of the file:
-4. On the **File** menu, click **Save As**.
-5. In the **Save As** window:
+1. When prompted to create a new file, click **Yes**.
+1. Enter the following as the contents of the file:
+1. On the **File** menu, click **Save As**.
+1. In the **Save As** window:
    1. Ensure the following:
-   2. **File name** is set to **CAPolicy.inf**
-   3. **Save as type** is set to **All Files**
-   4. **Encoding** is set to **ANSI**
-   5. Click **Save**.
-6. When you are prompted to replace the file, click **Yes**.
-7. Close Notepad.
+   1. **File name** is set to **CAPolicy.inf**
+   1. **Save as type** is set to **All Files**
+   1. **Encoding** is set to **ANSI**
+   1. Click **Save**.
+1. When you are prompted to replace the file, click **Yes**.
+1. Close Notepad.
 
 ```Console
 notepad C:\Windows\CAPolicy.inf
@@ -264,10 +264,10 @@ Start-VM -ComputerName TT-HV05A -Name CRYPTID
 ### Modify CAPolicy.inf for root CA
 
 1. At the command prompt, type the following:
-2. Locate the following line:
-3. Set **AlternateSignatureAlgorithm** to **0**:
-4. On the **File** menu, click **Save**.
-5. Close Notepad.
+1. Locate the following line:
+1. Set **AlternateSignatureAlgorithm** to **0**:
+1. On the **File** menu, click **Save**.
+1. Close Notepad.
 
 ```Console
 notepad C:\Windows\CAPolicy.inf
@@ -590,10 +590,10 @@ cls
 ### # Modify CAPolicy.inf for issuing CA
 
 1. At the command prompt, type the following:
-2. Locate the following line:
-3. Set **AlternateSignatureAlgorithm** to **0**:
-4. On the **File** menu, click **Save**.
-5. Close Notepad.
+1. Locate the following line:
+1. Set **AlternateSignatureAlgorithm** to **0**:
+1. On the **File** menu, click **Save**.
+1. Close Notepad.
 
 ```Console
 notepad C:\Windows\CAPolicy.inf
@@ -729,8 +729,8 @@ certreq.exe -submit 'A:\CIPHER01.corp.technologytoolbox.com_Technology Toolbox I
 ```
 
 1. In the **Certification Authority List** window, ensure that **Technology Toolbox Root Certificate Authority (Kerberos)** CA is selected and then click **OK**.
-2. Note that the certificate request is pending. Make a note of the request ID number.
-3. To approve the request using certutil, enter:\
+1. Note that the certificate request is pending. Make a note of the request ID number.
+1. To approve the request using certutil, enter:\
    \
    Certutil -resubmit _`<RequestId>`_
 
@@ -740,13 +740,13 @@ certreq.exe -submit 'A:\CIPHER01.corp.technologytoolbox.com_Technology Toolbox I
    certutil.exe -resubmit 6
    ```
 
-4. From the command prompt, retrieve the issued certificate by running the command:
+1. From the command prompt, retrieve the issued certificate by running the command:
 
    ```Console
    certreq.exe -retrieve 6 'A:\\Technology Toolbox Issuing Certificate Authority 01(1).crt'
    ```
 
-5. In the **Certification Authority List** window, ensure that **Technology Toolbox Root Certificate Authority (Kerberos)** CA is selected and then click **OK**.
+1. In the **Certification Authority List** window, ensure that **Technology Toolbox Root Certificate Authority (Kerberos)** CA is selected and then click **OK**.
 
 ```PowerShell
 cls
@@ -815,9 +815,9 @@ Set-VMFloppyDiskDrive -ComputerName $vmHost -VMName $vmName -Path $vfdPath
 #### Install new certificate for issuing CA
 
 1. Open **Certification Authority**.
-2. In the console tree, click the name of the CA.
-3. On the **Action** menu, point to **All Tasks**, and then click **Install CA Certificate**.
-4. Select the certificate file received from the parent certification authority and then click **Open**.
+1. In the console tree, click the name of the CA.
+1. On the **Action** menu, point to **All Tasks**, and then click **Install CA Certificate**.
+1. Select the certificate file received from the parent certification authority and then click **Open**.
 
 ---
 

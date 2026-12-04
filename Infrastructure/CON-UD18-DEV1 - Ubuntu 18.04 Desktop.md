@@ -119,11 +119,11 @@ Start-SCVirtualMachine -VM $vmName
 > When prompted, restart the machine to complete the installation.
 
 1. On the **What's new in Ubuntu** page, click **Next**.
-2. On the **Livepatch** page, click **Next**.
-3. On the **Help improve Ubuntu** page:
+1. On the **Livepatch** page, click **Next**.
+1. On the **Help improve Ubuntu** page:
    1. Click **No, don't send system info**.
-   2. Click **Next**.
-4. On the **Ready to go** page, click **Done**.
+   1. Click **Next**.
+1. On the **Ready to go** page, click **Done**.
 
 > **Note**
 >

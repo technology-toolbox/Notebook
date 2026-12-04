@@ -93,7 +93,7 @@ Start-SCVirtualMachine -VM $vmName
 ### Install Windows Server 2019
 
 1. When prompted, select **Windows Server 2019 Standard**.
-2. Specify a password for the local Administrator account.
+1. Specify a password for the local Administrator account.
 
 ### # Rename local Administrator account
 

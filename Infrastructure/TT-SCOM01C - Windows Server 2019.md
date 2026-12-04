@@ -762,11 +762,11 @@ Start-Process $adcsUrl.AbsoluteUri
 **To submit the certificate request to an enterprise CA:**
 
 1. On the computer hosting the Operations Manager feature for which you are requesting a certificate, start Internet Explorer, and browse to Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
-2. On the **Welcome** page, click **Request a certificate**.
-3. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
-4. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
-5. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
-6. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
+1. On the **Welcome** page, click **Request a certificate**.
+1. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+1. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
+1. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
+1. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
 
 ```PowerShell
 cls
@@ -903,61 +903,61 @@ GO
 #### Configure SQL Server Reporting Services
 
 1. Start **Report Server Configuration Manager**. If prompted by User Account Control to allow the program to make changes to the computer, click **Yes**.
-2. In the **Report Server Configuration Connection** dialog box, ensure the name of the server and SQL Server instance are both correct, and then click **Connect**.
-3. In the **Report Server Status** pane, click **Start** if the server is not already started.
-4. In the navigation pane, click **Service Account**.
-5. In the **Service Account** pane:
+1. In the **Report Server Configuration Connection** dialog box, ensure the name of the server and SQL Server instance are both correct, and then click **Connect**.
+1. In the **Report Server Status** pane, click **Start** if the server is not already started.
+1. In the navigation pane, click **Service Account**.
+1. In the **Service Account** pane:
    1. Select the **Use another account** option.
-   2. In the **Account (Domain\\user)** box, type **TECHTOOLBOX\\s-scom-data-reader**.
-   3. In the **Password** box, types the password for the service account.
-   4. Click **Apply**.
-6. In the navigation pane, click **Web Service URL**.
-7. In the **Web Service URL** pane:
+   1. In the **Account (Domain\\user)** box, type **TECHTOOLBOX\\s-scom-data-reader**.
+   1. In the **Password** box, types the password for the service account.
+   1. Click **Apply**.
+1. In the navigation pane, click **Web Service URL**.
+1. In the **Web Service URL** pane:
    1. Confirm the following warning message appears:
 
       > Report Server Web Service is not configured. Default values have been provided to you. To accept these defaults simply press the Apply button, else change them and then press Apply.
 
-   2. In the **Report Server Web Service Site identification** section, in the **HTTPS Certificate** dropdown list, select the SSL certificate installed previously for System Center (**systemcenter.technologytoolbox.com**).
-   3. Click **Apply**.
-   4. The following warning message appears:
+   1. In the **Report Server Web Service Site identification** section, in the **HTTPS Certificate** dropdown list, select the SSL certificate installed previously for System Center (**systemcenter.technologytoolbox.com**).
+   1. Click **Apply**.
+   1. The following warning message appears:
 
       > The specified url was unexpectedly reserved. The previous reservation has been overridden.\
       > The specified url may have been reserved by another product.
 
-   5. Click **OK**.
+   1. Click **OK**.
 
-8. In the navigation pane, click **Database**.
-9. In the **Report Server Database** pane, click **Change Database**.
-10. In the **Report Server Database Configuration Wizard** window:
+1. In the navigation pane, click **Database**.
+1. In the **Report Server Database** pane, click **Change Database**.
+1. In the **Report Server Database Configuration Wizard** window:
     1. In the **Action** pane, ensure **Choose an existing report server database** is selected, and then click **Next**.
-    2. In the **Database Server** pane, type the name of the database server (**TT-SQL01**) in the **Server Name** box, click **Test Connection** and confirm the test succeeded, and then click **Next**.
-    3. In the **Database** pane, in the **Report Server Database** list, select the reporting services database (**ReportServer_SCOM**) and then click **Next**.
-    4. In the **Credentials** pane, ensure **Authentication Type** is set to **Service Credentials** and then click **Next**.
-    5. On the **Summary** page, verify the information is correct, and then click **Next**.
-    6. Click **Finish** to close the wizard.
-11. In the navigation pane, click **Web Portal URL**.
-12. In the **Web Portal URL** pane:
+    1. In the **Database Server** pane, type the name of the database server (**TT-SQL01**) in the **Server Name** box, click **Test Connection** and confirm the test succeeded, and then click **Next**.
+    1. In the **Database** pane, in the **Report Server Database** list, select the reporting services database (**ReportServer_SCOM**) and then click **Next**.
+    1. In the **Credentials** pane, ensure **Authentication Type** is set to **Service Credentials** and then click **Next**.
+    1. On the **Summary** page, verify the information is correct, and then click **Next**.
+    1. Click **Finish** to close the wizard.
+1. In the navigation pane, click **Web Portal URL**.
+1. In the **Web Portal URL** pane:
     1. Confirm the following warning message appears:
 
        > The Web Portal virtual directory name is not configured. To configure the directory, enter a name or use the default value that is provided, and then click Apply.
 
-    2. Click **Apply**.
-    3. The following warning message appears:
+    1. Click **Apply**.
+    1. The following warning message appears:
 
        > The specified url was unexpectedly reserved. The previous reservation has been overridden.\
        > The specified url may have been reserved by another product.
 
-    4. Click **OK**.
+    1. Click **OK**.
 
-13. In the navigation pane, click **Encryption Keys**.
-14. In the **Encryption Keys** pane, click **Restore**.
-15. In the **Restore Encryption Key** window:
+1. In the navigation pane, click **Encryption Keys**.
+1. In the **Encryption Keys** pane, click **Restore**.
+1. In the **Restore Encryption Key** window:
     1. In the **File Location** box, specify the location of the backup file for the encryption key.
 
        **\\TT-FS01\Backups\Encryption Keys\Reporting Services - SCOM.snk**
 
-    2. In the **Password** box, type the password for the backup file.
-    3. Click **OK**.
+    1. In the **Password** box, type the password for the backup file.
+    1. Click **OK**.
 
 #### Remove previous server from Reporting Services
 
@@ -968,8 +968,8 @@ GO
 ##### Stop Reporting Services on previous server
 
 1. Start **Report Server Configuration Manager**. If prompted by User Account Control to allow the program to make changes to the computer, click **Yes**.
-2. In the **Report Server Configuration Connection** dialog box, ensure the name of the server and SQL Server instance are both correct, and then click **Connect**.
-3. In the **Report Server Status** pane, click **Stop**.
+1. In the **Report Server Configuration Connection** dialog box, ensure the name of the server and SQL Server instance are both correct, and then click **Connect**.
+1. In the **Report Server Status** pane, click **Stop**.
 
 ---
 
@@ -1080,13 +1080,13 @@ cls
 > Wait for the installation to complete and restart the computer.
 
 1. Start SQL Server Management Studio and connect to the report server instance that Operations Manager uses.
-2. Right-click the report server name, select **Properties**, and then select **Advanced**.
-3. Locate the **AllowedResourceExtensionsForUpload** setting and specify the following value to allow any extension:\
+1. Right-click the report server name, select **Properties**, and then select **Advanced**.
+1. Locate the **AllowedResourceExtensionsForUpload** setting and specify the following value to allow any extension:\
    \
    **\*,\*.\***
 
-4. Click **OK**.
-5. Restart SQL Server Reporting Services.
+1. Click **OK**.
+1. Restart SQL Server Reporting Services.
 
 #### References
 

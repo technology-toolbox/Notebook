@@ -308,14 +308,14 @@ C:\NotBackedUp\Public\Toolbox\PowerShell\Add-InternetSecurityZoneMapping.ps1 `
 ##### Request certificate
 
 1. On the **Welcome** page of the Active Directory Certificate Services site, in the **Select a task** section, click **Request a certificate**.
-2. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
-3. On the **Submit a Certificate Request or Renewal Request** page:
+1. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+1. On the **Submit a Certificate Request or Renewal Request** page:
    1. In the **Saved Request** box, copy/paste the certificate request generated previously.
-   2. In the **Certificate Template** dropdown list, select **Technology Toolbox Web Server - Exportable**.
-   3. Click **Submit >**.
-4. When prompted to allow the Web site to perform a digital certificate operation on your behalf, click **Yes**.
-5. On the **Certificate Issued** page, ensure the **DER encoded** option is selected and click **Download certificate**. When prompted to save the certificate file, click **Save**.
-6. After the file is saved, open the download location in Windows Explorer and copy the path to the certificate file.
+   1. In the **Certificate Template** dropdown list, select **Technology Toolbox Web Server - Exportable**.
+   1. Click **Submit >**.
+1. When prompted to allow the Web site to perform a digital certificate operation on your behalf, click **Yes**.
+1. On the **Certificate Issued** page, ensure the **DER encoded** option is selected and click **Download certificate**. When prompted to save the certificate file, click **Save**.
+1. After the file is saved, open the download location in Windows Explorer and copy the path to the certificate file.
 
 #### # Import certificate
 
@@ -510,7 +510,7 @@ Right-click the token-signing certificate and click **View Certificate...**
 In the **Save As** window:
 
 1. In the **File name** box, type **ADFS Signing - fs.technologytoolbox.com**.
-2. Click **Save**.
+1. Click **Save**.
 
 In the **Certificate Export Wizard**, click **Next**.
 
@@ -665,9 +665,9 @@ In the **Anonymous Access** section, clear the **Enable anonymous access** check
 In the **Claims Authentication Types** section:
 
 1. Clear the **Enable Windows Authentication** checkbox.
-2. Clear the **Enable Forms Based Authentication (FBA)** checkbox.
-3. Select the **Trusted Identity provider** checkbox.
-4. Select the checkbox for the **ADFS** Trusted Identity Provider.
+1. Clear the **Enable Forms Based Authentication (FBA)** checkbox.
+1. Select the **Trusted Identity provider** checkbox.
+1. Select the checkbox for the **ADFS** Trusted Identity Provider.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/07/F372189109BBA6E860CE65D9569C2323B892E907.png)
 
@@ -1137,7 +1137,7 @@ Right-click the token-signing certificate and click **View Certificate...**
 In the **Save As** window:
 
 1. In the **File name** box, type **Token-signing - fs.contoso.com**.
-2. Click **Save**.
+1. Click **Save**.
 
 In the **Certificate Export Wizard**, click **Next**.
 

@@ -508,7 +508,7 @@ cd C:\NotBackedUp\Public\Toolbox\SharePoint\Scripts
 When prompted for the credentials for the farm service account:
 
 1. In the **User name** box, type **TECHTOOLBOX\\s-sharepoint-test**.
-2. In the **Password** box, type the password for the service account.
+1. In the **Password** box, type the password for the service account.
 
 When prompted for the **Passphrase**, type a passphrase that meets the following criteria:
 
@@ -784,7 +784,7 @@ cls
 When prompted for the credentials to use for SharePoint service applications:
 
 1. In the **User name** box, type **TECHTOOLBOX\\s-spserviceapp-test**.
-2. In the **Password** box, type the password for the service account.
+1. In the **Password** box, type the password for the service account.
 
 ```PowerShell
 cls
@@ -799,7 +799,7 @@ cls
 When prompted for the credentials for the default content access account:
 
 1. In the **User name** box, type **TECHTOOLBOX\\s-index-test**.
-2. In the **Password** box, type the password for the service account.
+1. In the **Password** box, type the password for the service account.
 
 ```PowerShell
 cls

@@ -1131,7 +1131,7 @@ Run SharePoint 2010 Management Shell as EXTRANET\\svc-sharepoint-dev
 ## Activate Microsoft Office
 
 1. Start Word 2013
-2. Enter product key
+1. Enter product key
 
 ```PowerShell
 cls

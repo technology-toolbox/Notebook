@@ -1404,9 +1404,9 @@ Screen clipping taken: 2/16/2018 3:22 PM
 1. Download the latest AHCI drivers from the Intel website:\
    **Intel� Rapid Storage Technology (Intel� RST) User Interface and Driver**\
    From <[https://downloadcenter.intel.com/download/23496/Intel-Rapid-Storage-Technology-Intel-RST-User-Interface-and-Driver](https://downloadcenter.intel.com/download/23496/Intel-Rapid-Storage-Technology-Intel-RST-User-Interface-and-Driver)>
-2. Extract the drivers (**[\\\\TT-FS01\\Public\\Download\\Drivers\\Intel\\RST](\TT-FS01\Public\Download\Drivers\Intel\RST) Driver for ASUS P8Z77-V**) and copy the files to a temporary location on the server:
-3. Install the drivers for the **Intel(R) 7 Series/C216 Chipset Family SATA AHCI Controller (PCI\\VEN_8086&DEV_1E02&...)**:
-4. Restart the server.
+1. Extract the drivers (**[\\\\TT-FS01\\Public\\Download\\Drivers\\Intel\\RST](\TT-FS01\Public\Download\Drivers\Intel\RST) Driver for ASUS P8Z77-V**) and copy the files to a temporary location on the server:
+1. Install the drivers for the **Intel(R) 7 Series/C216 Chipset Family SATA AHCI Controller (PCI\\VEN_8086&DEV_1E02&...)**:
+1. Restart the server.
 
 > **Note**
 >

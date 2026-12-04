@@ -39,12 +39,12 @@ On the **Settings** page:
 
 1. Ensure the following default values are selected:
    1. **Country or region: United States**
-   2. **App language: English (United States)**
-   3. **Keyboard layout: US**
-2. Click **Next**.
-3. Type the product key and then click **Next**.
-4. Review the software license terms and then click **I accept**.
-5. Type a password for the built-in administrator account and then click **Finish**.
+   1. **App language: English (United States)**
+   1. **Keyboard layout: US**
+1. Click **Next**.
+1. Type the product key and then click **Next**.
+1. Review the software license terms and then click **I accept**.
+1. Type a password for the built-in administrator account and then click **Finish**.
 
 ```Console
 PowerShell
@@ -349,8 +349,8 @@ cls
 #### Download Certification Authority certificate chain
 
 1. Start Internet Explorer, and browse to Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
-2. On the **Welcome** page, click **Download a CA certificate, certificate chain, or CRL**.
-3. On the **Download a CA Certificate, Certificate Chain, or CRL** page, click **Download CA certificate chain** and save the certificate chain to a file share ([\\\\iceman.corp.technologytoolbox.com\\Temp\\certnew.p7b](\iceman.corp.technologytoolbox.com\Temp\certnew.p7b)).
+1. On the **Welcome** page, click **Download a CA certificate, certificate chain, or CRL**.
+1. On the **Download a CA Certificate, Certificate Chain, or CRL** page, click **Download CA certificate chain** and save the certificate chain to a file share ([\\\\iceman.corp.technologytoolbox.com\\Temp\\certnew.p7b](\iceman.corp.technologytoolbox.com\Temp\certnew.p7b)).
 
 ```PowerShell
 cls
@@ -423,11 +423,11 @@ net use \\iceman.corp.technologytoolbox.com\IPC$ /USER:TECHTOOLBOX\jjameson
 **To submit the certificate request to an enterprise CA:**
 
 1. Start Internet Explorer, and browse to Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
-2. On the **Welcome** page, click **Request a certificate**.
-3. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
-4. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
-5. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
-6. On the **Certificate Issued** page, click **Download certificate** and save the certificate to a file share ([\\\\iceman.corp.technologytoolbox.com\\Temp\\certnew.cer](\iceman.corp.technologytoolbox.com\Temp\certnew.cer)).
+1. On the **Welcome** page, click **Request a certificate**.
+1. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+1. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
+1. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
+1. On the **Certificate Issued** page, click **Download certificate** and save the certificate to a file share ([\\\\iceman.corp.technologytoolbox.com\\Temp\\certnew.cer](\iceman.corp.technologytoolbox.com\Temp\certnew.cer)).
 
 ```PowerShell
 cls

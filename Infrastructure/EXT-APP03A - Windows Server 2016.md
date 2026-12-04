@@ -1651,19 +1651,19 @@ Restart-Service SPTimerV4
 #### Grant the SharePoint farm service account the Remote Enable permission to Forefront Identity Manager
 
 1. On the server that is running the synchronization service, click **Start**.
-2. Type **wmimgmt.msc**, and then press Enter.
-3. Right click **WMI Control**, and then click **Properties**.
-4. In the **WMI Control Properties** window:
+1. Type **wmimgmt.msc**, and then press Enter.
+1. Right click **WMI Control**, and then click **Properties**.
+1. In the **WMI Control Properties** window:
    1. Click the **Security** tab.
-   2. Expand the **Root** list, and then select **MicrosoftIdentityIntegrationServer**.
-   3. Click the **Security** button.
-   4. In the **Security for ROOT\\MicrosoftIdentityIntegrationServer** window:
+   1. Expand the **Root** list, and then select **MicrosoftIdentityIntegrationServer**.
+   1. Click the **Security** button.
+   1. In the **Security for ROOT\\MicrosoftIdentityIntegrationServer** window:
       1. Add the SharePoint farm service account to the list of groups and users.
-      2. In the **Group or user names** list, select the SharePoint farm service account.
-      3. In the **Permissions **section, select the **Allow** checkbox for the **Remote Enable** permission.
-      4. Click **OK**.
-   5. Click **OK**.
-5. Close the WmiMgmt console.
+      1. In the **Group or user names** list, select the SharePoint farm service account.
+      1. In the **Permissions **section, select the **Allow** checkbox for the **Remote Enable** permission.
+      1. Click **OK**.
+   1. Click **OK**.
+1. Close the WmiMgmt console.
 
 ##### Reference
 
@@ -4150,11 +4150,11 @@ Notepad C:\inetpub\wwwroot\employee-test.securitasinc.com\Web.config
 ```
 
 1. Set the value of the **Environment** application setting to **Test**.
-2. Set the value of the **GoogleAnalytics.TrackingId** application setting to **UA-25899478-4**.
-3. In the **`<errorMail>`** element, change the **smtpServer** attribute to **smtp-test.technologytoolbox.com**.
-4. Replace all instances of **[http://client2-local](http://client2-local)** with **[https://client2-test](https://client2-test)**.
-5. Replace all instances of **[http://cloud2-local](http://cloud2-local)** with **[https://cloud2-test](https://cloud2-test)**.
-6. Replace all instances of **TransportCredentialOnly** with **Transport**.
+1. Set the value of the **GoogleAnalytics.TrackingId** application setting to **UA-25899478-4**.
+1. In the **`<errorMail>`** element, change the **smtpServer** attribute to **smtp-test.technologytoolbox.com**.
+1. Replace all instances of **[http://client2-local](http://client2-local)** with **[https://client2-test](https://client2-test)**.
+1. Replace all instances of **[http://cloud2-local](http://cloud2-local)** with **[https://cloud2-test](https://cloud2-test)**.
+1. Replace all instances of **TransportCredentialOnly** with **Transport**.
 
 ```PowerShell
 cls
@@ -4384,11 +4384,11 @@ Start-Process $adcsUrl.AbsoluteUri
 **To submit the certificate request to an enterprise CA:**
 
 1. On the computer hosting the Operations Manager feature for which you are requesting a certificate, start Internet Explorer, and browse to Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
-2. On the **Welcome** page, click **Request a certificate**.
-3. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
-4. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
-5. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
-6. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
+1. On the **Welcome** page, click **Request a certificate**.
+1. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+1. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
+1. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
+1. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
 
 ```PowerShell
 cls
@@ -5426,11 +5426,11 @@ Start-Process $adcsUrl.AbsoluteUri
 **To submit the certificate request to an enterprise CA:**
 
 1. On the computer hosting the Operations Manager feature for which you are requesting a certificate, start Internet Explorer, and browse to Active Directory Certificate Services site ([https://cipher01.corp.technologytoolbox.com/](https://cipher01.corp.technologytoolbox.com/)).
-2. On the **Welcome** page, click **Request a certificate**.
-3. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
-4. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
-5. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
-6. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
+1. On the **Welcome** page, click **Request a certificate**.
+1. On the **Advanced Certificate Request** page, click **Submit a certificate request by using a base-64-encoded CMC or PKCS #10 file, or submit a renewal request by using a base-64-encoded PKCS #7 file.**
+1. On the **Submit a Certificate Request or Renewal Request** page, in the **Saved Request** text box, paste the contents of the certificate request generated in the previous procedure.
+1. In the **Certificate Template** section, select the Operations Manager certificate template (**Technology Toolbox Operations Manager**), and then click **Submit**. When prompted to allow the digital certificate operation to be performed, click **Yes**.
+1. On the **Certificate Issued** page, click **Download certificate** and save the certificate.
 
 ```PowerShell
 cls

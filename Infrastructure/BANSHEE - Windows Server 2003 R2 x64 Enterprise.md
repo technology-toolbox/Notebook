@@ -61,13 +61,13 @@ On the **Manage Your Server** page, in the **Adding Roles to Your Server** secti
 In the **Configure Your Server Wizard** window:
 
 1. On the **Preliminary Steps** page, click **Next**.
-2. On the **Server Role** page, in the list of server roles, click **Mail server (POP3, SMTP)** and then click **Next**.
-3. On the Configure POP3 Service page:
+1. On the **Server Role** page, in the list of server roles, click **Mail server (POP3, SMTP)** and then click **Next**.
+1. On the Configure POP3 Service page:
    1. In the **Authentication method** dropdown, select **Active Directory-Integrated**.
-   2. In the **E-mail domain name** box, type **technologytoolbox.com**.
-   3. Click **Next**.
-4. On the **Summary of Selections** page, click **Next**.
-5. When notified that this server is now a mail server, click **Finish**.
+   1. In the **E-mail domain name** box, type **technologytoolbox.com**.
+   1. Click **Next**.
+1. On the **Summary of Selections** page, click **Next**.
+1. When notified that this server is now a mail server, click **Finish**.
 
 ## Configure SMTP server
 
@@ -78,14 +78,14 @@ In the **Authentication** window, select both **Anonymous access** and **Integra
 In the **Outbound Security** window:
 
 1. Select **Integrated Windows Authentication** and specify the credentials for the mail service account.
-2. Click **OK**.
+1. Click **OK**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/1F/097125F6759D5366927EED3FEFD5E6901C6DAB1F.png)
 
 In the **Advanced Delivery** window:
 
 1. In the **Smart host** box, type **smarthost.technologytoolbox.com**.
-2. Click **OK**.
+1. Click **OK**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/84/17DC4D37ADFD4E5CF31758EBA134629657DF4584.png)
 
@@ -150,7 +150,7 @@ In the **Advanced Delivery** window, clear the **Smart host** box (since **smart
 On the **Default SMTP Virtual Server Properties** window:
 
 1. Click **Relay...**
-2. On the **Relay Restrictions** window, clear the checkbox for **Allow all computers which successfully authenticate to relay, regardless of the list above** and click **OK**.
+1. On the **Relay Restrictions** window, clear the checkbox for **Allow all computers which successfully authenticate to relay, regardless of the list above** and click **OK**.
 
 ![(screenshot)](https://assets.techtoolbox.us/screenshots/CA/0AAE7E4E85AA9E696F9AA63149A0EDB9B7E64BCA.png)
 
