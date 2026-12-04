@@ -1,0 +1,24 @@
+body {
+    --h1-color: #77c856;
+    --h2-color: #3c78c3;
+    --h3-color: #c8d7eb;
+    --h4-color: #ffff99;
+    --h5-color: #ff9999;
+    --h6-color: #959595;
+}
+
+h2,
+.HyperMD-header-2 {
+    border-bottom: 1px solid var(--background-modifier-border);
+}
+
+/* Reference: https://github.com/rushi-cheulwar/Obsidian-CSS-Snippets/blob/Collection/snippets/code%20block%20-%20left%20border%20accent.md */
+/* reading mode */
+.markdown-rendered pre {
+  border-left: solid var(--color-accent);
+}
+
+/* live preview */
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  border-left: solid var(--color-accent);
+}
