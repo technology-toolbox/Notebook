@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-04T14:01:18-07:00
+modified: 2026-12-04T14:34:52-07:00
 ---
 
 ## Introduction
@@ -15,16 +15,15 @@ This runbook collects a read-only baseline for one Active Directory forest. Run 
 - Review output before sharing it. Technical topology details are approved for public documentation, but remove any credentials, secrets, or unredacted personal data. Do not commit raw output without review.
 - If a query fails because the workstation cannot reach a domain or the current account lacks access, record the error and the query/domain that failed. Do not paste credentials into the documentation.
 
-## 1. Select the forest and check the module
+## 1. Check the module and discover the forest
 
-Set `$ForestRootDomain` to the DNS name for the forest being interviewed. Start with the value below for `TECHTOOLBOX`; for later runs use the matching root domain listed in the overview.
+Run this procedure using an account in the forest being documented. Run the procedure once with an account from each forest, in the order listed in the introduction. Confirm the returned forest name and root domain match the forest being documented.
 
 ```powershell
 Import-Module ActiveDirectory
 Get-Module ActiveDirectory | Select-Object Name, Version
 
-$ForestRootDomain = 'corp.technologytoolbox.com'
-$Forest = Get-ADForest -Identity $ForestRootDomain -Server $ForestRootDomain
+$Forest = Get-ADForest
 ```
 
 ## 2. Forest summary
@@ -72,9 +71,9 @@ Record the trust partner, direction, type, transitivity, and relevant filtering/
 The forest summary includes the schema master. Query the schema naming context from RootDSE and read its `objectVersion` attribute. This records the schema version value; it is not an inventory of individual schema extensions.
 
 ```powershell
-$SchemaRootDSE = Get-ADRootDSE -Server $ForestRootDomain
+$SchemaRootDSE = Get-ADRootDSE -Server $Forest.RootDomain
 $SchemaObject = Get-ADObject -Identity $SchemaRootDSE.schemaNamingContext `
-    -Server $ForestRootDomain -Properties objectVersion
+    -Server $Forest.RootDomain -Properties objectVersion
 
 $SchemaObject |
     Select-Object Name, ObjectClass, DistinguishedName, objectVersion |
@@ -86,7 +85,7 @@ Record the schema master, schema naming context, and `objectVersion`. Note query
 ## 6. Sites
 
 ```powershell
-Get-ADReplicationSite -Filter * -Server $ForestRootDomain |
+Get-ADReplicationSite -Filter * -Server $Forest.RootDomain |
     Select-Object Name, Description |
     Sort-Object Name |
     Format-Table -AutoSize
@@ -115,9 +114,9 @@ Record the domain controller host name, domain, site, global catalog/read-only s
 Active Directory's `whenCreated` attribute records when an object was created. This query reads that attribute from the forest root domain object. Treat it as the best-supported available proxy for the forest's creation date, not as a dedicated forest-creation timestamp. Record the raw timestamp, its source object, the interpretation, and confidence; use another source to corroborate it if available.
 
 ```powershell
-$RootDSE = Get-ADRootDSE -Server $ForestRootDomain
+$RootDSE = Get-ADRootDSE -Server $Forest.RootDomain
 $RootDomainObject = Get-ADObject -Identity $RootDSE.rootDomainNamingContext `
-    -Server $ForestRootDomain -Properties whenCreated
+    -Server $Forest.RootDomain -Properties whenCreated
 
 $RootDomainObject |
     Select-Object Name, ObjectClass, DistinguishedName, whenCreated |
