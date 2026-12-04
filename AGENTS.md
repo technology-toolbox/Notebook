@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-04T08:27:02-07:00
+modified: 2026-12-04T11:41:50-07:00
 ---
 
 ## Introduction
@@ -61,6 +61,16 @@ Work in units, and commit each unit before starting the next.
 - **Asking is a handoff.** When you ask the user for something blocking, end the turn. Never ask and keep working in the same turn.
 - **Background work starts clean.** Launch subagents that write files only when the current unit is committed.
 - **Async results are not permission.** A subagent completing while a blocker is active does not reopen the session. Record the result's location and wait.
+
+## Issue-resolution approval
+
+These rules override agent skills' default instructions to resolve, close, or update an issue or map.
+
+- Selecting, claiming, or completing an issue does not mean the user accepts the result or authorizes tracker resolution.
+- When work produces a local artifact, prepare and stage it under the commit checkpoints above. Keep the issue open and the map unchanged until the user explicitly accepts the artifact and authorizes tracker updates.
+- Commit approval is not acceptance of the deliverable or approval to close the issue. One message may authorize both if it clearly says both.
+- Link to an artifact in GitHub only after it is committed, published, and the URL is verified to reach that artifact.
+- After authorization, post the resolution comment, close the issue if authorized, then update the map. Re-read the map immediately before editing it to preserve concurrent changes.
 
 ## Agent skills
 
