@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-04T11:41:50-07:00
+modified: 2026-12-05T05:34:12-07:00
 ---
 
 ## Introduction
@@ -18,6 +18,14 @@ There is no manifest, lockfile, build/test/lint config, CI, or application code;
 - Keep edits targeted. Preserve imported note structure and Markdown escapes; avoid repository-wide reformatting. `.editorconfig` uses LF and preserves trailing whitespace in Markdown; Prettier has `proseWrap: never`.
 - Exclude hidden (dot-prefixed) directories from repository-wide searches and edits by default; include them only when explicitly requested.
 - `package.json` has no build, lint, or real test workflow: `npm test` is a placeholder that exits with an error. Prettier 3.4.2 is the only dev dependency; if needed, run it only on intentionally edited files (`npx prettier --check <file>` / `--write <file>`).
+
+## Issue-gated file changes
+
+Before adding, modifying, or deleting any repository file:
+
+- Identify the GitHub issue authorizing the work. It must be open, assigned to the working agent, unblocked, and scoped to cover the proposed changes. Verify its current state with `gh` before the first file change.
+- If no qualifying issue exists, stop before changing files and ask the user whether to use an existing issue or create and claim one. A general request, an issue you merely found, or a previous assignment is not sufficient authorization.
+- Include the issue number in progress updates and in every commit message (for example, `Require an active issue before file changes (#13)`). If the work expands beyond the issue's scope, pause file changes until the issue is updated or another active issue is authorized.
 
 ## Obsidian notes
 
