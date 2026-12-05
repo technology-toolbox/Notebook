@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T14:38:14-07:00
-modified: 2026-12-04T14:38:28-07:00
+modified: 2026-12-05T05:45:34-07:00
 ---
 
 Use this template for operational runbooks. Replace bracketed guidance with reviewed, environment-appropriate content. Keep sections that apply; for an inapplicable section, retain it and state why it does not apply. Do not invent environment facts or procedures.
@@ -35,7 +35,39 @@ Break the work into numbered steps. State where to run commands and what values 
 
 Combine labels when a block has more than one effect, and explain any meaningful risk before the command.
 
-### 1. [Step]
+### 1. Record execution details
+
+Run this step first from the same PowerShell session, account, and machine that will run the remaining procedure. It outputs the executing account as `DOMAIN\username`, the execution start time, and the machine FQDN. It stops if the machine is not domain-joined or the WMI host-name values are missing.
+
+```powershell
+# READ-ONLY
+$RunStartTime = [DateTimeOffset]::Now.ToString(
+    "yyyy-MM-dd'T'HH:mm:ss.fffzzz",
+    [System.Globalization.CultureInfo]::InvariantCulture
+)
+$ExecutingAccount = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$ComputerSystem = Get-CimInstance -ClassName Win32_ComputerSystem `
+    -Property DNSHostName, Domain, PartOfDomain
+
+if (
+    $null -eq $ComputerSystem -or
+    -not $ComputerSystem.PartOfDomain -or
+    [string]::IsNullOrWhiteSpace($ComputerSystem.DNSHostName) -or
+    [string]::IsNullOrWhiteSpace($ComputerSystem.Domain)
+) {
+    throw 'Unable to determine the execution host FQDN. Stop the runbook.'
+}
+
+$MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
+
+[PSCustomObject]@{
+    ExecutingAccount = $ExecutingAccount
+    RunStartTime = $RunStartTime
+    MachineFqdn = $MachineFqdn
+} | Format-List
+```
+
+### 2. [Step]
 
 [Purpose and instructions.]
 

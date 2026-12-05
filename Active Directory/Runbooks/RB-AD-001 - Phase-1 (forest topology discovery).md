@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-04T14:47:33-07:00
+modified: 2026-12-05T05:45:34-07:00
 ---
 
 ## Introduction
@@ -38,7 +38,39 @@ Run once for each forest as part of the Phase 1 discovery. Complete this phase f
 
 ## Procedure
 
-### 1. Import Active Directory module and get forest information
+### 1. Record execution details
+
+Run this step first from the same PowerShell session, account, and machine that will run the remaining procedure. It outputs the executing account as `DOMAIN\username`, the execution start time, and the machine FQDN. It stops if the machine is not domain-joined or the WMI host-name values are missing.
+
+```powershell
+# READ-ONLY
+$RunStartTime = [DateTimeOffset]::Now.ToString(
+    "yyyy-MM-dd'T'HH:mm:ss.fffzzz",
+    [System.Globalization.CultureInfo]::InvariantCulture
+)
+$ExecutingAccount = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$ComputerSystem = Get-CimInstance -ClassName Win32_ComputerSystem `
+    -Property DNSHostName, Domain, PartOfDomain
+
+if (
+    $null -eq $ComputerSystem -or
+    -not $ComputerSystem.PartOfDomain -or
+    [string]::IsNullOrWhiteSpace($ComputerSystem.DNSHostName) -or
+    [string]::IsNullOrWhiteSpace($ComputerSystem.Domain)
+) {
+    throw 'Unable to determine the execution host FQDN. Stop the runbook.'
+}
+
+$MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
+
+[PSCustomObject]@{
+    ExecutingAccount = $ExecutingAccount
+    RunStartTime = $RunStartTime
+    MachineFqdn = $MachineFqdn
+} | Format-List
+```
+
+### 2. Import Active Directory module and get forest information
 
 Run this procedure using an account in the forest being documented. Run the procedure once with an account from each forest, in the order listed in the introduction. Confirm the returned forest name and root domain match the forest being documented.
 
@@ -57,7 +89,7 @@ $Forest |
 
 Record the forest name/root, forest functional level, domain list, configured sites, global catalog list, and forest-wide operations masters.
 
-### 2. List domains and domain functional levels
+### 3. List domains and domain functional levels
 
 ```powershell
 # READ-ONLY
@@ -72,7 +104,7 @@ $DomainSummary | Sort-Object DNSRoot | Format-List
 
 Record every domain, its NetBIOS name, parent (if any), domain mode, and domain operations-master role holders.
 
-### 3. Identify trust relationships
+### 4. Identify trust relationships
 
 Query each domain because trust objects are stored in the directory. A relationship may be reported from more than one queried domain; preserve the queried-domain context when reviewing results.
 
@@ -91,7 +123,7 @@ $TrustSummary | Sort-Object QueriedDomain, Target | Format-List
 
 Record the trust partner, direction, type, transitivity, and relevant filtering/authentication properties returned. Note whether no trust objects were returned or a query failed; do not interpret a failed query as "no trusts."
 
-### 4. Get schema version and details
+### 5. Get schema version and details
 
 The forest summary includes the schema master. Query the schema naming context from RootDSE and read its `objectVersion` attribute. This records the schema version value; it is not an inventory of individual schema extensions.
 
@@ -107,7 +139,7 @@ $SchemaObject |
 
 Record the schema master, schema naming context, and `objectVersion`. Note query failures or unavailable values rather than inferring the schema version.
 
-### 5. List site information
+### 6. List site information
 
 ```powershell
 # READ-ONLY
@@ -119,7 +151,7 @@ Get-ADReplicationSite -Filter * -Server $Forest.RootDomain |
 
 Record the site names and any descriptions. Site subnet and site-link details are outside this phase.
 
-### 6. List domain controller information
+### 7. List domain controller information
 
 ```powershell
 # READ-ONLY
@@ -136,7 +168,7 @@ $DomainControllerSummary |
 
 Record the domain controller host name, domain, site, global catalog/read-only status, and reported operating system.
 
-### 7. Get forest creation-date evidence
+### 8. Get forest creation-date evidence
 
 Active Directory's `whenCreated` attribute records when an object was created. This query reads that attribute from the forest root domain object. Treat it as the best-supported available proxy for the forest's creation date, not as a dedicated forest-creation timestamp. Record the raw timestamp, its source object, the interpretation, and confidence; use another source to corroborate it if available.
 
@@ -151,7 +183,7 @@ $RootDomainObject |
     Format-List
 ```
 
-### 8. Get domain machine-account quota
+### 9. Get domain machine-account quota
 
 The `ms-DS-MachineAccountQuota` attribute records the number of computer accounts a user may create in the domain. Query the domain object in each domain and record the returned value; this value alone does not describe all permissions for joining computers to the domain.
 
