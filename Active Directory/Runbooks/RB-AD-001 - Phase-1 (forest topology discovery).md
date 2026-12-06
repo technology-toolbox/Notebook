@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-05T05:45:34-07:00
+modified: 2026-12-06T11:41:25-07:00
 ---
 
 ## Introduction
@@ -9,7 +9,7 @@ This runbook collects a read-only baseline for one Active Directory forest durin
 
 ## Scope
 
-Collect forest and domain roles and modes, trusts, sites, domain controllers, and root-domain creation-date evidence. This phase does not collect site subnet or site-link details, and it does not change Active Directory.
+Collect forest and domain roles and modes, trusts, sites, domain controllers, AD-registered certificate authorities, and root-domain creation-date evidence. This phase does not collect site subnet or site-link details, and it does not change Active Directory.
 
 ## Trigger
 
@@ -168,7 +168,29 @@ $DomainControllerSummary |
 
 Record the domain controller host name, domain, site, global catalog/read-only status, and reported operating system.
 
-### 8. Get forest creation-date evidence
+### 8. Inventory AD-registered certificate authorities
+
+The `pKIEnrollmentService` objects in the forest configuration naming context identify enrollment services registered in Active Directory. This query is a directory-registration inventory: it may include stale records, does not discover standalone or unpublished certificate authorities, and does not confirm that a listed service is currently running. Record the results as AD-registered entries and corroborate completeness and current status with the certificate-services owner.
+
+```powershell
+# READ-ONLY
+$ConfigurationRootDSE = Get-ADRootDSE -Server $Forest.RootDomain
+$CertificateAuthoritySummary = Get-ADObject `
+    -LDAPFilter '(objectClass=pKIEnrollmentService)' `
+    -SearchBase $ConfigurationRootDSE.configurationNamingContext `
+    -SearchScope Subtree `
+    -Server $Forest.RootDomain `
+    -Properties dNSHostName |
+    Select-Object Name, dNSHostName, DistinguishedName
+
+$CertificateAuthoritySummary |
+    Sort-Object Name |
+    Format-List
+```
+
+Record each returned CA name, registered host name, and distinguished name. If the query succeeds but returns no objects, record that no AD-registered enrollment-service objects were returned; do not conclude that no certificate authorities exist. Record query failures separately and do not treat them as empty results.
+
+### 9. Get forest creation-date evidence
 
 Active Directory's `whenCreated` attribute records when an object was created. This query reads that attribute from the forest root domain object. Treat it as the best-supported available proxy for the forest's creation date, not as a dedicated forest-creation timestamp. Record the raw timestamp, its source object, the interpretation, and confidence; use another source to corroborate it if available.
 
@@ -183,7 +205,7 @@ $RootDomainObject |
     Format-List
 ```
 
-### 9. Get domain machine-account quota
+### 10. Get domain machine-account quota
 
 The `ms-DS-MachineAccountQuota` attribute records the number of computer accounts a user may create in the domain. Query the domain object in each domain and record the returned value; this value alone does not describe all permissions for joining computers to the domain.
 
@@ -215,6 +237,7 @@ Phase 1 discovery for this forest is complete when its reviewed forest page reco
 - Domain names, NetBIOS names, parent domains, functional levels, and domain role holders.
 - Trust relationships, retaining query context and noting incomplete/failed queries.
 - Schema master, schema naming context, and schema object's `objectVersion` value.
+- AD-registered certificate authority names, registered host names, and distinguished names, with the inventory limitations recorded.
 - Domain names, NetBIOS names, parent domains, functional levels, domain role holders, and machine-account quota values.
 - The root domain object's `whenCreated` value, evidence source, interpretation, confidence, and any corroborating source.
 - Caveats such as inaccessible domains, empty results, or query failures. Distinguish "not found" from "not queried."
@@ -245,5 +268,6 @@ Review command output before sharing it. Raw output is not automatically added t
 - [Get-ADReplicationSite](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adreplicationsite?view=windowsserver2025-ps)
 - [Get-ADRootDSE](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adrootdse?view=windowsserver2025-ps)
 - [Get-ADObject](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adobject?view=windowsserver2025-ps)
+- [PKI-Enrollment-Service class](https://learn.microsoft.com/en-us/windows/win32/adschema/c-pkienrollmentservice)
 - [Object-Version attribute](https://learn.microsoft.com/en-us/windows/win32/adschema/a-objectversion)
 - [When-Created attribute](https://learn.microsoft.com/en-us/windows/win32/adschema/a-whencreated)

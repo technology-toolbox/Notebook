@@ -39,6 +39,10 @@ Pending discovery.
 
 Pending discovery.
 
+### Certificate authorities
+
+Pending discovery.
+
 ### Machine account quotas
 
 Pending discovery.
