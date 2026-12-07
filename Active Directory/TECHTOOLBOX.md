@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-07T14:20:12-07:00
+modified: 2026-12-07T14:49:56-07:00
 ---
 
 ## Forest profile
@@ -97,7 +97,7 @@ This is a directory registration inventory only. It does not establish that the 
 
 ### Collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-07T06:33:00.820-07:00`
+- **Collection timestamp recorded at start:** `2026-12-07T06:33:00-07:00`
 - **Runbook:** [[RB-AD-001 - Phase-1 (forest topology discovery)|RB-AD-001]], revision `5b7902b`
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`.
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`.

@@ -42,7 +42,7 @@ Run this step first from the same PowerShell session, account, and machine that 
 ```powershell
 # READ-ONLY
 $RunStartTime = [DateTimeOffset]::Now.ToString(
-    "yyyy-MM-dd'T'HH:mm:ss.fffzzz",
+    "yyyy-MM-dd'T'HH:mm:sszzz",
     [System.Globalization.CultureInfo]::InvariantCulture
 )
 $ExecutingAccount = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name

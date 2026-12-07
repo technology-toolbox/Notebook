@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-07T13:44:21-07:00
+modified: 2026-12-07T14:49:56-07:00
 ---
 
 ## Introduction
@@ -47,6 +47,7 @@ For Markdown notes outside `.agents/` and `.obsidian/`, apply these rules when c
 ## Markdown metadata
 
 - Every Markdown file outside `.agents/` and `.obsidian/` must begin with YAML frontmatter containing `created` and `modified`, in that order and before any other properties. Use RFC 3339 timestamps in Denver local time with the correct UTC offset (`-07:00` or `-06:00`).
+- Use whole-second precision for content timestamps (for example, `2026-12-07T06:33:00-07:00`). Log files and code blocks may retain fractional seconds when useful.
 - Preserve `created` after file creation and update `modified` whenever the file changes.
 
 ## Git
