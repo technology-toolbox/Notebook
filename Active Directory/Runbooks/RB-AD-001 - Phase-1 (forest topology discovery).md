@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-06T11:41:25-07:00
+modified: 2026-12-07T15:37:30-07:00
 ---
 
 ## Introduction
@@ -10,6 +10,21 @@ This runbook collects a read-only baseline for one Active Directory forest durin
 ## Scope
 
 Collect forest and domain roles and modes, trusts, sites, domain controllers, AD-registered certificate authorities, and root-domain creation-date evidence. This phase does not collect site subnet or site-link details, and it does not change Active Directory.
+
+## Documentation conventions
+
+The cmdlets return enum values that are useful for collection but may be unclear in documentation. Use the human-friendly equivalent in documentation rather than copying raw enum names. This table includes known mappings and common trust directions; it is not exhaustive:
+
+| Property | Enum name | Documentation value |
+| --- | --- | --- |
+| Forest functional level | `Windows2008R2Forest` | Windows Server 2008 R2 |
+| Domain functional level | `Windows2016Domain` | Windows Server 2016 |
+| Trust type | `Uplevel` | Windows domain running Active Directory |
+| Trust direction | `Inbound` | Incoming |
+| Trust direction | `Outbound` | Outgoing |
+| Trust direction | `Bidirectional` | Bidirectional |
+
+For any collected value not listed here, verify its human-friendly equivalent using the Microsoft references below; do not guess. Add verified mappings here so documentation generated later uses the same terminology. Preserve the collected value in reviewed session evidence when useful, but use the human-friendly equivalent in documentation.
 
 ## Trigger
 
@@ -87,7 +102,7 @@ $Forest |
     Format-List
 ```
 
-Record the forest name/root, forest functional level, domain list, configured sites, global catalog list, and forest-wide operations masters.
+Record the forest name/root, forest functional level using the human-friendly equivalent in the documentation conventions, domain list, configured sites, global catalog list, and forest-wide operations masters.
 
 ### 3. List domains and domain functional levels
 
@@ -102,7 +117,7 @@ $DomainSummary = foreach ($DomainName in $Forest.Domains) {
 $DomainSummary | Sort-Object DNSRoot | Format-List
 ```
 
-Record every domain, its NetBIOS name, parent (if any), domain mode, and domain operations-master role holders.
+Record every domain, its NetBIOS name, parent (if any), domain functional level using the human-friendly equivalent in the documentation conventions, and domain operations-master role holders.
 
 ### 4. Identify trust relationships
 
@@ -121,7 +136,7 @@ $TrustSummary = foreach ($DomainName in $Forest.Domains) {
 $TrustSummary | Sort-Object QueriedDomain, Target | Format-List
 ```
 
-Record the trust partner, direction, type, transitivity, and relevant filtering/authentication properties returned. Note whether no trust objects were returned or a query failed; do not interpret a failed query as "no trusts."
+Record the trust partner, direction and type using the human-friendly equivalents in the documentation conventions, plus transitivity and relevant filtering/authentication properties returned. Note whether no trust objects were returned or a query failed; do not interpret a failed query as "no trusts."
 
 ### 5. Get schema version and details
 
@@ -235,7 +250,8 @@ Phase 1 discovery for this forest is complete when its reviewed forest page reco
 - Execution start timestamp, runbook version/revision, and forest/root domain identifiers.
 - Forest name, functional level, domains, sites, global catalogs, and forest role holders.
 - Domain names, NetBIOS names, parent domains, functional levels, and domain role holders.
-- Trust relationships, retaining query context and noting incomplete/failed queries.
+- Forest and domain functional levels use human-friendly equivalents from the documentation conventions, not raw enum names.
+- Trust relationships use the human-friendly type and direction equivalents, retain query context, and note incomplete/failed queries.
 - Schema master, schema naming context, and schema object's `objectVersion` value.
 - AD-registered certificate authority names, registered host names, and distinguished names, with the inventory limitations recorded.
 - Domain names, NetBIOS names, parent domains, functional levels, domain role holders, and machine-account quota values.
@@ -262,6 +278,7 @@ Review command output before sharing it. Raw output is not automatically added t
 
 ## References
 
+- [Active Directory Domain Services functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)
 - [Get-ADForest](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adforest?view=windowsserver2025-ps)
 - [Get-ADDomain](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addomain?view=windowsserver2025-ps)
 - [Get-ADTrust](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adtrust?view=windowsserver2025-ps)
