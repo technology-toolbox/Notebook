@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-07T06:27:51-07:00
+modified: 2026-12-07T13:44:21-07:00
 ---
 
 ## Introduction
@@ -85,6 +85,10 @@ These rules override agent skills' default instructions to resolve, close, or up
 - Commit approval is not acceptance of the deliverable or approval to close the issue. One message may authorize both if it clearly says both.
 - Link to an artifact in GitHub only after it is committed, published, and the URL is verified to reach that artifact.
 - After authorization, post the resolution comment, close the issue if authorized, then update the map. Re-read the map immediately before editing it to preserve concurrent changes.
+
+## Runbooks
+
+PowerShell in runbooks must format results with `Format-List`, not `Format-Table`. Auto-sized tables render poorly without a fixed-width font, and `Format-List` avoids readability issues with very wide tables.
 
 ## Agent skills
 
