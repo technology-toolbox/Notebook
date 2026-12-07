@@ -15,7 +15,7 @@ Phase 1 is being completed across all forests before Phase 2 begins. Forests are
 | --- | --- | --- | --- |
 | `TECHTOOLBOX` | `corp.technologytoolbox.com` | Complete (2026-12-07) | [[TECHTOOLBOX]] |
 | `FABRIKAM` | `corp.fabrikam.com` | Complete (2026-12-07) | [[FABRIKAM]] |
-| `EXTRANET` | `extranet.technologytoolbox.com` | Not started | [[EXTRANET]] |
+| `EXTRANET` | `extranet.technologytoolbox.com` | Complete (2026-12-07) | [[EXTRANET]] |
 | `CONTOSO` | `corp.contoso.com` | Not started | [[CONTOSO]] |
 
 ## Runbooks
