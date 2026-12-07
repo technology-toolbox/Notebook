@@ -1,16 +1,16 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-07T15:08:05-07:00
+modified: 2026-12-07T15:19:13-07:00
 ---
 
 ## Forest profile
 
-| Property                 | Value               |
-| ------------------------ | ------------------- |
-| Forest root NetBIOS name | `FABRIKAM`          |
-| Forest root DNS domain   | `corp.fabrikam.com` |
-| Forest functional level  | Windows2008R2Forest |
-| Discovery status         | Phase 1 complete    |
+| Property                 | Value                  |
+| ------------------------ | ---------------------- |
+| Forest root NetBIOS name | FABRIKAM               |
+| Forest root DNS domain   | corp.fabrikam.com      |
+| Forest functional level  | Windows Server 2008 R2 |
+| Discovery status         | Phase 1 complete       |
 
 ## Phase 1: Forest topology and creation date
 
@@ -24,35 +24,35 @@ modified: 2026-12-07T15:08:05-07:00
 
 The forest contains one domain:
 
-| Domain | NetBIOS name | Parent domain | Domain mode |
-| --- | --- | --- | --- |
-| corp.fabrikam.com | FABRIKAM | None (root domain) | Windows2016Domain |
+| Domain            | NetBIOS name | Parent domain      | Domain mode         |
+| ----------------- | ------------ | ------------------ | ------------------- |
+| corp.fabrikam.com | FABRIKAM     | None (root domain) | Windows Server 2016 |
 
 Flexible Single Master Operations (FSMO) roles:
 
-| Scope | FSMO role | Holder |
-| --- | --- | --- |
-| Forest | Schema master | FAB-DC09 |
-| Forest | Domain naming master | FAB-DC09 |
-| FABRIKAM | PDC emulator | FAB-DC09 |
-| FABRIKAM | RID master | FAB-DC09 |
+| Scope    | FSMO role             | Holder   |
+| -------- | --------------------- | -------- |
+| Forest   | Schema master         | FAB-DC09 |
+| Forest   | Domain naming master  | FAB-DC09 |
+| FABRIKAM | PDC emulator          | FAB-DC09 |
+| FABRIKAM | RID master            | FAB-DC09 |
 | FABRIKAM | Infrastructure master | FAB-DC09 |
 
 ### Trusts
 
 Trust relationships for FABRIKAM domain:
 
-| Property | Value |
-| --- | --- |
-| This domain | corp.fabrikam.com |
-| Other domain | extranet.technologytoolbox.com |
-| Trust type | Uplevel |
-| Direction | Inbound |
-| Forest transitive | No |
-| Intra-forest | No |
-| Selective authentication | No |
-| Forest-aware SID filtering | No |
-| Quarantine enabled | No |
+| Property                   | Value                                   |
+| -------------------------- | --------------------------------------- |
+| This domain                | corp.fabrikam.com                       |
+| Other domain               | extranet.technologytoolbox.com          |
+| Trust type                 | Windows domain running Active Directory |
+| Direction                  | Incoming                                |
+| Forest transitive          | No                                      |
+| Intra-forest               | No                                      |
+| Selective authentication   | No                                      |
+| Forest-aware SID filtering | No                                      |
+| Quarantine enabled         | No                                      |
 
 ### Schema
 
@@ -63,10 +63,10 @@ Trust relationships for FABRIKAM domain:
 
 ### Sites
 
-| Site | Description |
-| --- | --- |
+| Site          | Description   |
+| ------------- | ------------- |
 | Azure-West-US | None reported |
-| Fabrikam-HQ | None reported |
+| Fabrikam-HQ   | None reported |
 
 ### Domain controllers
 
@@ -83,9 +83,9 @@ The AD configuration partition query returned no enrollment-service registration
 
 ### Machine account quotas
 
-| Domain | Machine account quota |
-| --- | --- |
-| FABRIKAM | 10 |
+| Domain   | Machine account quota |
+| -------- | --------------------- |
+| FABRIKAM | 10                    |
 
 ### Collection and verification
 
