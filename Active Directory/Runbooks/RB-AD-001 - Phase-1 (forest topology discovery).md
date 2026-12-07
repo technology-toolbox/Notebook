@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-07T15:37:30-07:00
+modified: 2026-12-07T15:55:03-07:00
 ---
 
 ## Introduction
@@ -173,15 +173,15 @@ Record the site names and any descriptions. Site subnet and site-link details ar
 $DomainControllerSummary = foreach ($DomainName in $Forest.Domains) {
     Get-ADDomainController -Filter * -Server $DomainName |
         Select-Object @{Name = 'QueriedDomain'; Expression = { $DomainName }},
-            HostName, Domain, Site, IsGlobalCatalog, IsReadOnly, OperatingSystem
+            Name, Domain, Site, IsGlobalCatalog, IsReadOnly, OperatingSystem
 }
 
 $DomainControllerSummary |
-    Sort-Object QueriedDomain, HostName |
+    Sort-Object QueriedDomain, Name |
     Format-List
 ```
 
-Record the domain controller host name, domain, site, global catalog/read-only status, and reported operating system.
+Record each domain controller by its local server name (`Name` property), along with the domain, site, global catalog/read-only status, and reported operating system.
 
 ### 8. Inventory AD-registered certificate authorities
 
@@ -252,6 +252,7 @@ Phase 1 discovery for this forest is complete when its reviewed forest page reco
 - Domain names, NetBIOS names, parent domains, functional levels, and domain role holders.
 - Forest and domain functional levels use human-friendly equivalents from the documentation conventions, not raw enum names.
 - Trust relationships use the human-friendly type and direction equivalents, retain query context, and note incomplete/failed queries.
+- Domain controllers are recorded by local server name, domain, site, global catalog/read-only status, and reported operating system.
 - Schema master, schema naming context, and schema object's `objectVersion` value.
 - AD-registered certificate authority names, registered host names, and distinguished names, with the inventory limitations recorded.
 - Domain names, NetBIOS names, parent domains, functional levels, domain role holders, and machine-account quota values.
@@ -281,6 +282,7 @@ Review command output before sharing it. Raw output is not automatically added t
 - [Active Directory Domain Services functional levels](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-functional-levels)
 - [Get-ADForest](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adforest?view=windowsserver2025-ps)
 - [Get-ADDomain](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addomain?view=windowsserver2025-ps)
+- [Get-ADDomainController](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addomaincontroller?view=windowsserver2025-ps)
 - [Get-ADTrust](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adtrust?view=windowsserver2025-ps)
 - [Get-ADReplicationSite](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adreplicationsite?view=windowsserver2025-ps)
 - [Get-ADRootDSE](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adrootdse?view=windowsserver2025-ps)

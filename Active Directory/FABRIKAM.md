@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-07T15:19:13-07:00
+modified: 2026-12-07T15:55:03-07:00
 ---
 
 ## Forest profile
@@ -74,8 +74,8 @@ FABRIKAM domain controllers:
 
 | Host | Site | Global catalog | Read-only | Operating system |
 | --- | --- | --- | --- | --- |
-| FAB-DC09.corp.fabrikam.com | Fabrikam-HQ | Yes | No | Windows Server 2022 Standard |
-| FAB-DC10.corp.fabrikam.com | Fabrikam-HQ | Yes | No | Windows Server 2022 Standard |
+| FAB-DC09 | Fabrikam-HQ | Yes | No | Windows Server 2022 Standard |
+| FAB-DC10 | Fabrikam-HQ | Yes | No | Windows Server 2022 Standard |
 
 ### Certificate authorities
 
