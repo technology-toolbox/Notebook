@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-07T15:55:03-07:00
+modified: 2026-12-08T13:14:36-07:00
 ---
 
 ## Introduction
@@ -9,7 +9,7 @@ This runbook collects a read-only baseline for one Active Directory forest durin
 
 ## Scope
 
-Collect forest and domain roles and modes, trusts, sites, domain controllers, AD-registered certificate authorities, and root-domain creation-date evidence. This phase does not collect site subnet or site-link details, and it does not change Active Directory.
+Collect forest and domain roles and modes, trusts, sites, domain controllers, AD-registered certificate authorities, and root-domain creation-date evidence. This phase does not collect site subnet or site link details, and it does not change Active Directory.
 
 ## Documentation conventions
 
@@ -164,7 +164,7 @@ Get-ADReplicationSite -Filter * -Server $Forest.RootDomain |
     Format-List
 ```
 
-Record the site names and any descriptions. Site subnet and site-link details are outside this phase.
+Record the site names and any descriptions. Site subnet and site link details are outside this phase.
 
 ### 7. List domain controller information
 

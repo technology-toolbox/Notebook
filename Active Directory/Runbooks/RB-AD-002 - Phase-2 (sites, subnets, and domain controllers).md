@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-08T13:04:28-07:00
+modified: 2026-12-08T13:14:39-07:00
 ---
 
 ## Introduction
@@ -9,7 +9,7 @@ This runbook collects a read-only baseline for one Active Directory forest durin
 
 ## Scope
 
-Collect AD site and subnet assignments; site-link and site-link-bridge settings; configured inter-site transports; NTDS Site Settings, including the Inter-Site Topology Generator (ISTG) server and options; replication connection objects; domain controller computer-object placement and OS version; and selected local domain controller settings, including Windows Time configuration and AD DS database, log, and SYSVOL paths.
+Collect AD site and subnet assignments; site link and site link bridge settings; configured inter-site transports; NTDS Site Settings, including the Inter-Site Topology Generator (ISTG) server and options; replication connection objects; domain controller computer-object placement and OS version; and selected local domain controller settings, including Windows Time configuration and AD DS database, log, and SYSVOL paths.
 
 This is a configuration inventory, not a replication-health check. Do not collect replication status, partner metadata, failure data, event logs, or troubleshoot replication. This procedure does not change Active Directory or domain controller settings.
 
@@ -126,7 +126,7 @@ Record each site's name, description, location if present, and returned site pro
 
 ### 4. List inter-site transports, site links, and site link bridges
 
-Site links identify the configured sites, cost, interval, schedule, and transport. The inter-site transport objects and their `options` values are under the Inter-Site Transports container. For IP and SMTP transports, `options` is a bit field: bit `0x1` means ignore site-link schedules, and bit `0x2` means explicit site-link bridges are required for transitive connectivity. When bit `0x2` is absent, all site links for that transport are treated as part of a common bridge, so **Bridge all site links** is enabled. The protocol-defined initial options are `0x0` for IP and `0x1` for SMTP. Preserve the raw value and report each flag's interpretation; do not infer that the physical network is fully routed from automatic bridging.
+Site links identify the configured sites, cost, interval, schedule, and transport. The inter-site transport objects and their `options` values are under the Inter-Site Transports container. For IP and SMTP transports, `options` is a bit field: bit `0x1` means ignore site link schedules, and bit `0x2` means explicit site link bridges are required for transitive connectivity. When bit `0x2` is absent, all site links for that transport are treated as part of a common bridge, so **Bridge all site links** is enabled. The protocol-defined initial options are `0x0` for IP and `0x1` for SMTP. Preserve the raw value and report each flag's interpretation; do not infer that the physical network is fully routed from automatic bridging.
 
 ```powershell
 # READ-ONLY
@@ -263,7 +263,7 @@ Get-ADReplicationSiteLinkBridge -Filter * -Server $Forest.RootDomain `
     Format-List
 ```
 
-Record transport objects returned, the raw `options` value, and the verified interpretation of the `0x1` and `0x2` flags for each IP or SMTP transport. Record whether **Bridge all site links** is enabled based on bit `0x2`, not merely on whether `options` is unset or zero. Record every site's membership in each site link, cost, replication interval, schedule in UTC, transport, and each bridge's member links. If a site-link `schedule` attribute is absent, record the documented default availability of 24/7. A successful empty bridge result means no explicit bridge objects were returned; it does not mean automatic site-link bridging is disabled.
+Record transport objects returned, the raw `options` value, and the verified interpretation of the `0x1` and `0x2` flags for each IP or SMTP transport. Record whether **Bridge all site links** is enabled based on bit `0x2`, not merely on whether `options` is unset or zero. Record every site's membership in each site link, cost, replication interval, schedule in UTC, transport, and each bridge's member links. If a site link `schedule` attribute is absent, record the documented default availability of 24/7. A successful empty bridge result means no explicit bridge objects were returned; it does not mean automatic site link bridging is disabled.
 
 ### 5. List NTDS Site Settings and other site-related configuration
 
@@ -417,7 +417,7 @@ Phase 2 discovery for a forest is complete when its reviewed forest note records
 - Subnet prefixes and their assigned sites.
 - Configured inter-site transports and the raw transport options, including the verified Bridge all site links setting for each transport.
 - Site links, with member sites, cost, replication interval and schedule, and transport.
-- Explicit site-link bridges and member links, including a clear statement if a successful query returned none.
+- Explicit site link bridges and member links, including a clear statement if a successful query returned none.
 - NTDS Site Settings for each site, including the ISTG server name parsed from its distinguished name and the raw options value.
 - Other queried site/server configuration, including any preferred bridgehead transport list.
 - Domain controller computer-object distinguished names and `OperatingSystemVersion` values. Reuse Phase 1 findings for controller names, domains, sites, global-catalog/read-only status, OS names, and domain role holders; do not repeat them in Phase 2.

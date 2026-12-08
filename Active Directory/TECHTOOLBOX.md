@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T11:47:10-07:00
+modified: 2026-12-08T13:14:32-07:00
 ---
 
 ## Forest profile
@@ -113,7 +113,7 @@ This is a directory registration inventory only. It does not establish that the 
 | IP | Blank; initial value is `0x0` | No | Enabled |
 | SMTP | `1` (`0x1`) | Yes | Enabled |
 
-Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site-link schedules; bit `0x2` means explicit site-link bridges are required for transitive connectivity. Because bit `0x2` is absent for both returned transports, **Bridge all site links** is enabled for both.
+Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules; bit `0x2` means explicit site link bridges are required for transitive connectivity. Because bit `0x2` is absent for both returned transports, **Bridge all site links** is enabled for both.
 
 #### Site links using SMTP transport
 
@@ -125,9 +125,9 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 | --- | --- | --- | --- | --- | --- |
 | DEFAULTIPSITELINK | Technology-Toolbox-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24x7 | IP |
 
-The site-link schedule attribute was queried directly and was absent. The Active Directory cmdlet documentation defines the default site-link availability as 24 hours a day, 7 days a week. The site-link `options` value was blank in the output and is not interpreted here.
+The site link schedule attribute was queried directly and was absent. The Active Directory cmdlet documentation defines the default site link availability as 24 hours a day, 7 days a week. The site link `options` value was blank in the output and is not interpreted here.
 
-The site-link bridge query succeeded and returned no explicit bridge objects. This does not mean automatic bridging is disabled. The transport options show **Bridge all site links** enabled.
+The site link bridge query succeeded and returned no explicit bridge objects. This does not mean automatic bridging is disabled. The transport options show **Bridge all site links** enabled.
 
 ### Site: Technology-Toolbox-HQ
 
@@ -199,7 +199,7 @@ These are reported configuration values, not evidence of time synchronization or
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
 - **Required queries:** completed for this forest without reported errors
-- **Caveat:** Site, site-link, NTDS Site Settings, server, and transport option properties were blank where noted above; no values were inferred.
+- **Caveat:** Site, site link, NTDS Site Settings, server, and transport option properties were blank where noted above; no values were inferred.
 
 ### References
 

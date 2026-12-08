@@ -49,6 +49,8 @@ When your output names a domain concept (in an issue title, a refactor proposal,
 
 For Active Directory servers, write `domain controller` (plural `domain controllers`) as two words in agent-authored prose.
 
+For Active Directory, write `site link` (plural `site links`) as two words in agent-authored prose.
+
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 
 ## Flag ADR conflicts
