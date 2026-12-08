@@ -5,11 +5,11 @@ modified: 2026-12-08T05:50:24-07:00
 
 ## Introduction
 
-This runbook supplements Phase 1 with a read-only inventory of sites, subnets, site links, replication topology configuration, and additional domain controller details for one Active Directory forest. Run it once per forest in this order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 2 for all four forests before starting Phase 3.
+This runbook supplements Active Directory discovery with a read-only inventory of sites, subnets, site links, replication topology configuration, and additional domain controller details for one Active Directory forest. Run it once per forest in this order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 2 for all four forests before starting Phase 3.
 
 ## Scope
 
-Collect Active Directory site and subnet assignments; site-link and site-link-bridge settings; configured inter-site transports; NTDS Site Settings, including the intersite topology generator (ISTG) and options; replication connection objects; domain controller computer-object placement and OS version; and selected local domain controller settings, including Windows Time configuration and AD DS database, log, and SYSVOL paths.
+Collect AD site and subnet assignments; site-link and site-link-bridge settings; configured inter-site transports; NTDS Site Settings, including the Inter-Site Topology Generator (ISTG) and options; replication connection objects; domain controller computer-object placement and OS version; and selected local domain controller settings, including Windows Time configuration and AD DS database, log, and SYSVOL paths.
 
 This is a configuration inventory, not a replication-health check. Do not collect replication status, partner metadata, failure data, event logs, or troubleshoot replication. This procedure does not change Active Directory or domain controller settings.
 
@@ -19,26 +19,24 @@ Run once for each forest as part of Phase 2 discovery. Record the collection dat
 
 ## Safety
 
-- **Topology and system configuration are sensitive.** Even though real infrastructure names and topology are approved for this notebook, review all results before sharing. Do not commit raw command output, secrets, credentials, or unredacted personal data. Keep detailed evidence in an approved local/private location.
-- Use only an account and workstation approved for read-only directory collection. Do not request elevated access or change permissions to complete this inventory.
+- **Topology and system configuration are sensitive.** Even though real infrastructure names and topology are approved for this notebook, review all results before sharing. Do not commit raw command output, secrets, credentials, or unredacted personal data.
+- Use an account with directory read access. The commands use the current logon credentials. Do not enter credentials into this runbook or save them in the repository.
 - Remote domain controller queries require separately approved remoting and administrative access. Do not enable WinRM, Remote Registry, firewall rules, or services to make a query work. If the required access is not already approved, skip that query, record it as unavailable, and ask an authorized operator to collect it locally or through an approved method.
 - Do not run any `Set-*`, `New-*`, `Remove-*`, `repadmin`, `dcdiag`, `w32tm /resync`, or other configuration, repair, or health-diagnostic commands as part of this phase.
 - Distinguish an empty result from a failed or unrun query. A failure or inaccessible host is not evidence that an object or setting does not exist.
-- The `w32tm /query /configuration` output may include configured time-source names. Review it before sharing.
 
 ## Required access
 
 - A Windows workstation with the Active Directory PowerShell module (RSAT) available.
 - Network and DNS connectivity to the forest being documented, plus directory read access to its configuration naming context and domains.
 - For the optional remote domain controller details step: an approved PowerShell remoting path and permissions to read the specified registry values, share paths, and Windows Time configuration. Microsoft documents that `w32tm` requires local Administrators membership when run locally and Domain Admin membership for its remote `/computer` query mode. This runbook invokes `w32tm` locally within the remote session, not with `/computer`; do not obtain or use elevated membership solely for this inventory. If required access is not already approved, mark the data unavailable or have an authorized operator run the read-only commands locally on the controller.
-- An approved local/private location for any detailed evidence retained during review. Do not save raw output to this public repository.
 
 ## Decision flow
 
-- If RSAT is unavailable, the forest cannot be reached, or the returned forest identity is not the expected one, stop and record the blocker.
-- Run the directory queries with the approved read-only account. Record successful empty results as empty; record failed, inaccessible, or unrun queries separately.
-- Run the remote controller configuration query only where the required access is already approved. Never weaken controls to collect it.
-- Review the results with the operator for each forest before moving to the next forest. Do not begin Phase 3 until Phase 2 is complete for all four forests.
+- If RSAT is unavailable, or the workstation cannot reach the target forest, stop the affected query and record the blocker. Do not interpret missing output as an empty result.
+- If a query succeeds, review and record the finding with its source and any caveats.
+- If a query fails because of connectivity or permissions, record the query, domain, and error without including credentials. Mark the affected coverage incomplete and follow the escalation guidance.
+- After Phase 2 is complete for each forest in the agreed order, proceed to Phase 3.
 
 ## Procedure
 
@@ -74,48 +72,25 @@ $MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 } | Format-List
 ```
 
-### 2. Connect to and identify the forest
+Record the output and any errors. Account usernames may be included as-is.
 
-Set `$ExpectedForest` to the forest DNS name for this run. Use the agreed order:
+### 2. Import Active Directory module and get forest information
 
-| Forest      | Expected forest DNS name         |
-| ----------- | -------------------------------- |
-| TECHTOOLBOX | `corp.technologytoolbox.com`     |
-| FABRIKAM    | `corp.fabrikam.com`              |
-| EXTRANET    | `extranet.technologytoolbox.com` |
-| CONTOSO     | `corp.contoso.com`               |
-
-Run once in a session authenticated to the forest being documented. Do not enter credentials in the script or notebook.
+Run this procedure using an account in the forest being documented. Run the procedure once with an account from each forest, in the order listed in the introduction. Confirm the returned forest name and root domain match the forest being documented.
 
 ```powershell
 # READ-ONLY (module import affects only this PowerShell session)
-$ExpectedForest = '<forest DNS name from the table above>'
-
 Import-Module ActiveDirectory
-Get-Module ActiveDirectory |
-    Select-Object Name, Version |
-    Format-List
+Get-Module ActiveDirectory | Select-Object Name, Version
 
 $Forest = Get-ADForest
-if ($Forest.Name -ne $ExpectedForest) {
-    throw "Connected forest '$($Forest.Name)' does not match expected forest '$ExpectedForest'. Stop."
-}
 
-$RootDomain = $Forest.RootDomain
-$RootDSE = Get-ADRootDSE -Server $RootDomain
-$ConfigurationNamingContext = $RootDSE.ConfigurationNamingContext
-$SitesContainer = "CN=Sites,$ConfigurationNamingContext"
-$InterSiteTransportsContainer = "CN=Inter-Site Transports,$SitesContainer"
-
-[PSCustomObject]@{
-    ExpectedForest = $ExpectedForest
-    Forest = $Forest.Name
-    RootDomain = $RootDomain
-    ConfigurationNamingContext = $ConfigurationNamingContext
-} | Format-List
+Get-ADDomain -Identity $Forest.RootDomain -Server $Forest.RootDomain |
+    Select-Object DNSRoot, NetBIOSName |
+    Format-List
 ```
 
-If the module import, forest discovery, or identity check fails, stop and record the exact query and a sanitized error. Do not continue using a default forest or a different identity.
+Ensure the forest name and root domain match the expected values. If they do not match, stop the runbook execution.
 
 ### 3. Collect sites and subnet assignments
 
@@ -123,19 +98,24 @@ Sites describe logical locations; subnet objects associate network prefixes with
 
 ```powershell
 # READ-ONLY
-$SiteSummary = Get-ADReplicationSite -Filter * -Server $RootDomain `
+Write-Output "Get AD replication sites"
+
+Get-ADReplicationSite -Filter * -Server $Forest.RootDomain `
     -Properties Location, AutomaticInterSiteTopologyGenerationEnabled,
         WindowsServer2003KCCSiteLinkBridgingEnabled |
     Select-Object Name, Description, Location, DistinguishedName,
         AutomaticInterSiteTopologyGenerationEnabled,
-        WindowsServer2003KCCSiteLinkBridgingEnabled
+        WindowsServer2003KCCSiteLinkBridgingEnabled |
+    Sort-Object Name |
+    Format-List
 
-$SubnetSummary = Get-ADReplicationSubnet -Filter * -Server $RootDomain `
+Write-Output "Get AD replication subnets"
+
+Get-ADReplicationSubnet -Filter * -Server $Forest.RootDomain `
     -Properties Location, Description |
-    Select-Object Name, Site, Location, Description, DistinguishedName
-
-$SiteSummary | Sort-Object Name | Format-List
-$SubnetSummary | Sort-Object Name | Format-List
+    Select-Object Name, Site, Location, Description, DistinguishedName |
+    Sort-Object Name |
+    Format-List
 ```
 
 Record each site's name, description, location if present, and returned site properties. Record each subnet prefix and its assigned site. If a subnet has no site assignment or a property is not returned, state that explicitly rather than inferring an assignment.
@@ -146,29 +126,38 @@ Site links identify the configured sites, cost, interval, schedule, and transpor
 
 ```powershell
 # READ-ONLY
-$TransportSummary = Get-ADObject -Filter * `
-    -SearchBase $InterSiteTransportsContainer `
-    -SearchScope OneLevel `
-    -Server $RootDomain `
-    -Properties options |
-    Select-Object Name, ObjectClass, options, DistinguishedName
+$RootDSE = Get-ADRootDSE -Server $Forest.RootDomain
+$ConfigurationNamingContext = $RootDSE.ConfigurationNamingContext
+$SitesContainer = "CN=Sites,$ConfigurationNamingContext"
+$InterSiteTransportsContainer = "CN=Inter-Site Transports,$SitesContainer"
 
-$SiteLinkSummary = Get-ADReplicationSiteLink -Filter * -Server $RootDomain `
-    -Properties * |
+Write-Output "Get AD inter-site transport objects"
+
+Get-ADObject -Filter * -SearchBase $InterSiteTransportsContainer `
+    -SearchScope OneLevel -Server $Forest.RootDomain -Properties options |
+    Select-Object Name, ObjectClass, options, DistinguishedName |
+    Sort-Object Name |
+    Format-List
+
+Write-Output "Get AD replication site links"
+
+Get-ADReplicationSiteLink -Filter * -Server $Forest.RootDomain -Properties * |
     Select-Object Name, SitesIncluded, Cost, ReplicationFrequencyInMinutes,
         ReplicationSchedule, InterSiteTransportProtocol, options,
-        DistinguishedName
+        DistinguishedName |
+    Sort-Object Name |
+    Format-List
 
-$SiteLinkBridgeSummary = Get-ADReplicationSiteLinkBridge -Filter * `
-    -Server $RootDomain -Properties * |
-    Select-Object Name, SiteLinksIncluded, options, DistinguishedName
+Write-Output "Get AD replication site link bridges"
 
-$TransportSummary | Sort-Object Name | Format-List
-$SiteLinkSummary | Sort-Object Name | Format-List
-$SiteLinkBridgeSummary | Sort-Object Name | Format-List
+Get-ADReplicationSiteLinkBridge -Filter * -Server $Forest.RootDomain `
+    -Properties * |
+    Select-Object Name, SiteLinksIncluded, options, DistinguishedName |
+    Sort-Object Name |
+    Format-List
 ```
 
-Record transport objects returned, the raw `options` value and the verified Bridge all site links interpretation for each transport, every site's membership in each site link, cost, replication interval, schedule, transport, and each bridge's member links. A successful empty bridge result means no explicit bridge objects were returned; it does not mean automatic site-link bridging is disabled.
+Record transport objects returned, the raw `options` value and the verified **Bridge all site links** interpretation for each transport, every site's membership in each site link, cost, replication interval, schedule, transport, and each bridge's member links. A successful empty bridge result means no explicit bridge objects were returned; it does not mean automatic site-link bridging is disabled.
 
 ### 5. Collect NTDS Site Settings and other site-related configuration
 
@@ -176,26 +165,32 @@ There is one NTDS Site Settings object per site. The following query collects it
 
 ```powershell
 # READ-ONLY
-$NtdsSiteSettingsSummary = Get-ADObject `
+
+Write-Output "Get AD NTDS Site Settings"
+
+Get-ADObject `
     -LDAPFilter '(objectClass=nTDSSiteSettings)' `
     -SearchBase $SitesContainer `
     -SearchScope Subtree `
-    -Server $RootDomain `
+    -Server $Forest.RootDomain `
     -Properties interSiteTopologyGenerator, options |
     Select-Object Name, interSiteTopologyGenerator, options,
-        DistinguishedName
+        DistinguishedName |
+    Sort-Object DistinguishedName |
+    Format-List
 
-$SiteServerSummary = Get-ADObject `
+Write-Output "Get AD site server objects"
+
+Get-ADObject `
     -LDAPFilter '(objectClass=server)' `
     -SearchBase $SitesContainer `
     -SearchScope Subtree `
-    -Server $RootDomain `
+    -Server $Forest.RootDomain `
     -Properties serverReference, bridgeheadTransportList, options |
     Select-Object Name, serverReference, bridgeheadTransportList, options,
-        DistinguishedName
-
-$NtdsSiteSettingsSummary | Sort-Object DistinguishedName | Format-List
-$SiteServerSummary | Sort-Object DistinguishedName | Format-List
+        DistinguishedName |
+    Sort-Object DistinguishedName |
+    Format-List
 ```
 
 Record the ISTG distinguished name and `options` value for each site. Preserve option values as returned; decode individual bits only when verified against authoritative documentation for the relevant setting. Record whether `bridgeheadTransportList` is populated or empty; do not describe it as a live replication result.
@@ -211,21 +206,25 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
         Select-Object Domain, HostName, ComputerObjectDN
 }
 
-$DomainControllerComputerSummary = foreach ($DomainController in $DomainControllerTargets) {
-    if (-not [string]::IsNullOrWhiteSpace($DomainController.ComputerObjectDN)) {
-        Get-ADComputer -Identity $DomainController.ComputerObjectDN `
-            -Server $DomainController.Domain `
-            -Properties OperatingSystemVersion |
-            Select-Object OperatingSystemVersion, DistinguishedName
-    }
-}
+Write-Output "Get AD DC computer-object details"
 
-$DomainControllerComputerSummary |
+$DomainControllerTargets |
+    ForEach-Object{
+        $DC = $_
+
+        if (-not [string]::IsNullOrWhiteSpace($DC.ComputerObjectDN)) {
+            Get-ADComputer -Identity $DC.ComputerObjectDN `
+                -Server $DC.Domain `
+                -Properties OperatingSystem, OperatingSystemVersion |
+                Select-Object OperatingSystem, OperatingSystemVersion,
+                    DistinguishedName
+        }
+    } |
     Sort-Object DistinguishedName |
     Format-List
 ```
 
-The distinguished name identifies the controller computer object and its OU/container placement. Record `OperatingSystemVersion` only when returned; reuse the Phase 1 OS name rather than repeating it. If a query fails for a domain or controller, identify the affected scope and leave it incomplete.
+The distinguished name identifies the controller computer object and its OU/container placement. Record `OperatingSystem` and `OperatingSystemVersion` only when returned. If a query fails for a domain or controller, identify the affected scope and leave it incomplete.
 
 ### 7. Inventory configured replication connection objects
 
@@ -233,50 +232,55 @@ Connection objects are configuration objects that define one-way inbound routes.
 
 ```powershell
 # READ-ONLY
-$ReplicationConnectionSummary = Get-ADReplicationConnection -Filter * `
-    -Server $RootDomain |
+Write-Output "Get AD replication connections"
+
+Get-ADReplicationConnection -Filter * `
+    -Server $Forest.RootDomain |
     Select-Object Name, AutoGenerated, EnabledConnection,
         ReplicateFromDirectoryServer, ReplicateToDirectoryServer,
-        ReplicationSchedule, DistinguishedName
-
-$ReplicationConnectionSummary |
+        ReplicationSchedule, DistinguishedName |
     Sort-Object ReplicateToDirectoryServer, Name |
     Format-List
 ```
 
 Record source and destination, whether each connection is reported as automatically generated, its enabled setting, schedule, and distinguished name. If `AutoGenerated` is missing or null, do not classify the object as KCC-generated or manual without corroboration. Do not interpret the configured connection as proof that replication is succeeding.
 
-### 8. Collect selected local domain controller settings
+### 8. Collect domain controller details
 
-This optional step reads the AD DS database and log paths from the NTDS registry key, the SYSVOL and NETLOGON share paths, and Windows Time's runtime configuration. It does not collect replication health or Windows Time status. Run it only if the remote access and permissions are already approved. Otherwise, skip it and mark the fields unavailable; an authorized operator may run the same read-only block locally on the domain controller.
-
-Run the block once for each domain controller from the approved workstation. `$DomainController` must be a `HostName` value returned by Step 6. If remote access fails, record the controller and query that failed; do not enable or reconfigure remote access.
+This step reads the AD DS database and log paths from the NTDS registry key, the SYSVOL and NETLOGON share paths, and Windows Time configuration. It does not collect replication health or Windows Time status. Run it only if remote access and permissions have been granted. Otherwise, skip it and mark the fields unavailable. If remote access fails, record the domain controller and query that failed; do not enable or reconfigure remote access.
 
 ```powershell
 # READ-ONLY (remote PowerShell session; requires pre-approved access)
-$DomainController = '<domain controller DNS host name from Step 6>'
+Write-Output "Get AD domain controller details"
 
-Invoke-Command -ComputerName $DomainController -ScriptBlock {
-    $NtdsParameters = Get-ItemProperty `
-        -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters'
-    $SysvolShares = Get-CimInstance -ClassName Win32_Share `
-        -Filter "Name='SYSVOL' OR Name='NETLOGON'" |
-        Select-Object Name, Path
-    $W32TimeConfiguration = & "$env:SystemRoot\System32\w32tm.exe" `
-        /query /configuration 2>&1
+$DomainControllerTargets |
+    ForEach-Object {
+        $DC = $_.HostName
 
-    if ($LASTEXITCODE -ne 0) {
-        throw "w32tm /query /configuration failed with exit code $LASTEXITCODE."
+        Write-Output "Domain controller: $DC"
+
+        Invoke-Command -ComputerName $DC -ScriptBlock {
+            $NtdsParameters = Get-ItemProperty `
+                -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters'
+            $SysvolShares = Get-CimInstance -ClassName Win32_Share `
+                -Filter "Name='SYSVOL' OR Name='NETLOGON'" |
+                Select-Object Name, Path
+            $W32TimeConfiguration = & "$env:SystemRoot\System32\w32tm.exe" `
+                /query /configuration 2>&1
+
+            if ($LASTEXITCODE -ne 0) {
+                throw "w32tm /query /configuration failed with exit code $LASTEXITCODE."
+            }
+
+            [PSCustomObject]@{
+                Controller = $env:COMPUTERNAME
+                AdDsDatabaseFile = $NtdsParameters.'DSA Database file'
+                AdDsLogDirectory = $NtdsParameters.'Database log files path'
+                SysvolAndNetlogonShares = ($SysvolShares | ConvertTo-Json -Compress)
+                W32TimeConfiguration = ($W32TimeConfiguration -join [Environment]::NewLine)
+            }
+        } | Format-List
     }
-
-    [PSCustomObject]@{
-        Controller = $env:COMPUTERNAME
-        AdDsDatabaseFile = $NtdsParameters.'DSA Database file'
-        AdDsLogDirectory = $NtdsParameters.'Database log files path'
-        SysvolAndNetlogonShares = ($SysvolShares | ConvertTo-Json -Compress)
-        W32TimeConfiguration = ($W32TimeConfiguration -join [Environment]::NewLine)
-    }
-} | Format-List
 ```
 
 Record the database file, log directory, SYSVOL/NETLOGON share names and paths, and relevant Windows Time configuration, including its type, configured peers when present, and whether the NTP client/server providers are enabled. Treat the displayed values as configuration, not as evidence of correct time synchronization. Do not run `/status`, `/peers`, `/source`, `/monitor`, or any time synchronization command in this phase.
