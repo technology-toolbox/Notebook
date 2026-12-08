@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T08:21:06-07:00
+modified: 2026-12-08T09:21:02-07:00
 ---
 
 ## Forest profile
@@ -106,64 +106,60 @@ This is a directory registration inventory only. It does not establish that the 
 
 ## Phase 2: Sites, subnets, replication topology, and DC details
 
-### Sites and subnet assignments
-
-The site query returned one site. Its description, location, `AutomaticInterSiteTopologyGenerationEnabled`, and `WindowsServer2003KCCSiteLinkBridgingEnabled` values were blank in the output.
-
-| Site | Description | Location |
-| --- | --- | --- |
-| Technology-Toolbox-HQ | Not reported | Not reported |
-
-All returned subnets are assigned to `Technology-Toolbox-HQ`. Their descriptions and locations were blank in the output.
-
-| Subnet | Assigned site |
-| --- | --- |
-| `10.1.15.0/24` | Technology-Toolbox-HQ |
-| `10.1.30.0/24` | Technology-Toolbox-HQ |
-| `192.168.10.0/24` | Technology-Toolbox-HQ |
-| `2603:300b:802:89e0::/64` | Technology-Toolbox-HQ |
-| `2603:300b:802:89e1::/64` | Technology-Toolbox-HQ |
-
-### Transports, site links, and bridges
-
-Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site-link schedules; bit `0x2` means explicit site-link bridges are required for transitive connectivity. Because bit `0x2` is absent for both returned transports, **Bridge all site links** is enabled for both.
+### Inter-Site Transports
 
 | Transport | Reported `options` | Ignore schedules (`0x1`) | Bridge all site links (`0x2` absent) |
 | --- | --- | --- | --- |
 | IP | Blank; initial value is `0x0` | No | Enabled |
 | SMTP | `1` (`0x1`) | Yes | Enabled |
 
-No site link using SMTP was returned. One IP site link was returned:
+Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site-link schedules; bit `0x2` means explicit site-link bridges are required for transitive connectivity. Because bit `0x2` is absent for both returned transports, **Bridge all site links** is enabled for both.
+
+#### Site links using SMTP transport
+
+(none)
+
+#### Site links using IP transport
 
 | Site link | Sites included | Cost | Interval | Schedule | Transport |
 | --- | --- | --- | --- | --- | --- |
-| DEFAULTIPSITELINK | Technology-Toolbox-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24/7 | IP |
+| DEFAULTIPSITELINK | Technology-Toolbox-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24x7 | IP |
 
 The site-link schedule attribute was queried directly and was absent. The Active Directory cmdlet documentation defines the default site-link availability as 24 hours a day, 7 days a week. The site-link `options` value was blank in the output and is not interpreted here.
 
-The site-link bridge query succeeded and returned no explicit bridge objects. This does not mean automatic bridging is disabled; the transport options show **Bridge all site links** enabled.
+The site-link bridge query succeeded and returned no explicit bridge objects. This does not mean automatic bridging is disabled. The transport options show **Bridge all site links** enabled.
 
-### NTDS Site Settings and server objects
+### Site: Technology-Toolbox-HQ
 
-The `Technology-Toolbox-HQ` NTDS Site Settings object reported the following ISTG:
+| Property                                           | Value   |
+| -------------------------------------------------- | ------- |
+| Description                                        | (blank) |
+| Location                                           | (blank) |
+| Automatic Inter-Site Topology Enabled              | (blank) |
+| Windows Server 2003 KCC Site Link Bridging Enabled | (blank) |
 
-`CN=NTDS Settings,CN=TT-DC13,CN=Servers,CN=Technology-Toolbox-HQ,CN=Sites,CN=Configuration,DC=corp,DC=technologytoolbox,DC=com`
+#### Subnets
 
-Its `options` value was blank in the output.
+| Subnet                    | Description | Location |
+| ------------------------- | ----------- | -------- |
+| `10.1.15.0/24`            | (blank)     | (blank)  |
+| `10.1.30.0/24`            | (blank)     | (blank)  |
+| `192.168.10.0/24`         | (blank)     | (blank)  |
+| `2603:300b:802:89e0::/64` | (blank)     | (blank)  |
+| `2603:300b:802:89e1::/64` | (blank)     | (blank)  |
 
-| Server object | Referenced computer object | Preferred bridgehead transports |
-| --- | --- | --- |
-| TT-DC12 | `CN=TT-DC12,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com` | Empty |
-| TT-DC13 | `CN=TT-DC13,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com` | Empty |
+#### NTDS Site Settings
 
-The `options` values for both server objects were blank in the output.
+| Server  | Reported `options` |
+| ------- | ------------------ |
+| TT-DC13 | (blank)            |
 
-### Domain controller computer objects
+#### Servers
 
-| Computer object | Operating system | Version |
-| --- | --- | --- |
-| `CN=TT-DC12,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com` | Windows Server 2022 Standard | `10.0 (20348)` |
-| `CN=TT-DC13,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com` | Windows Server 2022 Standard | `10.0 (20348)` |
+| Server object | Preferred bridgehead transports | Reported `options` |
+| ------------- | ------------------------------- | ------------------ |
+| TT-DC12       | Empty                           | (blank)            |
+| TT-DC13       | Empty                           | (blank)            |
 
 ### Replication connections
 
@@ -174,14 +170,19 @@ Both returned connection objects were reported as automatically generated. Each 
 | `4db91502-9942-445f-bc88-5697a0047f4a` | TT-DC13 | TT-DC12 | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
 | `ae9875ce-8d0e-4dcd-9747-ff6b716c3db7` | TT-DC12 | TT-DC13 | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
 
-These are configured connection objects and schedules; they do not establish that replication is succeeding.
+These are configured connection objects and schedules. They do not establish that replication is succeeding.
 
 ### Domain controller configuration
 
-| Controller | AD DS database | AD DS log directory | SYSVOL path | NETLOGON path |
-| --- | --- | --- | --- | --- |
-| TT-DC12 | `D:\Windows\NTDS\ntds.dit` | `D:\Windows\NTDS` | `D:\Windows\SYSVOL\sysvol` | `D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS` |
-| TT-DC13 | `D:\Windows\NTDS\ntds.dit` | `D:\Windows\NTDS` | `D:\Windows\SYSVOL\sysvol` | `D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS` |
+| Property | TT-DC12 | TT-DC13 |
+| --- | --- | --- |
+| Operating System | Windows Server 2022 Standard | Windows Server 2022 Standard |
+| Operating System Version | 10.0 (20348) | 10.0 (20348) |
+| Computer object | `CN=TT-DC12,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com` | `CN=TT-DC13,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com` |
+| AD DS database | `D:\Windows\NTDS\ntds.dit` | `D:\Windows\NTDS\ntds.dit` |
+| AD DS log directory | `D:\Windows\NTDS` | `D:\Windows\NTDS` |
+| SYSVOL path | `D:\Windows\SYSVOL\sysvol` | `D:\Windows\SYSVOL\sysvol` |
+| NETLOGON path | `D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS` | `D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS` |
 
 | Controller | Windows Time type | Configured peers returned | AnnounceFlags | Provider configuration |
 | --- | --- | --- | --- | --- |
