@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:41:48-07:00
-modified: 2026-12-03T09:45:04-07:00
+modified: 2026-12-08T05:45:50-07:00
 ---
 
 # Domain Docs
@@ -46,6 +46,8 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
 ## Use the glossary's vocabulary
 
 When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
+
+For Active Directory servers, write `domain controller` (plural `domain controllers`) as two words in agent-authored prose.
 
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 

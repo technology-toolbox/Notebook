@@ -1,17 +1,17 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-07T18:10:19-07:00
+modified: 2026-12-08T05:50:24-07:00
 ---
 
 ## Introduction
 
-This runbook supplements Phase 1 with a read-only inventory of sites, subnets, site links, replication topology configuration, and additional domain-controller details for one Active Directory forest. Run it once per forest in this order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 2 for all four forests before starting Phase 3.
+This runbook supplements Phase 1 with a read-only inventory of sites, subnets, site links, replication topology configuration, and additional domain controller details for one Active Directory forest. Run it once per forest in this order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 2 for all four forests before starting Phase 3.
 
 ## Scope
 
-Collect Active Directory site and subnet assignments; site-link and site-link-bridge settings; configured inter-site transports; NTDS Site Settings, including the intersite topology generator (ISTG) and options; replication connection objects; domain-controller computer-object placement and OS version; and selected local domain-controller settings, including Windows Time configuration and AD DS database, log, and SYSVOL paths.
+Collect Active Directory site and subnet assignments; site-link and site-link-bridge settings; configured inter-site transports; NTDS Site Settings, including the intersite topology generator (ISTG) and options; replication connection objects; domain controller computer-object placement and OS version; and selected local domain controller settings, including Windows Time configuration and AD DS database, log, and SYSVOL paths.
 
-This is a configuration inventory, not a replication-health check. Do not collect replication status, partner metadata, failure data, event logs, or troubleshoot replication. This procedure does not change Active Directory or domain-controller settings.
+This is a configuration inventory, not a replication-health check. Do not collect replication status, partner metadata, failure data, event logs, or troubleshoot replication. This procedure does not change Active Directory or domain controller settings.
 
 ## Trigger
 
@@ -21,7 +21,7 @@ Run once for each forest as part of Phase 2 discovery. Record the collection dat
 
 - **Topology and system configuration are sensitive.** Even though real infrastructure names and topology are approved for this notebook, review all results before sharing. Do not commit raw command output, secrets, credentials, or unredacted personal data. Keep detailed evidence in an approved local/private location.
 - Use only an account and workstation approved for read-only directory collection. Do not request elevated access or change permissions to complete this inventory.
-- Remote domain-controller queries require separately approved remoting and administrative access. Do not enable WinRM, Remote Registry, firewall rules, or services to make a query work. If the required access is not already approved, skip that query, record it as unavailable, and ask an authorized operator to collect it locally or through an approved method.
+- Remote domain controller queries require separately approved remoting and administrative access. Do not enable WinRM, Remote Registry, firewall rules, or services to make a query work. If the required access is not already approved, skip that query, record it as unavailable, and ask an authorized operator to collect it locally or through an approved method.
 - Do not run any `Set-*`, `New-*`, `Remove-*`, `repadmin`, `dcdiag`, `w32tm /resync`, or other configuration, repair, or health-diagnostic commands as part of this phase.
 - Distinguish an empty result from a failed or unrun query. A failure or inaccessible host is not evidence that an object or setting does not exist.
 - The `w32tm /query /configuration` output may include configured time-source names. Review it before sharing.
@@ -30,7 +30,7 @@ Run once for each forest as part of Phase 2 discovery. Record the collection dat
 
 - A Windows workstation with the Active Directory PowerShell module (RSAT) available.
 - Network and DNS connectivity to the forest being documented, plus directory read access to its configuration naming context and domains.
-- For the optional remote domain-controller details step: an approved PowerShell remoting path and permissions to read the specified registry values, share paths, and Windows Time configuration. Microsoft documents that `w32tm` requires local Administrators membership when run locally and Domain Admin membership for its remote `/computer` query mode. This runbook invokes `w32tm` locally within the remote session, not with `/computer`; do not obtain or use elevated membership solely for this inventory. If required access is not already approved, mark the data unavailable or have an authorized operator run the read-only commands locally on the controller.
+- For the optional remote domain controller details step: an approved PowerShell remoting path and permissions to read the specified registry values, share paths, and Windows Time configuration. Microsoft documents that `w32tm` requires local Administrators membership when run locally and Domain Admin membership for its remote `/computer` query mode. This runbook invokes `w32tm` locally within the remote session, not with `/computer`; do not obtain or use elevated membership solely for this inventory. If required access is not already approved, mark the data unavailable or have an authorized operator run the read-only commands locally on the controller.
 - An approved local/private location for any detailed evidence retained during review. Do not save raw output to this public repository.
 
 ## Decision flow
@@ -200,7 +200,7 @@ $SiteServerSummary | Sort-Object DistinguishedName | Format-List
 
 Record the ISTG distinguished name and `options` value for each site. Preserve option values as returned; decode individual bits only when verified against authoritative documentation for the relevant setting. Record whether `bridgeheadTransportList` is populated or empty; do not describe it as a live replication result.
 
-### 6. Collect new domain-controller computer-object details
+### 6. Collect new domain controller computer-object details
 
 Phase 1 already records each domain controller's name, domain, site, global-catalog/read-only status, OS name, and the domain operations-master role holders. Reuse those findings; do not collect or repeat them here. This step uses controller names only to locate each AD computer object, then collects the object's OU/container distinguished name and `OperatingSystemVersion`.
 
@@ -246,7 +246,7 @@ $ReplicationConnectionSummary |
 
 Record source and destination, whether each connection is reported as automatically generated, its enabled setting, schedule, and distinguished name. If `AutoGenerated` is missing or null, do not classify the object as KCC-generated or manual without corroboration. Do not interpret the configured connection as proof that replication is succeeding.
 
-### 8. Collect selected local domain-controller settings
+### 8. Collect selected local domain controller settings
 
 This optional step reads the AD DS database and log paths from the NTDS registry key, the SYSVOL and NETLOGON share paths, and Windows Time's runtime configuration. It does not collect replication health or Windows Time status. Run it only if the remote access and permissions are already approved. Otherwise, skip it and mark the fields unavailable; an authorized operator may run the same read-only block locally on the domain controller.
 
@@ -254,7 +254,7 @@ Run the block once for each domain controller from the approved workstation. `$D
 
 ```powershell
 # READ-ONLY (remote PowerShell session; requires pre-approved access)
-$DomainController = '<domain-controller DNS host name from Step 6>'
+$DomainController = '<domain controller DNS host name from Step 6>'
 
 Invoke-Command -ComputerName $DomainController -ScriptBlock {
     $NtdsParameters = Get-ItemProperty `
@@ -298,7 +298,7 @@ Phase 2 for a forest is complete only after the reviewed forest note records, wi
 - Explicit site-link bridges and member links, including a clear statement if a successful query returned none.
 - NTDS Site Settings for each site, including ISTG and raw options values.
 - Other queried site/server configuration, including any preferred bridgehead transport list.
-- Domain-controller computer-object distinguished names and `OperatingSystemVersion` values. Reuse Phase 1 findings for controller names, domains, sites, global-catalog/read-only status, OS names, and domain role holders; do not repeat them in Phase 2.
+- Domain controller computer-object distinguished names and `OperatingSystemVersion` values. Reuse Phase 1 findings for controller names, domains, sites, global-catalog/read-only status, OS names, and domain role holders; do not repeat them in Phase 2.
 - Replication connection objects, with their configured endpoints, schedules, and KCC/manual classification only where verified.
 - AD DS database file and log directory, SYSVOL/NETLOGON paths, and Windows Time configuration where the optional remote queries succeeded.
 - Every failed, inaccessible, unavailable, or unrun query. Distinguish empty results from failed or unrun queries; do not infer missing facts.
@@ -307,7 +307,7 @@ Do not mark this phase complete for a forest while required queries remain unrun
 
 ## Rollback
 
-Not applicable: this procedure runs read-only directory and system-configuration queries and does not change Active Directory or domain-controller settings.
+Not applicable: this procedure runs read-only directory and system-configuration queries and does not change Active Directory or domain controller settings.
 
 ## Escalation
 
