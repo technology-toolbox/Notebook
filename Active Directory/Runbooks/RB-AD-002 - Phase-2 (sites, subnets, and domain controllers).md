@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-08T05:50:24-07:00
+modified: 2026-12-08T08:21:06-07:00
 ---
 
 ## Introduction
@@ -122,7 +122,7 @@ Record each site's name, description, location if present, and returned site pro
 
 ### 4. Collect inter-site transports, site links, and site-link bridges
 
-Site links identify the configured sites, cost, interval, schedule, and transport. The inter-site transport objects and their `options` values are under the Inter-Site Transports container. Microsoft documents `options` unset or zero for a transport as the **Bridge all site links** setting being enabled; preserve the raw value and report the interpretation per transport. Do not infer that the physical network is fully routed from this setting.
+Site links identify the configured sites, cost, interval, schedule, and transport. The inter-site transport objects and their `options` values are under the Inter-Site Transports container. For IP and SMTP transports, `options` is a bit field: bit `0x1` means ignore site-link schedules, and bit `0x2` means explicit site-link bridges are required for transitive connectivity. When bit `0x2` is absent, all site links for that transport are treated as part of a common bridge, so **Bridge all site links** is enabled. The protocol-defined initial options are `0x0` for IP and `0x1` for SMTP. Preserve the raw value and report each flag's interpretation; do not infer that the physical network is fully routed from automatic bridging.
 
 ```powershell
 # READ-ONLY
@@ -141,12 +141,114 @@ Get-ADObject -Filter * -SearchBase $InterSiteTransportsContainer `
 
 Write-Output "Get AD replication site links"
 
-Get-ADReplicationSiteLink -Filter * -Server $Forest.RootDomain -Properties * |
+$SiteLinks = Get-ADReplicationSiteLink -Filter * -Server $Forest.RootDomain `
+    -Properties ReplicationSchedule
+
+$SiteLinks |
     Select-Object Name, SitesIncluded, Cost, ReplicationFrequencyInMinutes,
-        ReplicationSchedule, InterSiteTransportProtocol, options,
+        InterSiteTransportProtocol, options,
         DistinguishedName |
     Sort-Object Name |
     Format-List
+
+function Get-ADScheduleIntervals {
+    param(
+        [string]$ObjectType,
+        [string]$Name,
+        [object]$Schedule
+    )
+
+    if ($null -eq $Schedule -or $null -eq $Schedule.RawSchedule) {
+        return [PSCustomObject]@{
+            ObjectType   = $ObjectType
+            Name         = $Name
+            DayUtc       = $null
+            IntervalsUtc = $null
+            Note         = 'Schedule object or RawSchedule was null'
+        }
+    }
+
+    $RawSchedule = $Schedule.RawSchedule
+
+    foreach ($Day in [System.Enum]::GetValues([System.DayOfWeek])) {
+        $DayIndex = [int]$Day
+        $Slot = 0
+        $DayIntervals = @()
+
+        while ($Slot -lt 96) {
+            $Hour = [int][Math]::Floor($Slot / 4)
+            $Quarter = $Slot % 4
+
+            if (-not $RawSchedule[$DayIndex, $Hour, $Quarter]) {
+                $Slot++
+                continue
+            }
+
+            $StartSlot = $Slot
+
+            while ($Slot -lt 96) {
+                $Hour = [int][Math]::Floor($Slot / 4)
+                $Quarter = $Slot % 4
+
+                if (-not $RawSchedule[$DayIndex, $Hour, $Quarter]) {
+                    break
+                }
+
+                $Slot++
+            }
+
+            $StartMinute = $StartSlot * 15
+            $EndMinute = $Slot * 15
+            $StartTime = '{0:D2}:{1:D2}' -f [int][Math]::Floor($StartMinute / 60), ($StartMinute % 60)
+            $EndTime = '{0:D2}:{1:D2}' -f [int][Math]::Floor($EndMinute / 60), ($EndMinute % 60)
+
+            $DayIntervals += "$StartTime-$EndTime"
+        }
+
+        if ($DayIntervals.Count -eq 0) {
+            [PSCustomObject]@{
+                ObjectType   = $ObjectType
+                Name         = $Name
+                DayUtc       = $Day
+                IntervalsUtc = $null
+                Note         = 'No enabled intervals returned; review the schedule attribute'
+            }
+        }
+        else {
+            [PSCustomObject]@{
+                ObjectType   = $ObjectType
+                Name         = $Name
+                DayUtc       = $Day
+                IntervalsUtc = $DayIntervals -join ', '
+                Note         = $null
+            }
+        }
+    }
+
+}
+
+Write-Output "Get AD replication site link schedules (UTC)"
+
+$SiteLinkSchedules = foreach ($SiteLink in $SiteLinks) {
+    $SiteLinkObject = Get-ADObject -Identity $SiteLink.DistinguishedName `
+        -Server $Forest.RootDomain -Properties schedule
+
+    if ($null -eq $SiteLinkObject.schedule) {
+        [PSCustomObject]@{
+            ObjectType   = 'SiteLink'
+            Name         = $SiteLink.Name
+            DayUtc       = 'Every day'
+            IntervalsUtc = '00:00-24:00'
+            Note         = 'Schedule attribute absent; default availability is 24/7'
+        }
+    }
+    else {
+        Get-ADScheduleIntervals -ObjectType 'SiteLink' `
+            -Name $SiteLink.Name -Schedule $SiteLink.ReplicationSchedule
+    }
+}
+
+$SiteLinkSchedules | Format-List
 
 Write-Output "Get AD replication site link bridges"
 
@@ -157,7 +259,7 @@ Get-ADReplicationSiteLinkBridge -Filter * -Server $Forest.RootDomain `
     Format-List
 ```
 
-Record transport objects returned, the raw `options` value and the verified **Bridge all site links** interpretation for each transport, every site's membership in each site link, cost, replication interval, schedule, transport, and each bridge's member links. A successful empty bridge result means no explicit bridge objects were returned; it does not mean automatic site-link bridging is disabled.
+Record transport objects returned, the raw `options` value, and the verified interpretation of the `0x1` and `0x2` flags for each IP or SMTP transport. Record whether **Bridge all site links** is enabled based on bit `0x2`, not merely on whether `options` is unset or zero. Record every site's membership in each site link, cost, replication interval, schedule in UTC, transport, and each bridge's member links. If a site-link `schedule` attribute is absent, record the documented default availability of 24/7. A successful empty bridge result means no explicit bridge objects were returned; it does not mean automatic site-link bridging is disabled.
 
 ### 5. Collect NTDS Site Settings and other site-related configuration
 
@@ -234,16 +336,27 @@ Connection objects are configuration objects that define one-way inbound routes.
 # READ-ONLY
 Write-Output "Get AD replication connections"
 
-Get-ADReplicationConnection -Filter * `
-    -Server $Forest.RootDomain |
+$ReplicationConnections = Get-ADReplicationConnection -Filter * `
+    -Server $Forest.RootDomain
+
+$ReplicationConnections |
     Select-Object Name, AutoGenerated, EnabledConnection,
         ReplicateFromDirectoryServer, ReplicateToDirectoryServer,
         ReplicationSchedule, DistinguishedName |
     Sort-Object ReplicateToDirectoryServer, Name |
     Format-List
+
+Write-Output "Get AD replication connection schedules (UTC)"
+
+$ReplicationConnections |
+    ForEach-Object {
+        Get-ADScheduleIntervals -ObjectType 'Connection' `
+            -Name $_.Name -Schedule $_.ReplicationSchedule
+    } |
+    Format-List
 ```
 
-Record source and destination, whether each connection is reported as automatically generated, its enabled setting, schedule, and distinguished name. If `AutoGenerated` is missing or null, do not classify the object as KCC-generated or manual without corroboration. Do not interpret the configured connection as proof that replication is succeeding.
+Record source and destination, whether each connection is reported as automatically generated, its enabled setting, schedule intervals in UTC, and distinguished name. If `AutoGenerated` is missing or null, do not classify the object as KCC-generated or manual without corroboration. If a schedule object or `RawSchedule` is null, record the field as unavailable rather than inferring a schedule. Do not interpret the configured connection as proof that replication is succeeding.
 
 ### 8. Collect domain controller details
 
@@ -334,5 +447,9 @@ If a directory query is blocked by connectivity, DNS, permissions, or a failed c
 - [Get-ADComputer](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adcomputer?view=windowsserver2025-ps)
 - [Get-ADObject](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adobject?view=windowsserver2025-ps)
 - [Active Directory Replication Concepts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/replication/active-directory-replication-concepts)
+- [MS-ADTS: IP Transport Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/66db6a63-52d2-4980-b87b-7b2d598dba81)
+- [MS-ADTS: SMTP Transport Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/32d1d6f4-be5c-4275-93bb-b93e4c7a55d2)
+- [Set-ADReplicationSiteLink](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adreplicationsitelink?view=windowsserver2025-ps)
+- [ActiveDirectorySchedule.RawSchedule Property](https://learn.microsoft.com/en-us/dotnet/api/system.directoryservices.activedirectory.activedirectoryschedule.rawschedule?view=net-8.0)
 - [Troubleshoot Event ID 1311 messages](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/troubleshoot-event-id-1311-messages)
 - [Windows Time Service Tools and Settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)
