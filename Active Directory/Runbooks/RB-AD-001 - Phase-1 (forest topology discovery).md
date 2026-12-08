@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T13:14:36-07:00
+modified: 2026-12-08T13:30:30-07:00
 ---
 
 ## Introduction
@@ -28,20 +28,19 @@ For any collected value not listed here, verify its human-friendly equivalent us
 
 ## Trigger
 
-Run once for each forest as part of the Phase 1 discovery. Complete this phase for all four forests before beginning Phase 2. Record the collection date, the runbook revision, and the forest being queried.
+Run once for each forest as part of the Phase 1 discovery. Complete this phase for all four forests before beginning Phase 2.
 
 ## Safety
 
 - Use an account with directory read access. The commands use the current logon credentials. Do not enter credentials into this runbook or save them in the repository.
 - The directory queries use `Get-*` cmdlets and do not modify Active Directory.
 - Review output before sharing it. Technical topology details are approved for public documentation, but remove any credentials, secrets, and unredacted personal data. Do not commit raw output without review.
-- Distinguish an empty result from a failed query. A failed query is not evidence that an object or relationship does not exist.
-- If a query fails because the workstation cannot reach a domain or the current account lacks access, record the error and the query/domain that failed.
+- Distinguish an empty result from a failed query. A failed query is not evidence that something does not exist.
 
 ## Required access
 
-- A Windows admin workstation with the Active Directory PowerShell module (RSAT) available.
-- Network and DNS connectivity to the target forest.
+- A Windows workstation with the Active Directory PowerShell module (RSAT) available.
+- Network and DNS connectivity to the forest being documented.
 - An account with directory read access.
 
 ## Decision flow
@@ -55,7 +54,7 @@ Run once for each forest as part of the Phase 1 discovery. Complete this phase f
 
 ### 1. Record execution details
 
-Run this step first from the same PowerShell session, account, and machine that will run the remaining procedure. It outputs the executing account as `DOMAIN\username`, the execution start time, and the machine FQDN. It stops if the machine is not domain-joined or the WMI host-name values are missing.
+Run this step first from the same PowerShell session, account, and machine that will run the remaining procedure. It stops if the machine is not domain-joined or its FQDN cannot be determined.
 
 ```powershell
 # READ-ONLY
@@ -85,12 +84,14 @@ $MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 } | Format-List
 ```
 
+Record the output and any errors. Account usernames may be included as-is.
+
 ### 2. Import Active Directory module and get forest information
 
 Run this procedure using an account in the forest being documented. Run the procedure once with an account from each forest, in the order listed in the introduction. Confirm the returned forest name and root domain match the forest being documented.
 
 ```powershell
-# READ-ONLY (directory; module import affects only this PowerShell session)
+# READ-ONLY (module import affects only this PowerShell session)
 Import-Module ActiveDirectory
 Get-Module ActiveDirectory | Select-Object Name, Version
 
@@ -119,7 +120,7 @@ $DomainSummary | Sort-Object DNSRoot | Format-List
 
 Record every domain, its NetBIOS name, parent (if any), domain functional level using the human-friendly equivalent in the documentation conventions, and domain operations-master role holders.
 
-### 4. Identify trust relationships
+### 4. List trust relationships
 
 Query each domain because trust objects are stored in the directory. A relationship may be reported from more than one queried domain; preserve the queried-domain context when reviewing results.
 
@@ -138,7 +139,7 @@ $TrustSummary | Sort-Object QueriedDomain, Target | Format-List
 
 Record the trust partner, direction and type using the human-friendly equivalents in the documentation conventions, plus transitivity and relevant filtering/authentication properties returned. Note whether no trust objects were returned or a query failed; do not interpret a failed query as "no trusts."
 
-### 5. Get schema version and details
+### 5. List schema version and details
 
 The forest summary includes the schema master. Query the schema naming context from RootDSE and read its `objectVersion` attribute. This records the schema version value; it is not an inventory of individual schema extensions.
 
@@ -245,7 +246,7 @@ Note the value for each domain and any query failures. Do not treat an unavailab
 
 ## Validation
 
-Phase 1 discovery for this forest is complete when its reviewed forest page records the following and no required query remains failed or unrun:
+Phase 1 discovery for a forest is complete when its reviewed forest note records the following and no required query remains failed or unrun:
 
 - Execution start timestamp, runbook version/revision, and forest/root domain identifiers.
 - Forest name, functional level, domains, sites, global catalogs, and forest role holders.
@@ -257,7 +258,7 @@ Phase 1 discovery for this forest is complete when its reviewed forest page reco
 - AD-registered certificate authority names, registered host names, and distinguished names, with the inventory limitations recorded.
 - Domain names, NetBIOS names, parent domains, functional levels, domain role holders, and machine-account quota values.
 - The root domain object's `whenCreated` value, evidence source, interpretation, confidence, and any corroborating source.
-- Caveats such as inaccessible domains, empty results, or query failures. Distinguish "not found" from "not queried."
+- Every failed or unrun query. Distinguish empty results from failed or unrun queries. Do not infer missing facts.
 
 Do not begin Phase 2 until Phase 1 is complete for all four forests in the agreed order.
 
@@ -267,15 +268,13 @@ Not applicable: this procedure runs read-only directory queries and does not cha
 
 ## Escalation
 
-If a query remains blocked by workstation connectivity, DNS, or account permissions, use the organization's normal support path. Provide the affected forest/domain, query, error, and collection time. Do not include credentials. Keep the affected discovery incomplete until the blocker is resolved; document any unresolved limitation.
+If a query is blocked by connectivity, permissions, or other errors, record the forest/domain, query, sanitized error, and timestamp, then use the organization's normal support path. Keep the affected discovery incomplete until the blocker is resolved. Document any unresolved limitation.
 
 ## Evidence to retain
 
-- Reviewed forest-page findings, with collection date, runbook revision, source, and caveats.
-- The root domain object's raw `whenCreated` timestamp, source object, interpretation, confidence, and any corroborating evidence.
-- Query failures or incomplete coverage, including the forest/domain, query, error, and collection time.
-
-Review command output before sharing it. Raw output is not automatically added to this public repository.
+- Reviewed forest findings with collection date, runbook revision, source, and caveats.
+- Query failures or incomplete coverage, including the forest/domain, query, sanitized error, and timestamp.
+- Do not commit raw output, secrets, or unredacted personal data to this public repository.
 
 ## References
 
