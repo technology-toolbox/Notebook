@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:16:24-07:00
-modified: 2026-12-07T16:09:58-07:00
+modified: 2026-12-07T17:48:00-07:00
 ---
 
 ## Introduction
@@ -25,6 +25,7 @@ Runbooks use sequential `RB-AD-###` identifiers followed by the phase and discov
 | Phase | Runbook |
 | --- | --- |
 | 1. Forest topology and creation date | [[RB-AD-001 - Phase-1 (forest topology discovery)]] |
+| 2. Sites, subnets, and domain controllers | [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)]] |
 
 ## Discovery workflow
 
