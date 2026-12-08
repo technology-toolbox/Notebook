@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-08T14:56:58-07:00
+modified: 2026-12-08T15:38:17-07:00
 ---
 
 ## Introduction
@@ -24,6 +24,7 @@ Run once for each forest as part of the Phase 2 discovery. Complete this phase f
 - Do not run any `Set-*`, `New-*`, `Remove-*`, `repadmin`, `dcdiag`, `w32tm /resync`, or other configuration, repair, or health-diagnostic commands as part of this phase.
 - Review output before sharing it. Technical topology details are approved for public documentation, but remove any credentials, secrets, and unredacted personal data. Do not commit raw output without review.
 - Distinguish an empty result from a failed query. A failed query is not evidence that something does not exist.
+- A successful query may return `null` for the `options` property. Record `null` as the raw result, not as a query failure, and interpret the setting using its applicable documented default. Record a query failure only when the query itself fails.
 
 ## Required access
 
@@ -263,7 +264,7 @@ Get-ADReplicationSiteLinkBridge -Filter * -Server $Forest.RootDomain `
     Format-List
 ```
 
-Record transport objects returned, the raw `options` value, and the verified interpretation of the `0x1` and `0x2` flags for each IP or SMTP transport. Record whether **Bridge all site links** is enabled based on bit `0x2`, not merely on whether `options` is unset or zero. Record every site's membership in each site link, cost, replication interval, schedule in UTC, transport, and each bridge's member links. If a site link `schedule` attribute is absent, record the documented default availability of 24/7. A successful empty bridge result means no explicit bridge objects were returned; it does not mean automatic site link bridging is disabled.
+Record transport objects returned, the raw `options` value, and the verified interpretation of the `0x1` and `0x2` flags for each IP or SMTP transport. If `options` is null, record it as `null` and interpret the flags using the documented initial options for that transport: `0x0` for IP and `0x1` for SMTP. In particular, determine **Bridge all site links** from bit `0x2` of the applicable value. Record every site's membership in each site link, cost, replication interval, schedule in UTC, transport, and each bridge's member links. If a site link `schedule` attribute is absent, record the documented default availability of 24x7. A successful empty bridge result means no explicit bridge objects were returned; it does not mean automatic site link bridging is disabled.
 
 ### 5. List NTDS Site Settings and other site-related configuration
 
@@ -299,7 +300,7 @@ Get-ADObject `
     Format-List
 ```
 
-For each site, record the ISTG server name parsed from the distinguished name and the raw `options` value. In a DN such as `CN=NTDS Settings,CN=<server>,CN=Servers,...`, `<server>` is the ISTG server name. If the DN is missing or the server name cannot be parsed, record it as "unknown" rather than inferring it. Preserve option values as returned; decode individual bits only when verified against authoritative documentation for the relevant setting. Record whether `bridgeheadTransportList` is populated or empty; do not describe it as a live replication result.
+For each site, record the ISTG server name parsed from the distinguished name and the raw `options` value, including null when returned. A null value is not a query failure; interpret it using the documented default for the relevant setting. In a DN such as `CN=NTDS Settings,CN=<server>,CN=Servers,...`, `<server>` is the ISTG server name. If the DN is missing or the server name cannot be parsed, record it as "unknown" rather than inferring it. Preserve raw option values as returned and decode individual bits only when verified against authoritative documentation for the relevant setting, applying that setting's documented default when the value is null. Record whether `bridgeheadTransportList` is populated or empty; do not describe it as a live replication result.
 
 ### 6. List replication connections
 
