@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-08T08:21:06-07:00
+modified: 2026-12-08T09:26:45-07:00
 ---
 
 ## Introduction
@@ -9,7 +9,7 @@ This runbook supplements Active Directory discovery with a read-only inventory o
 
 ## Scope
 
-Collect AD site and subnet assignments; site-link and site-link-bridge settings; configured inter-site transports; NTDS Site Settings, including the Inter-Site Topology Generator (ISTG) and options; replication connection objects; domain controller computer-object placement and OS version; and selected local domain controller settings, including Windows Time configuration and AD DS database, log, and SYSVOL paths.
+Collect AD site and subnet assignments; site-link and site-link-bridge settings; configured inter-site transports; NTDS Site Settings, including the Inter-Site Topology Generator (ISTG) server and options; replication connection objects; domain controller computer-object placement and OS version; and selected local domain controller settings, including Windows Time configuration and AD DS database, log, and SYSVOL paths.
 
 This is a configuration inventory, not a replication-health check. Do not collect replication status, partner metadata, failure data, event logs, or troubleshoot replication. This procedure does not change Active Directory or domain controller settings.
 
@@ -263,7 +263,7 @@ Record transport objects returned, the raw `options` value, and the verified int
 
 ### 5. Collect NTDS Site Settings and other site-related configuration
 
-There is one NTDS Site Settings object per site. The following query collects its ISTG and raw `options` value. The server-object query also collects any configured preferred bridgehead transport list; it does not determine current bridgehead operation.
+There is one NTDS Site Settings object per site. The following query collects its ISTG and raw `options` value. The server-object query also collects any configured preferred bridgehead transport list. It does not determine current bridgehead operation.
 
 ```powershell
 # READ-ONLY
@@ -295,7 +295,7 @@ Get-ADObject `
     Format-List
 ```
 
-Record the ISTG distinguished name and `options` value for each site. Preserve option values as returned; decode individual bits only when verified against authoritative documentation for the relevant setting. Record whether `bridgeheadTransportList` is populated or empty; do not describe it as a live replication result.
+For each site, record the ISTG server name parsed from the distinguished name and the raw `options` value. In a DN such as `CN=NTDS Settings,CN=<server>,CN=Servers,...`, `<server>` is the ISTG server name. If the DN is missing or the server name cannot be parsed, record it as unavailable rather than inferring it. Preserve option values as returned; decode individual bits only when verified against authoritative documentation for the relevant setting. Record whether `bridgeheadTransportList` is populated or empty; do not describe it as a live replication result.
 
 ### 6. Collect new domain controller computer-object details
 
@@ -413,7 +413,7 @@ Phase 2 for a forest is complete only after the reviewed forest note records, wi
 - Configured inter-site transports and the raw transport options, including the verified Bridge all site links setting for each transport.
 - Site links, with member sites, cost, replication interval and schedule, and transport.
 - Explicit site-link bridges and member links, including a clear statement if a successful query returned none.
-- NTDS Site Settings for each site, including ISTG and raw options values.
+- NTDS Site Settings for each site, including the ISTG server name parsed from its distinguished name and the raw options value.
 - Other queried site/server configuration, including any preferred bridgehead transport list.
 - Domain controller computer-object distinguished names and `OperatingSystemVersion` values. Reuse Phase 1 findings for controller names, domains, sites, global-catalog/read-only status, OS names, and domain role holders; do not repeat them in Phase 2.
 - Replication connection objects, with their configured endpoints, schedules, and KCC/manual classification only where verified.
