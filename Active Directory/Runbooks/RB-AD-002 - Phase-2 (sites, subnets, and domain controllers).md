@@ -1,11 +1,11 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-08T09:26:45-07:00
+modified: 2026-12-08T10:36:03-07:00
 ---
 
 ## Introduction
 
-This runbook supplements Active Directory discovery with a read-only inventory of sites, subnets, site links, replication topology configuration, and additional domain controller details for one Active Directory forest. Run it once per forest in this order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 2 for all four forests before starting Phase 3.
+This runbook collects a read-only baseline for one Active Directory forest during Phase 2 discovery. Run it once per forest in the following order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 2 for all four forests before starting Phase 3.
 
 ## Scope
 
@@ -15,21 +15,21 @@ This is a configuration inventory, not a replication-health check. Do not collec
 
 ## Trigger
 
-Run once for each forest as part of Phase 2 discovery. Record the collection date, runbook revision, forest, and any queries that are unavailable or fail.
+Run once for each forest as part of the Phase 2 discovery. Complete this phase for all four forests before beginning Phase 3.
 
 ## Safety
 
-- **Topology and system configuration are sensitive.** Even though real infrastructure names and topology are approved for this notebook, review all results before sharing. Do not commit raw command output, secrets, credentials, or unredacted personal data.
 - Use an account with directory read access. The commands use the current logon credentials. Do not enter credentials into this runbook or save them in the repository.
-- Remote domain controller queries require separately approved remoting and administrative access. Do not enable WinRM, Remote Registry, firewall rules, or services to make a query work. If the required access is not already approved, skip that query, record it as unavailable, and ask an authorized operator to collect it locally or through an approved method.
+- Remote domain controller queries require separately approved remoting and administrative access. Do not enable WinRM, Remote Registry, firewall rules, or services to make a query work. If the required access is not already approved, skip that query, record it as unrun, and ask an authorized operator to collect it locally or through an approved method.
 - Do not run any `Set-*`, `New-*`, `Remove-*`, `repadmin`, `dcdiag`, `w32tm /resync`, or other configuration, repair, or health-diagnostic commands as part of this phase.
-- Distinguish an empty result from a failed or unrun query. A failure or inaccessible host is not evidence that an object or setting does not exist.
+- Review output before sharing it. Technical topology details are approved for public documentation, but remove any credentials, secrets, and unredacted personal data. Do not commit raw output without review.
+- Distinguish an empty result from a failed query. A failed query is not evidence that something does not exist.
 
 ## Required access
 
 - A Windows workstation with the Active Directory PowerShell module (RSAT) available.
 - Network and DNS connectivity to the forest being documented, plus directory read access to its configuration naming context and domains.
-- For the optional remote domain controller details step: an approved PowerShell remoting path and permissions to read the specified registry values, share paths, and Windows Time configuration. Microsoft documents that `w32tm` requires local Administrators membership when run locally and Domain Admin membership for its remote `/computer` query mode. This runbook invokes `w32tm` locally within the remote session, not with `/computer`; do not obtain or use elevated membership solely for this inventory. If required access is not already approved, mark the data unavailable or have an authorized operator run the read-only commands locally on the controller.
+- For the remote domain controller details step: an approved PowerShell remoting path and permissions to read the specified registry values, share paths, and Windows Time configuration. Microsoft documents that `w32tm` requires local Administrators membership when run locally and Domain Admin membership for its remote `/computer` query mode. This runbook invokes `w32tm` locally within the remote session, not with `/computer`; do not obtain or use elevated membership solely for this inventory. If required access is not already approved, mark the data "unknown" or have an authorized operator run the read-only commands locally on the controller.
 
 ## Decision flow
 
@@ -42,7 +42,7 @@ Run once for each forest as part of Phase 2 discovery. Record the collection dat
 
 ### 1. Record execution details
 
-Run this step first from the same PowerShell session, account, and machine that will run the remaining directory queries. It stops if the machine is not domain-joined or its FQDN cannot be determined.
+Run this step first from the same PowerShell session, account, and machine that will run the remaining procedure. It stops if the machine is not domain-joined or its FQDN cannot be determined.
 
 ```powershell
 # READ-ONLY
@@ -81,9 +81,13 @@ Run this procedure using an account in the forest being documented. Run the proc
 ```powershell
 # READ-ONLY (module import affects only this PowerShell session)
 Import-Module ActiveDirectory
-Get-Module ActiveDirectory | Select-Object Name, Version
+Get-Module ActiveDirectory | Select-Object Name, Version | Format-List
 
 $Forest = Get-ADForest
+
+Write-Output "AD forest: $($Forest.Name)"
+
+Write-Output "AD forest root domain:"
 
 Get-ADDomain -Identity $Forest.RootDomain -Server $Forest.RootDomain |
     Select-Object DNSRoot, NetBIOSName |
@@ -98,7 +102,7 @@ Sites describe logical locations; subnet objects associate network prefixes with
 
 ```powershell
 # READ-ONLY
-Write-Output "Get AD replication sites"
+Write-Output "AD replication sites:"
 
 Get-ADReplicationSite -Filter * -Server $Forest.RootDomain `
     -Properties Location, AutomaticInterSiteTopologyGenerationEnabled,
@@ -109,7 +113,7 @@ Get-ADReplicationSite -Filter * -Server $Forest.RootDomain `
     Sort-Object Name |
     Format-List
 
-Write-Output "Get AD replication subnets"
+Write-Output "AD replication subnets:"
 
 Get-ADReplicationSubnet -Filter * -Server $Forest.RootDomain `
     -Properties Location, Description |
@@ -131,7 +135,7 @@ $ConfigurationNamingContext = $RootDSE.ConfigurationNamingContext
 $SitesContainer = "CN=Sites,$ConfigurationNamingContext"
 $InterSiteTransportsContainer = "CN=Inter-Site Transports,$SitesContainer"
 
-Write-Output "Get AD inter-site transport objects"
+Write-Output "AD inter-site transport objects:"
 
 Get-ADObject -Filter * -SearchBase $InterSiteTransportsContainer `
     -SearchScope OneLevel -Server $Forest.RootDomain -Properties options |
@@ -139,7 +143,7 @@ Get-ADObject -Filter * -SearchBase $InterSiteTransportsContainer `
     Sort-Object Name |
     Format-List
 
-Write-Output "Get AD replication site links"
+Write-Output "AD replication site links:"
 
 $SiteLinks = Get-ADReplicationSiteLink -Filter * -Server $Forest.RootDomain `
     -Properties ReplicationSchedule
@@ -227,7 +231,7 @@ function Get-ADScheduleIntervals {
 
 }
 
-Write-Output "Get AD replication site link schedules (UTC)"
+Write-Output "AD replication site link schedules:"
 
 $SiteLinkSchedules = foreach ($SiteLink in $SiteLinks) {
     $SiteLinkObject = Get-ADObject -Identity $SiteLink.DistinguishedName `
@@ -250,7 +254,7 @@ $SiteLinkSchedules = foreach ($SiteLink in $SiteLinks) {
 
 $SiteLinkSchedules | Format-List
 
-Write-Output "Get AD replication site link bridges"
+Write-Output "AD replication site link bridges:"
 
 Get-ADReplicationSiteLinkBridge -Filter * -Server $Forest.RootDomain `
     -Properties * |
@@ -268,7 +272,7 @@ There is one NTDS Site Settings object per site. The following query collects it
 ```powershell
 # READ-ONLY
 
-Write-Output "Get AD NTDS Site Settings"
+Write-Output "AD NTDS Site Settings:"
 
 Get-ADObject `
     -LDAPFilter '(objectClass=nTDSSiteSettings)' `
@@ -281,7 +285,7 @@ Get-ADObject `
     Sort-Object DistinguishedName |
     Format-List
 
-Write-Output "Get AD site server objects"
+Write-Output "AD site server objects:"
 
 Get-ADObject `
     -LDAPFilter '(objectClass=server)' `
@@ -295,7 +299,7 @@ Get-ADObject `
     Format-List
 ```
 
-For each site, record the ISTG server name parsed from the distinguished name and the raw `options` value. In a DN such as `CN=NTDS Settings,CN=<server>,CN=Servers,...`, `<server>` is the ISTG server name. If the DN is missing or the server name cannot be parsed, record it as unavailable rather than inferring it. Preserve option values as returned; decode individual bits only when verified against authoritative documentation for the relevant setting. Record whether `bridgeheadTransportList` is populated or empty; do not describe it as a live replication result.
+For each site, record the ISTG server name parsed from the distinguished name and the raw `options` value. In a DN such as `CN=NTDS Settings,CN=<server>,CN=Servers,...`, `<server>` is the ISTG server name. If the DN is missing or the server name cannot be parsed, record it as "unknown" rather than inferring it. Preserve option values as returned; decode individual bits only when verified against authoritative documentation for the relevant setting. Record whether `bridgeheadTransportList` is populated or empty; do not describe it as a live replication result.
 
 ### 6. Collect new domain controller computer-object details
 
@@ -308,7 +312,7 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
         Select-Object Domain, HostName, ComputerObjectDN
 }
 
-Write-Output "Get AD DC computer-object details"
+Write-Output "AD DC computer-object details:"
 
 $DomainControllerTargets |
     ForEach-Object{
@@ -334,9 +338,10 @@ Connection objects are configuration objects that define one-way inbound routes.
 
 ```powershell
 # READ-ONLY
-Write-Output "Get AD replication connections"
+Write-Output "AD replication connections:"
 
 $ReplicationConnections = Get-ADReplicationConnection -Filter * `
+    -Properties EnabledConnection, ReplicationSchedule `
     -Server $Forest.RootDomain
 
 $ReplicationConnections |
@@ -346,7 +351,7 @@ $ReplicationConnections |
     Sort-Object ReplicateToDirectoryServer, Name |
     Format-List
 
-Write-Output "Get AD replication connection schedules (UTC)"
+Write-Output "AD replication connection schedules:"
 
 $ReplicationConnections |
     ForEach-Object {
@@ -356,15 +361,15 @@ $ReplicationConnections |
     Format-List
 ```
 
-Record source and destination, whether each connection is reported as automatically generated, its enabled setting, schedule intervals in UTC, and distinguished name. If `AutoGenerated` is missing or null, do not classify the object as KCC-generated or manual without corroboration. If a schedule object or `RawSchedule` is null, record the field as unavailable rather than inferring a schedule. Do not interpret the configured connection as proof that replication is succeeding.
+Record source and destination, whether each connection is reported as automatically generated, its enabled setting, schedule intervals in UTC, and distinguished name. If `AutoGenerated` is missing or null, do not classify the object as KCC-generated or manual without corroboration. If a schedule object or `RawSchedule` is null, record the field as `null` rather than inferring a schedule.
 
 ### 8. Collect domain controller details
 
-This step reads the AD DS database and log paths from the NTDS registry key, the SYSVOL and NETLOGON share paths, and Windows Time configuration. It does not collect replication health or Windows Time status. Run it only if remote access and permissions have been granted. Otherwise, skip it and mark the fields unavailable. If remote access fails, record the domain controller and query that failed; do not enable or reconfigure remote access.
+This step reads the AD DS database and log paths from the NTDS registry key, the SYSVOL and NETLOGON share paths, and Windows Time configuration. It does not collect replication health or Windows Time status. Run it only if remote access and permissions have been granted. Otherwise, skip it and mark the fields "unknown". If remote access fails, record the domain controller and query that failed; do not enable or reconfigure remote access.
 
 ```powershell
 # READ-ONLY (remote PowerShell session; requires pre-approved access)
-Write-Output "Get AD domain controller details"
+Write-Output "AD DC details:"
 
 $DomainControllerTargets |
     ForEach-Object {
@@ -402,11 +407,11 @@ If the command returns an access error or a missing value, record the exact cont
 
 ### 9. Review and document this forest before continuing
 
-Review the collected evidence with the operator. Share only the output needed to review findings, after removing secrets and any unredacted personal data. Do not paste raw detailed output into the notebook. Record verified findings, provenance, caveats, and failed or unavailable queries in the forest's note. Then repeat Steps 1–9 for the next forest in the agreed order.
+Review the collected evidence with the operator. Share only the output needed to review findings, after removing secrets and any unredacted personal data. Do not paste raw detailed output into the notebook. Record verified findings, provenance, caveats, and failed or unrun queries in the forest's note. Then repeat the procedure for the next forest in the agreed order.
 
 ## Validation
 
-Phase 2 for a forest is complete only after the reviewed forest note records, with provenance and caveats:
+Phase 2 discovery for a forest is complete when its reviewed forest note records the following and no required query remains failed or unrun:
 
 - Sites and their returned descriptions, locations, and relevant properties.
 - Subnet prefixes and their assigned sites.
@@ -417,10 +422,10 @@ Phase 2 for a forest is complete only after the reviewed forest note records, wi
 - Other queried site/server configuration, including any preferred bridgehead transport list.
 - Domain controller computer-object distinguished names and `OperatingSystemVersion` values. Reuse Phase 1 findings for controller names, domains, sites, global-catalog/read-only status, OS names, and domain role holders; do not repeat them in Phase 2.
 - Replication connection objects, with their configured endpoints, schedules, and KCC/manual classification only where verified.
-- AD DS database file and log directory, SYSVOL/NETLOGON paths, and Windows Time configuration where the optional remote queries succeeded.
-- Every failed, inaccessible, unavailable, or unrun query. Distinguish empty results from failed or unrun queries; do not infer missing facts.
+- AD DS database file and log directory, SYSVOL/NETLOGON paths, and Windows Time configuration.
+- Every failed or unrun query. Distinguish empty results from failed or unrun queries. Do not infer missing facts.
 
-Do not mark this phase complete for a forest while required queries remain unrun or failed. Queries that cannot be performed without unapproved access must be explicitly identified as unavailable and resolved with the operator before completion.
+Do not begin Phase 2 until Phase 1 is complete for all four forests in the agreed order.
 
 ## Rollback
 
@@ -428,13 +433,13 @@ Not applicable: this procedure runs read-only directory and system-configuration
 
 ## Escalation
 
-If a directory query is blocked by connectivity, DNS, permissions, or a failed cmdlet, record the forest/domain, query, collection time, and sanitized error, then use the organization's normal support path. For remote controller queries, request an authorized operator or approved method; do not request new privileges or enable remote services for this collection. Keep affected coverage incomplete until it is collected or explicitly accepted as unavailable by the project owner.
+If a query is blocked by connectivity, permissions, or other errors, record the forest/domain, query, sanitized error, and timestamp, then use the organization's normal support path. For a failed remote query, request an authorized operator or approved method to complete the query. Do not request new privileges or enable remote services for this collection. Keep the affected discovery incomplete until the blocker is resolved. Document any unresolved limitation.
 
 ## Evidence to retain
 
-- Reviewed forest-note findings with collection date, runbook revision, source, provenance, and caveats.
-- A private record of failed or unavailable queries, including the forest/domain/controller, query, sanitized error, and collection time.
-- Any detailed output only in an approved local/private location and only as long as needed for review. Do not commit raw output, secrets, or unredacted personal data to this public repository.
+- Reviewed forest findings with collection date, runbook revision, source, and caveats.
+- Query failures or incomplete coverage, including the forest/domain, query, sanitized error, and timestamp.
+- Do not commit raw output, secrets, or unredacted personal data to this public repository.
 
 ## References
 
