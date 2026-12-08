@@ -380,7 +380,7 @@ cls
 >
 > According to the following review, the original Samsung 840 series 512GB SSD has a maximum sequential write speed of 330 MB/s.
 >
-> [Samsung’s 840 Series SSD reviewed](https://arstechnica.com/gadgets/2012/11/samsungs-840-series-ssd-reviewed/#page-2)
+> [Samsung's 840 Series SSD reviewed](https://arstechnica.com/gadgets/2012/11/samsungs-840-series-ssd-reviewed/#page-2)
 
 ###### E: (SSD - Samsung 840 512GB)
 
