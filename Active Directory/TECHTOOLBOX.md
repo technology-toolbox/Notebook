@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T09:21:02-07:00
+modified: 2026-12-08T11:47:10-07:00
 ---
 
 ## Forest profile
@@ -163,12 +163,12 @@ The site-link bridge query succeeded and returned no explicit bridge objects. Th
 
 ### Replication connections
 
-Both returned connection objects were reported as automatically generated. Each has one configured 15-minute interval at the start of every hour, every day, in UTC. The `EnabledConnection` value was blank in the output and is not interpreted.
+Both returned connection objects were reported as automatically generated and enabled. Each has one configured 15-minute interval at the start of every hour, every day, in UTC.
 
-| Connection | Replicates from | Replicates to | KCC-generated | Schedule |
-| --- | --- | --- | --- | --- |
-| `4db91502-9942-445f-bc88-5697a0047f4a` | TT-DC13 | TT-DC12 | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
-| `ae9875ce-8d0e-4dcd-9747-ff6b716c3db7` | TT-DC12 | TT-DC13 | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
+| Connection | Replicates from | Replicates to | KCC-generated | Enabled | Schedule |
+| --- | --- | --- | --- | --- | --- |
+| `4db91502-9942-445f-bc88-5697a0047f4a` | TT-DC13 | TT-DC12 | Yes | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
+| `ae9875ce-8d0e-4dcd-9747-ff6b716c3db7` | TT-DC12 | TT-DC13 | Yes | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
 
 These are configured connection objects and schedules. They do not establish that replication is succeeding.
 
@@ -193,13 +193,13 @@ These are reported configuration values, not evidence of time synchronization or
 
 ### Collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-08T08:09:04-07:00`
-- **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `98e561d`
+- **Collection timestamp recorded at start:** `2026-12-08T11:43:51-07:00`
+- **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `48a6310`
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
 - **Required queries:** completed for this forest without reported errors
-- **Caveat:** `EnabledConnection` and some site/server option properties were blank in the returned output; no values were inferred.
+- **Caveat:** Site, site-link, NTDS Site Settings, server, and transport option properties were blank where noted above; no values were inferred.
 
 ### References
 
