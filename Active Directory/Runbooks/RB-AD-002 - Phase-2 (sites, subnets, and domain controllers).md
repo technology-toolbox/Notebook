@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-08T13:14:39-07:00
+modified: 2026-12-08T14:48:34-07:00
 ---
 
 ## Introduction
@@ -146,7 +146,7 @@ Get-ADObject -Filter * -SearchBase $InterSiteTransportsContainer `
 Write-Output "AD replication site links:"
 
 $SiteLinks = Get-ADReplicationSiteLink -Filter * -Server $Forest.RootDomain `
-    -Properties ReplicationSchedule
+    -Properties InterSiteTransportProtocol, options, ReplicationSchedule
 
 $SiteLinks |
     Select-Object Name, SitesIncluded, Cost, ReplicationFrequencyInMinutes,
