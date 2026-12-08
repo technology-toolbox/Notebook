@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T14:48:05-07:00
+modified: 2026-12-08T15:12:43-07:00
 ---
 
 ## Forest profile
@@ -40,7 +40,7 @@ Flexible Single Master Operations (FSMO) roles:
 
 ### Trusts
 
-Trust relationships for FABRIKAM domain:
+FABRIKAM has one trust relationship:
 
 | Property                   | Value                                   |
 | -------------------------- | --------------------------------------- |
@@ -98,14 +98,14 @@ The AD configuration partition query returned no enrollment-service registration
 
 ## Phase 2: Sites, subnets, replication topology, and DC details
 
-### Inter-Site Transports
+### Inter-site transports
 
-| Transport | Reported `options` | Ignore schedules (`0x1`) | Bridge all site links (`0x2` absent) |
+| Transport | Reported `options` | Ignore schedules | Bridge all site links |
 | --- | --- | --- | --- |
-| IP | (blank) | No | Enabled |
-| SMTP | `1` (`0x1`) | Yes | Enabled |
+| IP | `null` | No (`0x1` not set) | Enabled (`0x2` not set) |
+| SMTP | 1 | Yes (`0x1` set) | Enabled (`0x2` not set) |
 
-Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity. The IP transport's `options` value was blank in the query output; `0x0` is its protocol-defined initial value, not a value returned by the query. The SMTP transport returned `1` (`0x1`). Based on the protocol-defined initial value for IP and the returned SMTP value, bit `0x2` is absent for both transports, so **Bridge all site links** is enabled for both.
+Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity.
 
 #### Site links using SMTP transport
 
@@ -113,13 +113,11 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 
 #### Site links using IP transport
 
-| Site link | Sites included | Cost | Interval | Schedule | Transport |
+| Site link | Sites | Cost | Replication interval | Schedule | Reported `options` |
 | --- | --- | --- | --- | --- | --- |
-| DEFAULTIPSITELINK | Azure-West-US, Fabrikam-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24x7 | IP |
+| DEFAULTIPSITELINK | Azure-West-US, Fabrikam-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24x7 | `null` |
 
-The link's `InterSiteTransportProtocol` property and `options` value were blank in the output. Its distinguished name places it under the `CN=IP` transport container. No site links using SMTP transport were returned. The site link schedule attribute was queried directly and was absent; the documented default availability is 24 hours a day, 7 days a week.
-
-The site link bridge query succeeded and returned no explicit bridge objects. This does not mean automatic bridging is disabled. The transport options indicate **Bridge all site links** is enabled.
+The bridge query returned no explicit site link bridges.
 
 ### Site: Azure-West-US
 
@@ -130,48 +128,49 @@ The site link bridge query succeeded and returned no explicit bridge objects. Th
 | Automatic Inter-Site Topology Enabled              | (blank) |
 | Windows Server 2003 KCC Site Link Bridging Enabled | (blank) |
 
-| Subnet         | Description | Location |
-| -------------- | ----------- | -------- |
-| `10.71.0.0/16` | (blank)     | (blank)  |
+| Subnet       | Description | Location |
+| ------------ | ----------- | -------- |
+| 10.71.0.0/16 | (blank)     | (blank)  |
 
 #### NTDS Site Settings
 
-| Site          | ISTG server | Reported `options` |
-| ------------- | ----------- | ------------------ |
-| Azure-West-US | (unknown)   | (blank)            |
+| Site          | Inter-site topology generator | Reported `options` |
+| ------------- | ----------------------------- | ------------------ |
+| Azure-West-US | (unknown)                     | `null`             |
 
 The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was not returned and is not inferred.
 
 ### Site: Fabrikam-HQ
 
-| Site | Description | Location | Automatic inter-site topology generation | Windows Server 2003 KCC site link bridging |
-| --- | --- | --- | --- | --- |
-| Fabrikam-HQ | (blank) | (blank) | (blank) | (blank) |
+| Property                                           | Value   |
+| -------------------------------------------------- | ------- |
+| Description                                        | (blank) |
+| Location                                           | (blank) |
+| Automatic Inter-Site Topology Enabled              | (blank) |
+| Windows Server 2003 KCC Site Link Bridging Enabled | (blank) |
 
-| Subnet         | Site        | Description | Location |
-| -------------- | ----------- | ----------- | -------- |
-| `10.0.40.0/24` | Fabrikam-HQ | (blank)     | (blank)  |
-| `10.1.20.0/24` | Fabrikam-HQ | (blank)     | (blank)  |
+| Subnet       | Description | Location |
+| ------------ | ----------- | -------- |
+| 10.0.40.0/24 | (blank)     | (blank)  |
+| 10.1.20.0/24 | (blank)     | (blank)  |
 
 #### NTDS Site Settings
 
 | Site        | ISTG server | Reported `options` |
 | ----------- | ----------- | ------------------ |
-| Fabrikam-HQ | FAB-DC09    | (blank)            |
+| Fabrikam-HQ | FAB-DC09    | `null`             |
 
 | Server object | Preferred bridgehead transports | Reported `options` |
 | ------------- | ------------------------------- | ------------------ |
-| FAB-DC09      | Empty                           | (blank)            |
-| FAB-DC10      | Empty                           | (blank)            |
+| FAB-DC09      | Empty                           | `null`             |
+| FAB-DC10      | Empty                           | `null`             |
 
 ### Replication connections
 
-Both returned connection objects were reported as automatically generated and enabled. Each has one configured 15-minute interval at the start of every hour, every day, in UTC.
-
-| Connection | Replicates from | Replicates to | KCC-generated | Enabled | Schedule |
+| Connection | Source | Destination | KCC-generated | Enabled | Schedule |
 | --- | --- | --- | --- | --- | --- |
-| `ecdd1cf2-8137-4314-8a98-d60a4fea4aa6` | FAB-DC10 | FAB-DC09 | Yes | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
-| `7d48ce99-a744-4658-83bc-f560702ece8a` | FAB-DC09 | FAB-DC10 | Yes | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
+| (automatically generated) | FAB-DC10 | FAB-DC09 | Yes | Yes | 00:00-00:15 UTC at the start of every hour, every day |
+| (automatically generated) | FAB-DC09 | FAB-DC10 | Yes | Yes | 00:00-00:15 UTC at the start of every hour, every day |
 
 ### Domain controller configuration
 
@@ -179,27 +178,27 @@ Both returned connection objects were reported as automatically generated and en
 | --- | --- | --- |
 | Operating System | Windows Server 2022 Standard | Windows Server 2022 Standard |
 | Operating system version | 10.0 (20348) | 10.0 (20348) |
-| Computer object | `CN=FAB-DC09,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com` | `CN=FAB-DC10,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com` |
-| AD DS database | `D:\Windows\NTDS\ntds.dit` | `D:\Windows\NTDS\ntds.dit` |
-| AD DS log directory | `D:\Windows\NTDS` | `D:\Windows\NTDS` |
-| SYSVOL path | `D:\Windows\SYSVOL\sysvol` | `D:\Windows\SYSVOL\sysvol` |
-| NETLOGON path | `D:\Windows\SYSVOL\sysvol\corp.fabrikam.com\SCRIPTS` | `D:\Windows\SYSVOL\sysvol\corp.fabrikam.com\SCRIPTS` |
+| Computer object | CN=FAB-DC09,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com | CN=FAB-DC10,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com |
+| AD DS database | D:\Windows\NTDS\ntds.dit | D:\Windows\NTDS\ntds.dit |
+| AD DS log directory | D:\Windows\NTDS | D:\Windows\NTDS |
+| SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
+| NETLOGON path | D:\Windows\SYSVOL\sysvol\corp.fabrikam.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\corp.fabrikam.com\SCRIPTS |
 
-| Controller | Windows Time type | Configured peers returned | AnnounceFlags | Provider configuration |
-| --- | --- | --- | --- | --- |
-| FAB-DC09 | `NTP` | `ntp.extranet.technologytoolbox.com,0x1`; `time.windows.com,0x1` | `5` | NtpClient enabled (`1`), input provider (`1`); NtpServer enabled (`1`), input provider (`0`); VMICTimeProvider enabled (`1`), input provider (`1`) |
-| FAB-DC10 | `NT5DS` | None returned | `10` | NtpClient enabled (`1`), input provider (`1`); NtpServer enabled (`1`), input provider (`0`); VMICTimeProvider enabled (`1`), input provider (`1`) |
+| Domain controller | Windows Time type | Configured peers | AnnounceFlags | NtpServer provider | VMICTimeProvider |
+| --- | --- | --- | --- | --- | --- |
+| FAB-DC09 | NTP | ntp.extranet.technologytoolbox.com,0x1; time.windows.com,0x1 | 5 | Enabled | Enabled |
+| FAB-DC10 | NT5DS | (none) | 10 | Enabled | Enabled |
 
 These are reported configuration values, not evidence of time synchronization or replication health.
 
 ### Collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-08T13:34:34-07:00`
-- **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `d3df3d3`
+- **Collection timestamp recorded at start:** `2026-12-08T15:09:37-07:00`
+- **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `6633004`
 - **Executing account:** `FABRIKAM\jjameson-admin`
 - **Collection workstation:** `FAB-DC09.corp.fabrikam.com`
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
-- **Required queries:** completed for this forest. The remote query to FAB-DC09 failed because its HTTP endpoint did not provide the requested WS-Management URL; the same read-only configuration queries were run locally on FAB-DC09 and succeeded. The remote query to FAB-DC10 succeeded.
+- **Required queries:** completed for this forest without reported errors. The domain controller configuration query ran locally on FAB-DC09 and remotely on FAB-DC10; both succeeded.
 - **Caveat:** Site properties and some `options` and protocol properties were blank where noted above; no values were inferred. The Azure-West-US ISTG was not returned and remains unknown.
 
 ### References
