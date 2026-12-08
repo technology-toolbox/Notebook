@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-08T14:48:34-07:00
+modified: 2026-12-08T14:56:58-07:00
 ---
 
 ## Introduction
@@ -368,8 +368,30 @@ The distinguished name identifies the controller computer object and its OU/cont
 This step reads the AD DS database and log paths from the NTDS registry key, the SYSVOL and NETLOGON share paths, and Windows Time configuration. It does not collect replication health or Windows Time status. Run it only if remote access and permissions have been granted. Otherwise, skip it and mark the fields "unknown". If remote access fails, record the domain controller and query that failed; do not enable or reconfigure remote access.
 
 ```powershell
-# READ-ONLY (remote PowerShell session; requires pre-approved access)
+# READ-ONLY (local or remote PowerShell session; requires pre-approved access)
 Write-Output "AD DC details:"
+
+$DomainControllerConfigurationQuery = {
+    $NtdsParameters = Get-ItemProperty `
+        -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters'
+    $SysvolShares = Get-CimInstance -ClassName Win32_Share `
+        -Filter "Name='SYSVOL' OR Name='NETLOGON'" |
+        Select-Object Name, Path
+    $W32TimeConfiguration = & "$env:SystemRoot\System32\w32tm.exe" `
+        /query /configuration 2>&1
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "w32tm /query /configuration failed with exit code $LASTEXITCODE."
+    }
+
+    [PSCustomObject]@{
+        Controller = $env:COMPUTERNAME
+        AdDsDatabaseFile = $NtdsParameters.'DSA Database file'
+        AdDsLogDirectory = $NtdsParameters.'Database log files path'
+        SysvolAndNetlogonShares = ($SysvolShares | ConvertTo-Json -Compress)
+        W32TimeConfiguration = ($W32TimeConfiguration -join [Environment]::NewLine)
+    }
+}
 
 $DomainControllerTargets |
     ForEach-Object {
@@ -377,33 +399,20 @@ $DomainControllerTargets |
 
         Write-Output "Domain controller: $DC"
 
-        Invoke-Command -ComputerName $DC -ScriptBlock {
-            $NtdsParameters = Get-ItemProperty `
-                -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Parameters'
-            $SysvolShares = Get-CimInstance -ClassName Win32_Share `
-                -Filter "Name='SYSVOL' OR Name='NETLOGON'" |
-                Select-Object Name, Path
-            $W32TimeConfiguration = & "$env:SystemRoot\System32\w32tm.exe" `
-                /query /configuration 2>&1
-
-            if ($LASTEXITCODE -ne 0) {
-                throw "w32tm /query /configuration failed with exit code $LASTEXITCODE."
-            }
-
-            [PSCustomObject]@{
-                Controller = $env:COMPUTERNAME
-                AdDsDatabaseFile = $NtdsParameters.'DSA Database file'
-                AdDsLogDirectory = $NtdsParameters.'Database log files path'
-                SysvolAndNetlogonShares = ($SysvolShares | ConvertTo-Json -Compress)
-                W32TimeConfiguration = ($W32TimeConfiguration -join [Environment]::NewLine)
-            }
-        } | Format-List
+        if ($DC -ieq $MachineFqdn) {
+            & $DomainControllerConfigurationQuery | Format-List
+        }
+        else {
+            Invoke-Command -ComputerName $DC `
+                -ScriptBlock $DomainControllerConfigurationQuery |
+                Format-List
+        }
     }
 ```
 
 Record the database file, log directory, SYSVOL/NETLOGON share names and paths, and relevant Windows Time configuration, including its type, configured peers when present, and whether the NTP client/server providers are enabled. Treat the displayed values as configuration, not as evidence of correct time synchronization. Do not run `/status`, `/peers`, `/source`, `/monitor`, or any time synchronization command in this phase.
 
-If the command returns an access error or a missing value, record the exact controller and field/query, the sanitized error, and whether an authorized local query remains possible. Do not replace missing data with presumed defaults.
+If the command returns an access error or a missing value, record the exact controller and field/query and the sanitized error. For a failed remote query, note whether an authorized operator can collect the values locally. For a failed local query, do not elevate privileges solely for this inventory or retry it remotely. Do not replace missing data with presumed defaults.
 
 ### 9. Review and document this forest before continuing
 
