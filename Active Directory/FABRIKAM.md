@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T13:40:06-07:00
+modified: 2026-12-08T14:48:05-07:00
 ---
 
 ## Forest profile
@@ -102,49 +102,67 @@ The AD configuration partition query returned no enrollment-service registration
 
 | Transport | Reported `options` | Ignore schedules (`0x1`) | Bridge all site links (`0x2` absent) |
 | --- | --- | --- | --- |
-| IP | Blank; protocol-defined initial value is `0x0` | No | Enabled |
+| IP | (blank) | No | Enabled |
 | SMTP | `1` (`0x1`) | Yes | Enabled |
 
-For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity. The IP transport's `options` value was blank in the query output; `0x0` is its protocol-defined initial value, not a value returned by the query. The SMTP transport returned `1` (`0x1`). Based on the protocol-defined initial value for IP and the returned SMTP value, bit `0x2` is absent for both transports, so **Bridge all site links** is enabled for both.
+Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity. The IP transport's `options` value was blank in the query output; `0x0` is its protocol-defined initial value, not a value returned by the query. The SMTP transport returned `1` (`0x1`). Based on the protocol-defined initial value for IP and the returned SMTP value, bit `0x2` is absent for both transports, so **Bridge all site links** is enabled for both.
 
-#### Site links
+#### Site links using SMTP transport
+
+(none)
+
+#### Site links using IP transport
 
 | Site link | Sites included | Cost | Interval | Schedule | Transport |
 | --- | --- | --- | --- | --- | --- |
-| `DEFAULTIPSITELINK` | Azure-West-US, Fabrikam-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24/7 | IP |
+| DEFAULTIPSITELINK | Azure-West-US, Fabrikam-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24x7 | IP |
 
 The link's `InterSiteTransportProtocol` property and `options` value were blank in the output. Its distinguished name places it under the `CN=IP` transport container. No site links using SMTP transport were returned. The site link schedule attribute was queried directly and was absent; the documented default availability is 24 hours a day, 7 days a week.
 
-The site link bridge query succeeded and returned no explicit bridge objects. This does not mean automatic bridging is disabled; the transport configuration indicates **Bridge all site links** is enabled.
+The site link bridge query succeeded and returned no explicit bridge objects. This does not mean automatic bridging is disabled. The transport options indicate **Bridge all site links** is enabled.
 
-### Sites and subnets
+### Site: Azure-West-US
+
+| Property                                           | Value   |
+| -------------------------------------------------- | ------- |
+| Description                                        | (blank) |
+| Location                                           | (blank) |
+| Automatic Inter-Site Topology Enabled              | (blank) |
+| Windows Server 2003 KCC Site Link Bridging Enabled | (blank) |
+
+| Subnet         | Description | Location |
+| -------------- | ----------- | -------- |
+| `10.71.0.0/16` | (blank)     | (blank)  |
+
+#### NTDS Site Settings
+
+| Site          | ISTG server | Reported `options` |
+| ------------- | ----------- | ------------------ |
+| Azure-West-US | (unknown)   | (blank)            |
+
+The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was not returned and is not inferred.
+
+### Site: Fabrikam-HQ
 
 | Site | Description | Location | Automatic inter-site topology generation | Windows Server 2003 KCC site link bridging |
 | --- | --- | --- | --- | --- |
-| Azure-West-US | (blank) | (blank) | (blank) | (blank) |
 | Fabrikam-HQ | (blank) | (blank) | (blank) | (blank) |
 
-| Subnet         | Site          | Description | Location |
-| -------------- | ------------- | ----------- | -------- |
-| `10.0.40.0/24` | Fabrikam-HQ   | (blank)     | (blank)  |
-| `10.1.20.0/24` | Fabrikam-HQ   | (blank)     | (blank)  |
-| `10.71.0.0/16` | Azure-West-US | (blank)     | (blank)  |
+| Subnet         | Site        | Description | Location |
+| -------------- | ----------- | ----------- | -------- |
+| `10.0.40.0/24` | Fabrikam-HQ | (blank)     | (blank)  |
+| `10.1.20.0/24` | Fabrikam-HQ | (blank)     | (blank)  |
 
-### NTDS Site Settings and server objects
+#### NTDS Site Settings
 
-| Site | ISTG server | Reported `options` |
-| --- | --- | --- |
-| Azure-West-US | Unknown; `interSiteTopologyGenerator` was blank | (blank) |
-| Fabrikam-HQ | FAB-DC09 | (blank) |
+| Site        | ISTG server | Reported `options` |
+| ----------- | ----------- | ------------------ |
+| Fabrikam-HQ | FAB-DC09    | (blank)            |
 
-The Fabrikam-HQ ISTG name was parsed from the `interSiteTopologyGenerator` distinguished name. The Azure-West-US value was not returned and is not inferred.
-
-| Server object | `serverReference` | Preferred bridgehead transports | Reported `options` |
-| --- | --- | --- | --- |
-| FAB-DC09 | `CN=FAB-DC09,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com` | Empty | (blank) |
-| FAB-DC10 | `CN=FAB-DC10,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com` | Empty | (blank) |
-
-These are configured server-object properties; they do not establish current bridgehead operation.
+| Server object | Preferred bridgehead transports | Reported `options` |
+| ------------- | ------------------------------- | ------------------ |
+| FAB-DC09      | Empty                           | (blank)            |
+| FAB-DC10      | Empty                           | (blank)            |
 
 ### Replication connections
 
@@ -155,12 +173,11 @@ Both returned connection objects were reported as automatically generated and en
 | `ecdd1cf2-8137-4314-8a98-d60a4fea4aa6` | FAB-DC10 | FAB-DC09 | Yes | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
 | `7d48ce99-a744-4658-83bc-f560702ece8a` | FAB-DC09 | FAB-DC10 | Yes | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
 
-These are configured connection objects and schedules. They do not establish that replication is succeeding.
-
 ### Domain controller configuration
 
 | Property | FAB-DC09 | FAB-DC10 |
 | --- | --- | --- |
+| Operating System | Windows Server 2022 Standard | Windows Server 2022 Standard |
 | Operating system version | 10.0 (20348) | 10.0 (20348) |
 | Computer object | `CN=FAB-DC09,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com` | `CN=FAB-DC10,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com` |
 | AD DS database | `D:\Windows\NTDS\ntds.dit` | `D:\Windows\NTDS\ntds.dit` |
