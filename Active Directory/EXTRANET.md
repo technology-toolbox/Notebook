@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T05:33:04-07:00
+modified: 2026-12-09T06:00:52-07:00
 ---
 
 ## Forest profile
@@ -197,10 +197,13 @@ The site link schedule attribute was blank, which indicates the default site lin
 | SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
 | NETLOGON path | D:\Windows\SYSVOL\sysvol\ extranet.technologytoolbox.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\ extranet.technologytoolbox.com\SCRIPTS |
 
-| Domain controller | Windows Time type | Configured peers | Announce flags | NtpServer | VMICTimeProvider |
-| --- | --- | --- | --- | --- | --- |
-| EXT-DC12 | NTP | time.windows.com,0x1; time-nw.nist.gov,0x1; time-b.nist.gov,0x1; time.nist.gov,0x1; time-a.nist.gov,0x1 | 5 | Enabled | Enabled |
-| EXT-DC13 | NT5DS | (none) | 10 | Enabled | Enabled |
+| Windows Time property | EXT-DC12 | EXT-DC13 |
+| --- | --- | --- |
+| Type | NTP | NT5DS |
+| Configured peers | time.windows.com,0x1; time-nw.nist.gov,0x1; time-b.nist.gov,0x1; time.nist.gov,0x1; time-a.nist.gov,0x1 | (none) |
+| Announce flags | 5 | 10 |
+| NtpServer | Enabled | Enabled |
+| VMICTimeProvider | Enabled | Enabled |
 
 ### Phase 2 collection and verification
 

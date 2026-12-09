@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T05:33:08-07:00
+modified: 2026-12-09T06:00:52-07:00
 ---
 
 ## Forest profile
@@ -188,10 +188,13 @@ The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was 
 | SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
 | NETLOGON path | D:\Windows\SYSVOL\sysvol\corp.fabrikam.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\corp.fabrikam.com\SCRIPTS |
 
-| Domain controller | Windows Time type | Configured peers | Announce flags | NtpServer | VMICTimeProvider |
-| --- | --- | --- | --- | --- | --- |
-| FAB-DC09 | NTP | ntp.extranet.technologytoolbox.com,0x1; time.windows.com,0x1 | 5 | Enabled | Enabled |
-| FAB-DC10 | NT5DS | (none) | 10 | Enabled | Enabled |
+| Windows Time property | FAB-DC09 | FAB-DC10 |
+| --- | --- | --- |
+| Type | NTP | NT5DS |
+| Configured peers | ntp.extranet.technologytoolbox.com,0x1; time.windows.com,0x1 | (none) |
+| Announce flags | 5 | 10 |
+| NtpServer | Enabled | Enabled |
+| VMICTimeProvider | Enabled | Enabled |
 
 ### Phase 2 collection and verification
 
