@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-07T16:09:58-07:00
+modified: 2026-12-09T06:52:16-07:00
 ---
 
 ## Forest profile
@@ -10,7 +10,7 @@ modified: 2026-12-07T16:09:58-07:00
 | Forest root NetBIOS name | CONTOSO               |
 | Forest root DNS domain   | corp.contoso.com      |
 | Forest functional level  | Windows Server 2012 R2 |
-| Discovery status         | Phase 1 complete      |
+| Discovery status         | Phase 2 complete      |
 
 ## Phase 1: Forest topology and creation date
 
@@ -82,3 +82,94 @@ The AD configuration partition query returned no enrollment-service registration
 - **Collection workstation:** `CON-DC07.corp.contoso.com`.
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
 - **Required queries:** completed for this forest without reported errors; the trust query returned no trust objects and the certificate-authority query returned no enrollment-service objects.
+
+## Phase 2: Sites, subnets, replication topology, and DC details
+
+### Inter-site transports
+
+| Transport | Reported `options` | Ignore schedules | Bridge all site links |
+| --- | --- | --- | --- |
+| IP | `null` | No (`0x1` not set) | Enabled (`0x2` not set) |
+| SMTP | 1 | Yes (`0x1` set) | Enabled (`0x2` not set) |
+
+Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity.
+
+#### Site links using SMTP transport
+
+(none)
+
+#### Site links using IP transport
+
+| Site link | Sites in link | Cost | Replication interval | Schedule | Reported `options` |
+| --- | --- | --- | --- | --- | --- |
+| DEFAULTIPSITELINK | Contoso-HQ | 100 | 180 minutes | 24x7 | `null` |
+
+The site link schedule attribute was absent, which indicates the default site link availability of 24 hours a day, 7 days a week.
+
+#### Site link bridges
+
+(none)
+
+### Site: Contoso-HQ
+
+| Property | Value |
+| --- | --- |
+| Description | (blank) |
+| Location | (blank) |
+| Automatic Inter-Site Topology Enabled | (blank) |
+| Windows Server 2003 KCC Site Link Bridging Enabled | (blank) |
+
+| Subnet | Description | Location |
+| --- | --- | --- |
+| 10.0.60.0/24 | (blank) | (blank) |
+
+#### NTDS Site Settings
+
+| Inter-Site Topology Generator server | Reported `options` |
+| --- | --- |
+| CON-DC08 | `null` |
+
+| Server object | Preferred bridgehead transports | Reported `options` |
+| --- | --- | --- |
+| CON-DC07 | Empty | `null` |
+| CON-DC08 | Empty | `null` |
+
+### Replication connections
+
+| Connection | Source | Destination | KCC-generated | Enabled | Schedule |
+| --- | --- | --- | --- | --- | --- |
+| (automatically generated) | CON-DC08 | CON-DC07 | Yes | Yes | 00:00-00:15 UTC at the start of every hour, every day |
+| (automatically generated) | CON-DC07 | CON-DC08 | Yes | Yes | 00:00-00:15 UTC at the start of every hour, every day |
+
+### Domain controller configuration
+
+| Property | CON-DC07 | CON-DC08 |
+| --- | --- | --- |
+| Operating system | Windows Server 2022 Standard | Windows Server 2022 Standard |
+| Operating system version | 10.0 (20348) | 10.0 (20348) |
+| Computer object | CN=CON-DC07,OU=Domain Controllers,DC=corp,DC=contoso,DC=com | CN=CON-DC08,OU=Domain Controllers,DC=corp,DC=contoso,DC=com |
+| AD DS database | D:\Windows\NTDS\ntds.dit | D:\Windows\NTDS\ntds.dit |
+| AD DS log directory | D:\Windows\NTDS | D:\Windows\NTDS |
+| SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
+| NETLOGON path | D:\Windows\SYSVOL\sysvol\corp.contoso.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\corp.contoso.com\SCRIPTS |
+
+| Windows Time property | CON-DC07 | CON-DC08 |
+| --- | --- | --- |
+| Type | NTP | NT5DS |
+| Configured peers | time.windows.com,0x1; time-nw.nist.gov,0x1; time-b.nist.gov,0x1; time.nist.gov,0x1; time-a.nist.gov,0x1 | (none) |
+| Announce flags | 5 | 10 |
+| NtpClient | Enabled | Enabled |
+| NtpServer | Enabled | Enabled |
+| VMICTimeProvider | Enabled | Enabled |
+
+The site properties and site/server `options` values shown as blank in the collected output were not decoded or inferred. The IP transport `options` was null and is interpreted using the documented initial value `0x0`; the SMTP transport `options` was 1. Both transport values have bit `0x2` unset, so Bridge all site links is enabled. No explicit site link bridge objects were returned. The Windows Time values describe configuration only and do not establish the current time source.
+
+### Phase 2 collection and verification
+
+- **Collection timestamp recorded at start:** `2026-12-09T06:46:42-07:00`
+- **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `db66139`
+- **Executing account:** `CONTOSO\aparks-admin`
+- **Collection workstation:** `CON-DC07.corp.contoso.com`
+- **PowerShell module:** ActiveDirectory `1.0.1.0`
+- **Required queries:** completed for this forest without reported errors. The domain controller configuration query ran locally on CON-DC07 and remotely on CON-DC08; both succeeded.
+- **Caveat:** Site properties and some `options` values were blank where noted above; no values were inferred. No replication health or status diagnostics were run.
