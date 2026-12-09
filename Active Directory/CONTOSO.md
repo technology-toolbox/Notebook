@@ -5,12 +5,12 @@ modified: 2026-12-09T06:52:16-07:00
 
 ## Forest profile
 
-| Property                 | Value               |
-| ------------------------ | ------------------- |
-| Forest root NetBIOS name | CONTOSO               |
-| Forest root DNS domain   | corp.contoso.com      |
+| Property                 | Value                  |
+| ------------------------ | ---------------------- |
+| Forest root NetBIOS name | CONTOSO                |
+| Forest root DNS domain   | corp.contoso.com       |
 | Forest functional level  | Windows Server 2012 R2 |
-| Discovery status         | Phase 2 complete      |
+| Discovery status         | Phase 2 complete       |
 
 ## Phase 1: Forest topology and creation date
 
@@ -24,23 +24,23 @@ modified: 2026-12-09T06:52:16-07:00
 
 The forest contains one domain:
 
-| Domain | NetBIOS name | Parent domain | Domain mode |
-| --- | --- | --- | --- |
-| corp.contoso.com | CONTOSO | None (root domain) | Windows Server 2016 |
+| Domain           | NetBIOS name | Parent domain        | Domain mode         |
+| ---------------- | ------------ | -------------------- | ------------------- |
+| corp.contoso.com | CONTOSO      | (none - root domain) | Windows Server 2016 |
 
 Flexible Single Master Operations (FSMO) roles:
 
-| Scope | FSMO role | Holder |
-| --- | --- | --- |
-| Forest | Schema master | CON-DC07 |
-| Forest | Domain naming master | CON-DC07 |
-| CONTOSO | PDC emulator | CON-DC07 |
-| CONTOSO | RID master | CON-DC07 |
+| Scope   | FSMO role             | Holder   |
+| ------- | --------------------- | -------- |
+| Forest  | Schema master         | CON-DC07 |
+| Forest  | Domain naming master  | CON-DC07 |
+| CONTOSO | PDC emulator          | CON-DC07 |
+| CONTOSO | RID master            | CON-DC07 |
 | CONTOSO | Infrastructure master | CON-DC07 |
 
 ### Trusts
 
-The `Get-ADTrust` query for `corp.contoso.com` returned no trust objects.
+(none)
 
 ### Schema
 
@@ -51,9 +51,9 @@ The `Get-ADTrust` query for `corp.contoso.com` returned no trust objects.
 
 ### Sites
 
-| Site | Description |
-| --- | --- |
-| Contoso-HQ | None reported |
+| Site       | Description |
+| ---------- | ----------- |
+| Contoso-HQ | (blank)     |
 
 ### Domain controllers
 
@@ -70,18 +70,18 @@ The AD configuration partition query returned no enrollment-service registration
 
 ### Machine account quotas
 
-| Domain | Machine account quota |
-| --- | --- |
-| CONTOSO | 10 |
+| Domain  | Machine account quota |
+| ------- | --------------------- |
+| CONTOSO | 10                    |
 
-### Collection and verification
+### Phase 1 collection and verification
 
 - **Collection timestamp recorded at start:** `2026-12-07T16:06:11-07:00`
 - **Runbook:** [[RB-AD-001 - Phase-1 (forest topology discovery)|RB-AD-001]], revision `1272087`
 - **Executing account:** `CONTOSO\aparks-admin`.
 - **Collection workstation:** `CON-DC07.corp.contoso.com`.
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
-- **Required queries:** completed for this forest without reported errors; the trust query returned no trust objects and the certificate-authority query returned no enrollment-service objects.
+- **Required queries:** completed for this forest without reported errors
 
 ## Phase 2: Sites, subnets, replication topology, and DC details
 
@@ -104,7 +104,7 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 | --- | --- | --- | --- | --- | --- |
 | DEFAULTIPSITELINK | Contoso-HQ | 100 | 180 minutes | 24x7 | `null` |
 
-The site link schedule attribute was absent, which indicates the default site link availability of 24 hours a day, 7 days a week.
+The site link schedule attribute was blank, which indicates the default site link availability (24 hours a day, 7 days a week).
 
 #### Site link bridges
 
@@ -112,27 +112,27 @@ The site link schedule attribute was absent, which indicates the default site li
 
 ### Site: Contoso-HQ
 
-| Property | Value |
-| --- | --- |
-| Description | (blank) |
-| Location | (blank) |
-| Automatic Inter-Site Topology Enabled | (blank) |
+| Property                                           | Value   |
+| -------------------------------------------------- | ------- |
+| Description                                        | (blank) |
+| Location                                           | (blank) |
+| Automatic Inter-Site Topology Enabled              | (blank) |
 | Windows Server 2003 KCC Site Link Bridging Enabled | (blank) |
 
-| Subnet | Description | Location |
-| --- | --- | --- |
-| 10.0.60.0/24 | (blank) | (blank) |
+| Subnet       | Description | Location |
+| ------------ | ----------- | -------- |
+| 10.0.60.0/24 | (blank)     | (blank)  |
 
 #### NTDS Site Settings
 
 | Inter-Site Topology Generator server | Reported `options` |
-| --- | --- |
-| CON-DC08 | `null` |
+| ------------------------------------ | ------------------ |
+| CON-DC08                             | `null`             |
 
 | Server object | Preferred bridgehead transports | Reported `options` |
-| --- | --- | --- |
-| CON-DC07 | Empty | `null` |
-| CON-DC08 | Empty | `null` |
+| ------------- | ------------------------------- | ------------------ |
+| CON-DC07      | (none)                          | `null`             |
+| CON-DC08      | (none)                          | `null`             |
 
 ### Replication connections
 
@@ -162,8 +162,6 @@ The site link schedule attribute was absent, which indicates the default site li
 | NtpServer | Enabled | Enabled |
 | VMICTimeProvider | Enabled | Enabled |
 
-The site properties and site/server `options` values shown as blank in the collected output were not decoded or inferred. The IP transport `options` was null and is interpreted using the documented initial value `0x0`; the SMTP transport `options` was 1. Both transport values have bit `0x2` unset, so Bridge all site links is enabled. No explicit site link bridge objects were returned. The Windows Time values describe configuration only and do not establish the current time source.
-
 ### Phase 2 collection and verification
 
 - **Collection timestamp recorded at start:** `2026-12-09T06:46:42-07:00`
@@ -172,4 +170,4 @@ The site properties and site/server `options` values shown as blank in the colle
 - **Collection workstation:** `CON-DC07.corp.contoso.com`
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
 - **Required queries:** completed for this forest without reported errors. The domain controller configuration query ran locally on CON-DC07 and remotely on CON-DC08; both succeeded.
-- **Caveat:** Site properties and some `options` values were blank where noted above; no values were inferred. No replication health or status diagnostics were run.
+- **Caveat:** Site properties and some `options` values were blank where noted above; no values were inferred.
