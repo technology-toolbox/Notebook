@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-09T06:30:51-07:00
+modified: 2026-12-09T10:14:00-07:00
 ---
 
 ## Introduction
@@ -30,6 +30,7 @@ Run once for each forest as part of the Phase 2 discovery. Complete this phase f
 
 - A Windows workstation with the Active Directory PowerShell module (RSAT) available.
 - Network and DNS connectivity to the forest being documented, plus directory read access to its configuration naming context and domains.
+- Access to the Notebook repository's commit history through Git or GitHub to identify the runbook revision used.
 - For the remote domain controller details step: an approved PowerShell remoting path and permissions to read the specified registry values, share paths, and Windows Time configuration. Microsoft documents that `w32tm` requires local Administrators membership when run locally and Domain Admin membership for its remote `/computer` query mode. This runbook invokes `w32tm` locally within the remote session, not with `/computer`; do not obtain or use elevated membership solely for this inventory. If required access is not already approved, mark the data "unknown" or have an authorized operator run the read-only commands locally on the controller.
 
 ## Decision flow
@@ -74,6 +75,8 @@ $MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 ```
 
 Record the output and any errors. Account usernames may be included as-is.
+
+Record the runbook revision in the reviewed forest findings. Use the committed runbook version used for collection. From the Notebook repository root, run `git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-002 - Phase-2 (sites, subnets, and domain controllers).md"` to identify the short commit hash that last changed the runbook; use the copy from that commit. If Git is unavailable, use the runbook's GitHub file history to identify the same commit.
 
 ### 2. Import Active Directory module and get forest information
 
@@ -449,7 +452,7 @@ If a query is blocked by connectivity, permissions, or other errors, record the 
 
 ## Evidence to retain
 
-- Reviewed forest findings with collection date, runbook revision, source, and caveats.
+- Reviewed forest findings with collection date, runbook revision (short Git commit hash for the version used), source, and caveats.
 - Query failures or incomplete coverage, including the forest/domain, query, sanitized error, and timestamp.
 - Do not commit raw output, secrets, or unredacted personal data to this public repository.
 

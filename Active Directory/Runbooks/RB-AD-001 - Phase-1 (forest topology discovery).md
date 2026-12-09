@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T13:30:30-07:00
+modified: 2026-12-09T10:14:00-07:00
 ---
 
 ## Introduction
@@ -42,6 +42,7 @@ Run once for each forest as part of the Phase 1 discovery. Complete this phase f
 - A Windows workstation with the Active Directory PowerShell module (RSAT) available.
 - Network and DNS connectivity to the forest being documented.
 - An account with directory read access.
+- Access to the Notebook repository's commit history through Git or GitHub to identify the runbook revision used.
 
 ## Decision flow
 
@@ -85,6 +86,8 @@ $MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 ```
 
 Record the output and any errors. Account usernames may be included as-is.
+
+Record the runbook revision in the reviewed forest note. Use the committed runbook version used for collection. From the Notebook repository root, run `git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-001 - Phase-1 (forest topology discovery).md"` to identify the short commit hash that last changed the runbook; use the copy from that commit. If Git is unavailable, use the runbook's GitHub file history to identify the same commit.
 
 ### 2. Import Active Directory module and get forest information
 
@@ -248,7 +251,7 @@ Note the value for each domain and any query failures. Do not treat an unavailab
 
 Phase 1 discovery for a forest is complete when its reviewed forest note records the following and no required query remains failed or unrun:
 
-- Execution start timestamp, runbook version/revision, and forest/root domain identifiers.
+- Execution start timestamp, runbook revision (short Git commit hash for the version used), and forest/root domain identifiers.
 - Forest name, functional level, domains, sites, global catalogs, and forest role holders.
 - Domain names, NetBIOS names, parent domains, functional levels, and domain role holders.
 - Forest and domain functional levels use human-friendly equivalents from the documentation conventions, not raw enum names.
@@ -272,7 +275,7 @@ If a query is blocked by connectivity, permissions, or other errors, record the 
 
 ## Evidence to retain
 
-- Reviewed forest findings with collection date, runbook revision, source, and caveats.
+- Reviewed forest findings with collection date, runbook revision (short Git commit hash for the version used), source, and caveats.
 - Query failures or incomplete coverage, including the forest/domain, query, sanitized error, and timestamp.
 - Do not commit raw output, secrets, or unredacted personal data to this public repository.
 
