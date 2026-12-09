@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-08T15:38:17-07:00
+modified: 2026-12-09T06:30:51-07:00
 ---
 
 ## Introduction
@@ -366,7 +366,9 @@ The distinguished name identifies the controller computer object and its OU/cont
 
 ### 8. List domain controller configuration details
 
-This step reads the AD DS database and log paths from the NTDS registry key, the SYSVOL and NETLOGON share paths, and Windows Time configuration. It does not collect replication health or Windows Time status. Run it only if remote access and permissions have been granted. Otherwise, skip it and mark the fields "unknown". If remote access fails, record the domain controller and query that failed; do not enable or reconfigure remote access.
+This step reads the AD DS database and log paths from the NTDS registry key, the SYSVOL and NETLOGON share paths, and Windows Time configuration. Run it only if remote access and permissions have been granted. Otherwise, skip it and mark the fields "unknown". If remote access fails, record the domain controller and query that failed; do not enable or reconfigure remote access.
+
+Do not run `w32tm` with the `/status`, `/peers`, `/source`, or `/monitor` switches -- or any other time synchronization command in this phase.
 
 ```powershell
 # READ-ONLY (local or remote PowerShell session; requires pre-approved access)
@@ -411,7 +413,7 @@ $DomainControllerTargets |
     }
 ```
 
-Record the database file, log directory, SYSVOL/NETLOGON share names and paths, and relevant Windows Time configuration, including its type, configured peers when present, and whether the NTP client/server providers are enabled. Treat the displayed values as configuration, not as evidence of correct time synchronization. Do not run `/status`, `/peers`, `/source`, `/monitor`, or any time synchronization command in this phase.
+Record the database file, log directory, SYSVOL/NETLOGON share names and paths, and relevant Windows Time configuration, including its type, configured peers when present, and whether the NTP client/server providers are enabled.
 
 If the command returns an access error or a missing value, record the exact controller and field/query and the sanitized error. For a failed remote query, note whether an authorized operator can collect the values locally. For a failed local query, do not elevate privileges solely for this inventory or retry it remotely. Do not replace missing data with presumed defaults.
 
