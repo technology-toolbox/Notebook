@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:16:24-07:00
-modified: 2026-12-07T17:48:00-07:00
+modified: 2026-12-09T09:50:10-07:00
 ---
 
 ## Introduction
@@ -30,3 +30,13 @@ Runbooks use sequential `RB-AD-###` identifiers followed by the phase and discov
 ## Discovery workflow
 
 Each phase is run for every forest in the order above before discovery advances to the next phase. The corresponding forest page records reviewed findings; the reusable PowerShell runbook records the read-only queries used to collect them. Raw command output is not automatically added to this public repository.
+
+## NETLOGON path wrapping
+
+In Markdown tables with at least three columns, when a domain controller's NETLOGON path begins with the corresponding SYSVOL path (case-insensitive), insert one literal space immediately after the complete SYSVOL path portion.
+
+If the table has no other blockquote notes, add the following as a single sentence under a blockquoted `**Note:**` heading. If the table already has blockquote notes, combine them under one heading as a bulleted list and add the NETLOGON note as the last item, converting existing standalone notes to bullets as needed:
+
+> **Note:**
+>
+> The space in the NETLOGON path (after the SYSVOL path) is for line wrapping only. Remove it before using a NETLOGON path.

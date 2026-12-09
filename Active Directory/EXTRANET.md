@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T09:07:32-07:00
+modified: 2026-12-09T09:46:21-07:00
 ---
 
 ## Forest profile
@@ -195,11 +195,12 @@ The site link schedule attribute was blank, which indicates the default site lin
 | AD DS database | D:\Windows\NTDS\ntds.dit | D:\Windows\NTDS\ntds.dit |
 | AD DS log directory | D:\Windows\NTDS | D:\Windows\NTDS |
 | SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
-| NETLOGON path | D:\Windows\SYSVOL\sysvol\extranet.technologytoolbox.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\extranet.technologytoolbox.com\SCRIPTS |
+| NETLOGON path | D:\Windows\SYSVOL\sysvol \extranet.technologytoolbox.com\SCRIPTS | D:\Windows\SYSVOL\sysvol \extranet.technologytoolbox.com\SCRIPTS |
 
 > **Note:**
 >
-> Spaces after commas in DNs are for line wrapping only. Remove them before using a DN.
+> - Spaces after commas in DNs are for line wrapping only. Remove them before using a DN.
+> - The space in the NETLOGON path (after the SYSVOL path) is for line wrapping only. Remove it before using a NETLOGON path.
 
 | Windows Time property | EXT-DC12 | EXT-DC13 |
 | --- | --- | --- |
