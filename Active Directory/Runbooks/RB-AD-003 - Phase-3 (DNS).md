@@ -93,9 +93,9 @@ git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-003 - *.md"
 
 If Git is unavailable, use the runbook's GitHub file history to identify the same revision.
 
-### 2. Import modules and identify the forest
+### 2. Import Active Directory modules and get forest information
 
-Run once using an account in the forest being documented. Replace `$ExpectedRootDomain` with the root domain for the current forest, and confirm the returned forest and domain list before continuing.
+Run this procedure using an account in the forest being documented.
 
 ```powershell
 # READ-ONLY (module imports affect only this PowerShell session)
@@ -107,33 +107,19 @@ Get-Module ActiveDirectory, DnsServer, DnsClient |
     Select-Object Name, Version |
     Format-List
 
-$ExpectedRootDomain = 'corp.technologytoolbox.com'
 $Forest = Get-ADForest
 
-$Forest |
-    Select-Object Name, RootDomain, Domains, Sites |
+Write-Output "AD forest: $($Forest.Name)"
+
+Write-Output "AD forest root domain:"
+
+Get-ADDomain -Identity $Forest.RootDomain -Server $Forest.RootDomain |
+    Sort-Object DNSRoot |
+    Select-Object DNSRoot, NetBIOSName |
     Format-List
-
-if ($Forest.RootDomain -ine $ExpectedRootDomain) {
-    throw "The connected forest root domain does not match $ExpectedRootDomain. Stop the runbook."
-}
-
-$DomainSummary = foreach ($DomainName in $Forest.Domains) {
-    Get-ADDomain -Identity $DomainName -Server $DomainName |
-        Select-Object DNSRoot, NetBIOSName, ParentDomain, DistinguishedName
-}
-
-$DomainSummary | Sort-Object DNSRoot | Format-List
 ```
 
-Use the expected forest/root-domain pairs:
-
-- `TECHTOOLBOX`: `corp.technologytoolbox.com`
-- `FABRIKAM`: `corp.fabrikam.com`
-- `EXTRANET`: `extranet.technologytoolbox.com`
-- `CONTOSO`: `corp.contoso.com`
-
-If a module is unavailable or the returned domains do not match the forest being documented, stop and record the issue. Do not install modules or infer the missing domain list.
+If a module is unavailable or the returned domain does not match the forest being documented, stop and record the issue.
 
 ### 3. Identify domain controllers and relevant DNS namespaces
 
@@ -355,7 +341,7 @@ foreach ($DnsServer in $DnsServerTargets) {
 }
 ```
 
-Record zone type, whether it is AD-integrated, its replication scope or directory partition when returned, dynamic update setting, relevant zone-transfer properties when returned, aging settings for primary zones, and any relevant delegation. Record the zone-apex SOA and NS values. A successful query returning no delegation is different from a failed query. `Get-DnsServerZoneAging` applies to primary zones; do not treat it as a failure when the zone is not primary.
+Record zone type, whether it is AD-integrated, its replication scope or directory partition when returned, dynamic update setting, relevant zone-transfer properties when returned, aging settings for primary zones, and any relevant delegation. Record the [zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) SOA and NS values. A successful query returning no delegation is different from a failed query. `Get-DnsServerZoneAging` applies to primary zones; do not treat it as a failure when the zone is not primary.
 
 For any relevant conditional forwarder or stub zone whose name differs from the AD domain or `_msdcs` zone names, add its verified name to `$RelevantZoneNames` before running this step. Do not enumerate unrelated zone records.
 
@@ -493,5 +479,6 @@ If a query is blocked by connectivity, permissions, or another error, record the
 - [Verify that SRV DNS records have been created](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/verify-srv-dns-records-have-been-created)
 - [Locating Active Directory Domain Controllers](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)
 - [MS-ADTS: DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/76bc11f0-8bc2-4d6c-a643-328f479aae1b)
+- [DNS Terminology](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/)
 - [[RB-AD-001 - Phase-1 (forest topology discovery)]]
 - [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)]]
