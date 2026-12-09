@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T06:00:52-07:00
+modified: 2026-12-09T06:39:31-07:00
 ---
 
 ## Forest profile
@@ -191,25 +191,26 @@ The site link schedule attribute was blank, which indicates the default site lin
 | --- | --- | --- |
 | Operating system | Windows Server 2022 Standard | Windows Server 2022 Standard |
 | Operating system version | 10.0 (20348) | 10.0 (20348) |
-| Computer object | CN=EXT-DC12,OU=Domain Controllers, DC=extranet,DC=technologytoolbox,DC=com | CN=EXT-DC13,OU=Domain Controllers, DC=extranet,DC=technologytoolbox,DC=com |
+| Computer object | CN=EXT-DC12,OU=Domain Controllers,DC=extranet,DC=technologytoolbox,DC=com | CN=EXT-DC13,OU=Domain Controllers,DC=extranet,DC=technologytoolbox,DC=com |
 | AD DS database | D:\Windows\NTDS\ntds.dit | D:\Windows\NTDS\ntds.dit |
 | AD DS log directory | D:\Windows\NTDS | D:\Windows\NTDS |
 | SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
-| NETLOGON path | D:\Windows\SYSVOL\sysvol\ extranet.technologytoolbox.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\ extranet.technologytoolbox.com\SCRIPTS |
+| NETLOGON path | D:\Windows\SYSVOL\sysvol\extranet.technologytoolbox.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\extranet.technologytoolbox.com\SCRIPTS |
 
 | Windows Time property | EXT-DC12 | EXT-DC13 |
 | --- | --- | --- |
 | Type | NTP | NT5DS |
 | Configured peers | time.windows.com,0x1; time-nw.nist.gov,0x1; time-b.nist.gov,0x1; time.nist.gov,0x1; time-a.nist.gov,0x1 | (none) |
 | Announce flags | 5 | 10 |
+| NtpClient | Enabled | Enabled |
 | NtpServer | Enabled | Enabled |
 | VMICTimeProvider | Enabled | Enabled |
 
 ### Phase 2 collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-08T15:47:23-07:00`
-- **Runbook:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `a0b1574`
+- **Collection timestamp recorded at start:** `2026-12-09T06:36:06-07:00`
+- **Runbook:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `db66139`
 - **Executing account:** `EXTRANET\jjameson-admin`.
 - **Collection workstation:** `EXT-DC12.extranet.technologytoolbox.com`.
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
-- **Required queries:** completed for this forest without reported errors.
+- **Required queries:** completed for this forest without reported errors. The domain controller configuration query ran locally on EXT-DC12 and remotely on EXT-DC13; both succeeded.
