@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-08T05:28:52-07:00
+modified: 2026-12-09T05:45:49-07:00
 ---
 
 ## Introduction
@@ -19,6 +19,7 @@ There is no manifest, lockfile, build/test/lint config, CI, or application code;
 - Exclude hidden (dot-prefixed) directories from repository-wide searches and edits by default; include them only when explicitly requested.
 - `package.json` has no build, lint, or real test workflow: `npm test` is a placeholder that exits with an error. Prettier 3.4.2 is the only dev dependency; if needed, run it only on intentionally edited files (`npx prettier --check <file>` / `--write <file>`).
 - Use straight ASCII apostrophes and quotation marks in all agent-authored content and replies while working in this repository. Do not use U+2018, U+2019, U+201C, or U+201D, including when quoting user-provided or external text verbatim.
+- When documenting a property whose value is an empty string, write `(blank)` instead of leaving the value empty. Do not use `(blank)` for null values, unavailable properties, or query failures; record those distinctly.
 
 ## Username handling
 
