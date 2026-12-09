@@ -1,0 +1,465 @@
+---
+created: 2026-12-09T11:19:21-07:00
+modified: 2026-12-09T11:21:00-07:00
+---
+
+## Introduction
+
+This runbook collects a read-only DNS configuration and Active Directory locator-record baseline for one forest during Phase 3 discovery. Run it once per forest in this order: `TECHTOOLBOX`, `FABRIKAM`, `EXTRANET`, then `CONTOSO`. Complete Phase 3 for all four forests before starting Phase 4.
+
+## Scope
+
+Collect the DNS zones and zone-level settings needed to understand Active Directory name resolution; DNS server configuration and relevant forwarding/delegation dependencies; DNS client resolver settings on every domain controller; and selected Active Directory locator records.
+
+Review only AD locator records and the DNS records at the zone apex that identify SOA and name-server data. Do not inventory all records in a zone or unrelated application records. Include relevant trusted DNS namespaces and the forwarding, stub-zone, or delegation path used to resolve them. Reverse lookup zones and other DNS data are out of scope unless the operator confirms they are necessary to explain AD name resolution.
+
+This is a configuration and name-resolution inventory, not a DNS health check or troubleshooting procedure. DNS query responses do not prove that a target service is running or that a DNS server is authoritative for a zone. Do not change DNS, AD, or domain controller settings.
+
+## Trigger
+
+Run once for each forest as part of Phase 3 discovery. Complete the phase for all four forests before beginning Phase 4.
+
+## Safety
+
+- Use the current logon credentials. Do not enter credentials into this runbook or save them in the repository.
+- These queries can reveal DNS server addresses, internal namespaces, hostnames, AD topology, and security-related configuration. The reviewed infrastructure facts in this scope are approved for public documentation. Inspect output before sharing it; do not share unrelated zone names, unredacted personal data, credentials, secrets, or other information not approved for public sharing.
+- Commands display results in the approved workstation's PowerShell console. Do not use `Start-Transcript`, `Out-File`, `Export-*`, or output redirection to save raw results. Share only reviewed, relevant results in the session; do not commit raw output.
+- If unexpected personal data, credentials, secrets, or information outside the approved public scope appears, stop and discuss handling before sharing it. This runbook does not require a separate private data store.
+- Do not run any `Set-*`, `Add-*`, `Remove-*`, `Register-DnsClient`, `Clear-DnsServerCache`, `ipconfig /registerdns`, or other configuration-changing or cache-clearing commands.
+- Do not run `dcdiag`, `nltest`, replication diagnostics, or other health checks. A successful DNS query is evidence only of the response returned to that query at that time.
+- Distinguish an empty result from a failed, inaccessible, or unrun query. A failed query is not evidence that a zone or record does not exist.
+- Do not enable PowerShell remoting, Remote Server Administration Tools, firewall rules, services, or DNS features to make a query work. If the required access is not already approved, skip the query and record the limitation.
+
+## Required access
+
+- An approved Windows workstation with the Active Directory, DNS Server, and DNS Client PowerShell modules available.
+- Network and DNS connectivity to the forest being documented, plus directory read access to each domain.
+- An account authorized to read the relevant DNS server configuration. Do not request elevated access solely for this inventory.
+- For remote DNS client queries, an already-approved PowerShell remoting path and permissions. If remoting is not approved, an authorized operator can run the read-only client queries locally on each domain controller.
+- DNS server names or addresses from verified sources, such as domain controller DNS client settings, authoritative NS records, and the existing forest notes or DNS operator. Do not assume every domain controller runs DNS.
+- Access to the Notebook repository's commit history through Git or GitHub to identify the runbook revision used.
+
+## Decision flow
+
+- If RSAT or the required modules are unavailable, stop the affected query and record the blocker. Do not install modules as part of this runbook.
+- If the forest name or root domain does not match the expected forest, stop.
+- If a query succeeds, review and record the finding with its source and caveats.
+- If a query fails because of connectivity or permissions, record the target, query, and sanitized error. Mark affected coverage incomplete; do not infer an empty result or missing DNS role.
+- If the DNS server target list cannot be established from verified sources, record that limitation and keep the forest's DNS server coverage incomplete.
+- After Phase 3 is complete for each forest in the agreed order, proceed to Phase 4.
+
+## Procedure
+
+### 1. Record execution details
+
+Run this step first from the same PowerShell session, account, and workstation used for the remaining procedure. It stops if the workstation is not domain-joined or its FQDN cannot be determined.
+
+```powershell
+# READ-ONLY
+$RunStartTime = [DateTimeOffset]::Now.ToString(
+    "yyyy-MM-dd'T'HH:mm:sszzz",
+    [System.Globalization.CultureInfo]::InvariantCulture
+)
+$ExecutingAccount = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$ComputerSystem = Get-CimInstance -ClassName Win32_ComputerSystem `
+    -Property DNSHostName, Domain, PartOfDomain
+
+if (
+    $null -eq $ComputerSystem -or
+    -not $ComputerSystem.PartOfDomain -or
+    [string]::IsNullOrWhiteSpace($ComputerSystem.DNSHostName) -or
+    [string]::IsNullOrWhiteSpace($ComputerSystem.Domain)
+) {
+    throw 'Unable to determine the execution host FQDN. Stop the runbook.'
+}
+
+$MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
+
+[PSCustomObject]@{
+    ExecutingAccount = $ExecutingAccount
+    RunStartTime = $RunStartTime
+    MachineFqdn = $MachineFqdn
+} | Format-List
+```
+
+Record the output and any errors in the reviewed findings. Account usernames may be included as-is.
+
+From the Notebook repository root, identify the committed runbook revision used for collection:
+
+```powershell
+# READ-ONLY
+git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-003 - Phase-3 (DNS).md"
+```
+
+If Git is unavailable, use the runbook's GitHub file history to identify the same revision.
+
+### 2. Import modules and identify the forest
+
+Run once using an account in the forest being documented. Replace `$ExpectedRootDomain` with the root domain for the current forest, and confirm the returned forest and domain list before continuing.
+
+```powershell
+# READ-ONLY (module imports affect only this PowerShell session)
+Import-Module ActiveDirectory
+Import-Module DnsServer
+Import-Module DnsClient
+
+Get-Module ActiveDirectory, DnsServer, DnsClient |
+    Select-Object Name, Version |
+    Format-List
+
+$ExpectedRootDomain = 'corp.technologytoolbox.com'
+$Forest = Get-ADForest
+
+$Forest |
+    Select-Object Name, RootDomain, Domains, Sites |
+    Format-List
+
+if ($Forest.RootDomain -ine $ExpectedRootDomain) {
+    throw "The connected forest root domain does not match $ExpectedRootDomain. Stop the runbook."
+}
+
+$DomainSummary = foreach ($DomainName in $Forest.Domains) {
+    Get-ADDomain -Identity $DomainName -Server $DomainName |
+        Select-Object DNSRoot, NetBIOSName, ParentDomain, DistinguishedName
+}
+
+$DomainSummary | Sort-Object DNSRoot | Format-List
+```
+
+Use the expected forest/root-domain pairs:
+
+- `TECHTOOLBOX`: `corp.technologytoolbox.com`
+- `FABRIKAM`: `corp.fabrikam.com`
+- `EXTRANET`: `extranet.technologytoolbox.com`
+- `CONTOSO`: `corp.contoso.com`
+
+If a module is unavailable or the returned domains do not match the forest being documented, stop and record the issue. Do not install modules or infer the missing domain list.
+
+### 3. Identify domain controllers and relevant DNS namespaces
+
+The domain list and controller inventory determine the expected AD namespaces and locator targets. Phase 1 trust findings identify other DNS namespaces whose resolution is relevant to the forest.
+
+```powershell
+# READ-ONLY
+$DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
+    Get-ADDomainController -Filter * -Server $DomainName |
+        ForEach-Object {
+            $DC = $_
+            $DsaGuid = $null
+
+            if (-not [string]::IsNullOrWhiteSpace($DC.NTDSSettingsObjectDN)) {
+                $NtdsSettings = Get-ADObject -Identity $DC.NTDSSettingsObjectDN `
+                    -Server $DomainName -Properties objectGUID
+                $DsaGuid = $NtdsSettings.ObjectGUID.Guid
+            }
+
+            [PSCustomObject]@{
+                Domain = $DomainName
+                HostName = $DC.HostName
+                Site = $DC.Site
+                IsGlobalCatalog = $DC.IsGlobalCatalog
+                NtdsSettingsObjectDN = $DC.NTDSSettingsObjectDN
+                DsaGuid = $DsaGuid
+            }
+        }
+}
+
+$DomainControllerTargets |
+    Sort-Object Domain, HostName |
+    Format-List
+```
+
+Use the Phase 1 notes to list the DNS namespaces for relevant trust partners. Include only namespaces needed to explain AD name resolution; do not infer them from unrelated zones.
+
+```powershell
+# READ-ONLY
+$TrustNamespaces = @(
+    # Add verified DNS namespaces from the Phase 1 trust findings.
+)
+
+$RelevantZoneNames = @($Forest.Domains) +
+    @("_msdcs.$($Forest.RootDomain)") +
+    $TrustNamespaces |
+    Sort-Object -Unique
+
+$RelevantZoneNames | Format-List
+```
+
+Add any verified parent-zone, conditional-forwarder, or stub-zone names that provide resolution for these trust namespaces. If a namespace or trust target cannot be verified, record it as unknown rather than inventing a value.
+
+### 4. Collect domain controller DNS client settings
+
+This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search settings. It does not change client configuration.
+
+Run remotely only over an already-approved PowerShell remoting path. If that path is unavailable, skip the remote query and have an authorized operator run the same read-only commands locally on the affected controller. Do not enable remoting.
+
+```powershell
+# READ-ONLY (remote query requires pre-approved PowerShell remoting)
+$DnsClientConfigurationQuery = {
+    Write-Output "DNS client interface settings:"
+    Get-DnsClient |
+        Select-Object InterfaceAlias, InterfaceIndex, ConnectionSpecificSuffix,
+            RegisterThisConnectionsAddress, UseSuffixWhenRegistering |
+        Format-List
+
+    Write-Output "Configured DNS server addresses:"
+    Get-DnsClientServerAddress |
+        Select-Object InterfaceAlias, InterfaceIndex, AddressFamily, ServerAddresses |
+        Format-List
+
+    Write-Output "Global DNS client settings:"
+    Get-DnsClientGlobalSetting | Format-List
+}
+
+$DomainControllerTargets |
+    Sort-Object Domain, HostName |
+    ForEach-Object {
+        Write-Output "Domain controller: $($_.HostName)"
+        Invoke-Command -ComputerName $_.HostName `
+            -ScriptBlock $DnsClientConfigurationQuery
+    }
+```
+
+Record each controller's interface, configured resolver addresses and order, connection-specific suffix, address-registration settings, global suffix search list, and whether the query succeeded. Treat loopback addresses as local to the controller that reported them; do not query a loopback address from the workstation as if it identified that controller.
+
+### 5. Identify DNS servers and verify zone name-server responses
+
+Use resolver addresses from Step 4 as initial DNS query targets. Add verified DNS server names or addresses from existing forest notes and the DNS operator. Query the SOA/NS data for the relevant namespaces against these known targets:
+
+```powershell
+# READ-ONLY
+$DnsSeedServers = @(
+    # Add verified resolver IP addresses or DNS server names from Step 4
+    # and existing forest information. Map loopback addresses to the
+    # controller that reported them.
+)
+
+foreach ($DnsServer in $DnsSeedServers) {
+    foreach ($ZoneName in $RelevantZoneNames) {
+        Write-Output "NS response for $ZoneName from ${DnsServer}:"
+        Resolve-DnsName -Name $ZoneName -Type NS -Server $DnsServer `
+            -DnsOnly -NoHostsFile |
+            Format-List
+
+        Write-Output "SOA response for $ZoneName from ${DnsServer}:"
+        Resolve-DnsName -Name $ZoneName -Type SOA -Server $DnsServer `
+            -DnsOnly -NoHostsFile |
+            Format-List
+    }
+}
+```
+
+Use the returned name-server targets, the controller resolver settings, and verified DNS inventory to construct the complete target list for this forest:
+
+```powershell
+# READ-ONLY (set this list from reviewed, verified sources before running later steps)
+$DnsServerTargets = @(
+    # Add every known DNS server that hosts relevant AD zones or is
+    # configured as a resolver for a domain controller.
+)
+```
+
+Do not assume every domain controller runs DNS or that the seed resolver list is complete. A DNS response does not by itself prove that the responding server hosts the zone. If the list of DNS servers cannot be established or a target cannot be queried, record the source and limitation; keep the affected server coverage incomplete.
+
+### 6. Collect DNS server configuration
+
+Run the following read-only queries against each verified DNS server target. `Get-DnsServerZone` settings include zone type, AD integration and replication information where applicable, dynamic updates, and other returned zone-level properties. Conditional forwarders are represented as DNS zones; include those relevant to the trusted namespaces identified above.
+
+```powershell
+# READ-ONLY
+foreach ($DnsServer in $DnsServerTargets) {
+    Write-Output "DNS server settings: $DnsServer"
+    Get-DnsServerSetting -ComputerName $DnsServer -All |
+        Select-Object ComputerName, ListeningIPAddress, AllIPAddress,
+            EnableIPv6, EnableDnsSec, EnableDirectoryPartitions |
+        Format-List
+
+    Write-Output "DNS recursion settings: $DnsServer"
+    Get-DnsServerRecursion -ComputerName $DnsServer | Format-List
+
+    Write-Output "DNS forwarder settings: $DnsServer"
+    Get-DnsServerForwarder -ComputerName $DnsServer | Format-List *
+
+    Write-Output "DNS root hints: $DnsServer"
+    Get-DnsServerRootHint -ComputerName $DnsServer | Format-List *
+
+    Write-Output "DNS server scavenging settings: $DnsServer"
+    Get-DnsServerScavenging -ComputerName $DnsServer | Format-List
+}
+```
+
+Record the listening addresses, relevant server settings, recursion configuration, forwarder targets and timeouts, root hints where applicable, and server scavenging settings. Root hints are a configured fallback, not proof that they are used for a particular query. Preserve returned values; do not infer unreturned defaults.
+
+### 7. Collect relevant zone configuration and apex records
+
+For each DNS server, inspect only the AD domain zones, the forest `_msdcs` zone, and verified zones or forwarders needed for the relevant trust namespaces. Use `Format-List` so returned DNS details remain readable.
+
+```powershell
+# READ-ONLY
+foreach ($DnsServer in $DnsServerTargets) {
+    foreach ($ZoneName in $RelevantZoneNames) {
+        Write-Output "Zone configuration: $ZoneName on $DnsServer"
+        $Zone = Get-DnsServerZone -ComputerName $DnsServer -Name $ZoneName
+        $Zone | Format-List *
+
+        if ($Zone -and $Zone.ZoneType -eq 'Primary') {
+            Write-Output "Zone aging settings: $ZoneName on $DnsServer"
+            Get-DnsServerZoneAging -ComputerName $DnsServer -Name $ZoneName |
+                Format-List *
+        }
+
+        Write-Output "Zone delegations: $ZoneName on $DnsServer"
+        Get-DnsServerZoneDelegation -ComputerName $DnsServer -Name $ZoneName |
+            Format-List *
+
+        Write-Output "Zone SOA record: $ZoneName on $DnsServer"
+        Get-DnsServerResourceRecord -ComputerName $DnsServer `
+            -ZoneName $ZoneName -RRType SOA -Node |
+            Format-List *
+
+        Write-Output "Zone apex NS records: $ZoneName on $DnsServer"
+        Get-DnsServerResourceRecord -ComputerName $DnsServer `
+            -ZoneName $ZoneName -RRType NS -Node |
+            Format-List *
+    }
+}
+```
+
+Record zone type, whether it is AD-integrated, its replication scope or directory partition when returned, dynamic update setting, relevant zone-transfer properties when returned, aging settings for primary zones, and any relevant delegation. Record the zone-apex SOA and NS values. A successful query returning no delegation is different from a failed query. `Get-DnsServerZoneAging` applies to primary zones; do not treat it as a failure when the zone is not primary.
+
+For any relevant conditional forwarder or stub zone whose name differs from the AD domain or `_msdcs` zone names, add its verified name to `$RelevantZoneNames` before running this step. Do not enumerate unrelated zone records.
+
+### 8. Query selected AD locator records
+
+Query the following locator record names against each verified DNS server. These names are constructed from the forest's actual domains, root domain, and sites. Site-specific DNS labels must be verified against Phase 2 findings and the DNS configuration; do not invent a label or assume that a display name containing special characters is encoded literally.
+
+```powershell
+# READ-ONLY
+$SiteDnsLabels = @(
+    # Add verified site DNS labels for this forest.
+)
+
+$LocatorNames = @()
+
+foreach ($DomainName in $Forest.Domains) {
+    $LocatorNames += "_ldap._tcp.$DomainName"
+    $LocatorNames += "_ldap._tcp.dc._msdcs.$DomainName"
+    $LocatorNames += "_ldap._tcp.pdc._msdcs.$DomainName"
+    $LocatorNames += "_kerberos._tcp.$DomainName"
+    $LocatorNames += "_kerberos._tcp.dc._msdcs.$DomainName"
+
+    foreach ($SiteLabel in $SiteDnsLabels) {
+        $LocatorNames += "_ldap._tcp.$SiteLabel._sites.$DomainName"
+        $LocatorNames += "_ldap._tcp.$SiteLabel._sites.dc._msdcs.$DomainName"
+        $LocatorNames += "_kerberos._tcp.$SiteLabel._sites.$DomainName"
+    }
+}
+
+$ForestRoot = $Forest.RootDomain
+$LocatorNames += "_gc._tcp.$ForestRoot"
+$LocatorNames += "_ldap._tcp.gc._msdcs.$ForestRoot"
+
+foreach ($SiteLabel in $SiteDnsLabels) {
+    $LocatorNames += "_gc._tcp.$SiteLabel._sites.$ForestRoot"
+    $LocatorNames += "_ldap._tcp.$SiteLabel._sites.gc._msdcs.$ForestRoot"
+}
+
+$LocatorNames = $LocatorNames | Sort-Object -Unique
+
+foreach ($DnsServer in $DnsServerTargets) {
+    foreach ($RecordName in $LocatorNames) {
+        Write-Output "SRV query: $RecordName from $DnsServer"
+        Resolve-DnsName -Name $RecordName -Type SRV -Server $DnsServer `
+            -DnsOnly -NoHostsFile |
+            Format-List
+    }
+}
+```
+
+Review SRV targets, ports, priorities, weights, and TTLs. Use Phase 1 findings to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the documented controller inventory.
+
+Query A and AAAA records only for the domain controllers identified in Step 3, against the same DNS servers. The queries must not enumerate all A or AAAA records in a zone.
+
+```powershell
+# READ-ONLY
+foreach ($DnsServer in $DnsServerTargets) {
+    foreach ($DC in $DomainControllerTargets) {
+        if ([string]::IsNullOrWhiteSpace($DC.HostName)) {
+            Write-Output "Unknown DNS host name for domain controller in $($DC.Domain)"
+            continue
+        }
+
+        foreach ($RecordType in @('A', 'AAAA')) {
+            Write-Output "$RecordType query: $($DC.HostName) from $DnsServer"
+            Resolve-DnsName -Name $DC.HostName -Type $RecordType `
+                -Server $DnsServer -DnsOnly -NoHostsFile |
+                Format-List
+        }
+
+        if (-not [string]::IsNullOrWhiteSpace($DC.DsaGuid)) {
+            $DsaCname = "$($DC.DsaGuid)._msdcs.$ForestRoot"
+            Write-Output "DSA GUID CNAME query: $DsaCname from $DnsServer"
+            Resolve-DnsName -Name $DsaCname -Type CNAME -Server $DnsServer `
+                -DnsOnly -NoHostsFile |
+                Format-List
+        }
+    }
+}
+```
+
+Record the returned DC host addresses and DSA GUID CNAME targets where present. If an SRV response references a target not listed in Phase 1, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
+
+### 9. Review and document this forest before continuing
+
+Review the collected evidence with the operator. Share only reviewed results needed to confirm findings. Do not paste raw command output into the notebook. Record verified findings, provenance, caveats, and failed or unrun queries in the forest's note. Then repeat this procedure for the next forest in the agreed order.
+
+## Validation
+
+Phase 3 discovery for a forest is complete when its reviewed forest note records the following and no required query remains failed or unrun:
+
+- Collection timestamp, runbook revision, executing account, workstation, module versions, and the forest/domain covered.
+- The relevant DNS server target list and the evidence used to identify those targets; distinguish a verified list from an incomplete list.
+- DNS client resolver addresses and order, per-interface suffix and registration settings, and global suffix-search settings for each domain controller, or a clear account of each failed or unrun query.
+- DNS server listening settings, recursion, forwarders, relevant root-hint configuration, and server scavenging settings.
+- Relevant AD domain and forest `_msdcs` zones, including zone type, AD integration and replication scope where applicable, dynamic updates, relevant transfer properties, aging settings, and SOA/NS apex data.
+- Relevant conditional forwarders, stub zones, and delegations used for AD or trusted namespaces.
+- Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME responses, with the DNS server queried and any discrepancies or unavailable records noted.
+- Every failed or unrun query. Distinguish a successful empty response from a failure or an unrun query; do not infer missing facts.
+
+Do not begin Phase 3 until Phase 2 is complete for all four forests. Do not begin Phase 4 until Phase 3 is complete for all four forests.
+
+## Rollback
+
+Not applicable. This procedure reads directory, DNS server, DNS client, and DNS query state; it does not change Active Directory, DNS, domain controllers, or the workstation configuration.
+
+## Escalation
+
+If a query is blocked by connectivity, permissions, or another error, record the forest/domain, DNS server or controller, query, sanitized error, and timestamp. Use the organization's normal support path. Do not request new privileges or enable remote services for this collection. Keep affected coverage incomplete until an authorized operator or approved method resolves the blocker. If a result contains unexpected personal or unapproved data, stop and discuss handling before sharing it.
+
+## Evidence to retain
+
+- Reviewed forest findings with collection timestamp, runbook revision, source, and caveats.
+- Verified DNS server target list and the evidence used to identify it.
+- Query failures or incomplete coverage, including the forest/domain, server or controller, query, sanitized error, and timestamp.
+- Do not retain raw output in the public repository, or collect unrelated zone records, secrets, credentials, or unredacted personal data.
+
+## References
+
+- [Get-DnsServerZone](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverzone?view=windowsserver2025-ps)
+- [Get-DnsServerZoneAging](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverzoneaging?view=windowsserver2025-ps)
+- [Get-DnsServerScavenging](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverscavenging?view=windowsserver2025-ps)
+- [Get-DnsServerZoneDelegation](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverzonedelegation?view=windowsserver2025-ps)
+- [Get-DnsServerResourceRecord](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverresourcerecord?view=windowsserver2025-ps)
+- [Get-DnsServerSetting](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserversetting?view=windowsserver2025-ps)
+- [Get-DnsServerRecursion](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverrecursion?view=windowsserver2025-ps)
+- [Get-DnsServerForwarder](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverforwarder?view=windowsserver2025-ps)
+- [Get-DnsServerRootHint](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverroothint?view=windowsserver2025-ps)
+- [Get-DnsClient](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclient?view=windowsserver2025-ps)
+- [Get-DnsClientServerAddress](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclientserveraddress?view=windowsserver2025-ps)
+- [Get-DnsClientGlobalSetting](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclientglobalsetting?view=windowsserver2025-ps)
+- [Resolve-DnsName](https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname?view=windowsserver2025-ps)
+- [Verify that SRV DNS records have been created](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/verify-srv-dns-records-have-been-created)
+- [Locating Active Directory Domain Controllers](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)
+- [MS-ADTS: DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/76bc11f0-8bc2-4d6c-a643-328f479aae1b)
+- [[RB-AD-001 - Phase-1 (forest topology discovery)]]
+- [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)]]
