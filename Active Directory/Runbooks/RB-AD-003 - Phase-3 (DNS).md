@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-09T11:42:33-07:00
+modified: 2026-12-09T12:40:32-07:00
 ---
 
 ## Introduction
@@ -70,15 +70,15 @@ if (
     [string]::IsNullOrWhiteSpace($ComputerSystem.DNSHostName) -or
     [string]::IsNullOrWhiteSpace($ComputerSystem.Domain)
 ) {
-    throw 'Unable to determine the execution host FQDN. Stop the runbook.'
+    throw 'Unable to determine the workstation FQDN. Stop the runbook.'
 }
 
-$MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
+$WorkstationFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 
 [PSCustomObject]@{
     ExecutingAccount = $ExecutingAccount
     RunStartTime = $RunStartTime
-    MachineFqdn = $MachineFqdn
+    WorkstationFqdn = $WorkstationFqdn
 } | Format-List
 ```
 

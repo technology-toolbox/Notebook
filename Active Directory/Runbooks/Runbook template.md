@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T14:38:14-07:00
-modified: 2026-12-05T05:45:34-07:00
+modified: 2026-12-09T12:40:32-07:00
 ---
 
 Use this template for operational runbooks. Replace bracketed guidance with reviewed, environment-appropriate content. Keep sections that apply; for an inapplicable section, retain it and state why it does not apply. Do not invent environment facts or procedures.
@@ -37,7 +37,7 @@ Combine labels when a block has more than one effect, and explain any meaningful
 
 ### 1. Record execution details
 
-Run this step first from the same PowerShell session, account, and machine that will run the remaining procedure. It outputs the executing account as `DOMAIN\username`, the execution start time, and the machine FQDN. It stops if the machine is not domain-joined or the WMI host-name values are missing.
+Run this step first from the same PowerShell session, account, and workstation that will run the remaining procedure. It outputs the executing account as `DOMAIN\username`, the execution start time, and the workstation FQDN. It stops if the workstation is not domain-joined or the WMI host-name values are missing.
 
 ```powershell
 # READ-ONLY
@@ -55,15 +55,15 @@ if (
     [string]::IsNullOrWhiteSpace($ComputerSystem.DNSHostName) -or
     [string]::IsNullOrWhiteSpace($ComputerSystem.Domain)
 ) {
-    throw 'Unable to determine the execution host FQDN. Stop the runbook.'
+    throw 'Unable to determine the workstation FQDN. Stop the runbook.'
 }
 
-$MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
+$WorkstationFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 
 [PSCustomObject]@{
     ExecutingAccount = $ExecutingAccount
     RunStartTime = $RunStartTime
-    MachineFqdn = $MachineFqdn
+    WorkstationFqdn = $WorkstationFqdn
 } | Format-List
 ```
 

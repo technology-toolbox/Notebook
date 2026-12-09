@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-09T10:14:00-07:00
+modified: 2026-12-09T12:40:32-07:00
 ---
 
 ## Introduction
@@ -44,7 +44,7 @@ Run once for each forest as part of the Phase 2 discovery. Complete this phase f
 
 ### 1. Record execution details
 
-Run this step first from the same PowerShell session, account, and machine that will run the remaining procedure. It stops if the machine is not domain-joined or its FQDN cannot be determined.
+Run this step first from the same PowerShell session, account, and workstation that will run the remaining procedure. It stops if the workstation is not domain-joined or its FQDN cannot be determined.
 
 ```powershell
 # READ-ONLY
@@ -62,15 +62,15 @@ if (
     [string]::IsNullOrWhiteSpace($ComputerSystem.DNSHostName) -or
     [string]::IsNullOrWhiteSpace($ComputerSystem.Domain)
 ) {
-    throw 'Unable to determine the execution host FQDN. Stop the runbook.'
+    throw 'Unable to determine the workstation FQDN. Stop the runbook.'
 }
 
-$MachineFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
+$WorkstationFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 
 [PSCustomObject]@{
     ExecutingAccount = $ExecutingAccount
     RunStartTime = $RunStartTime
-    MachineFqdn = $MachineFqdn
+    WorkstationFqdn = $WorkstationFqdn
 } | Format-List
 ```
 
@@ -405,7 +405,7 @@ $DomainControllerTargets |
 
         Write-Output "Domain controller: $DC"
 
-        if ($DC -ieq $MachineFqdn) {
+        if ($DC -ieq $WorkstationFqdn) {
             & $DomainControllerConfigurationQuery | Format-List
         }
         else {
