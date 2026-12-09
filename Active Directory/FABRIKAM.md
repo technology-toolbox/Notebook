@@ -1,16 +1,16 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T15:12:43-07:00
+modified: 2026-12-09T05:33:08-07:00
 ---
 
 ## Forest profile
 
-| Property                 | Value                   |
-| ------------------------ | ----------------------- |
-| Forest root NetBIOS name | FABRIKAM                |
-| Forest root DNS domain   | corp.fabrikam.com       |
-| Forest functional level  | Windows Server 2008 R2  |
-| Discovery status         | Phases 1 and 2 complete |
+| Property                 | Value                  |
+| ------------------------ | ---------------------- |
+| Forest root NetBIOS name | FABRIKAM               |
+| Forest root DNS domain   | corp.fabrikam.com      |
+| Forest functional level  | Windows Server 2008 R2 |
+| Discovery status         | Phase 2 complete       |
 
 ## Phase 1: Forest topology and creation date
 
@@ -24,9 +24,9 @@ modified: 2026-12-08T15:12:43-07:00
 
 The forest contains one domain:
 
-| Domain            | NetBIOS name | Parent domain      | Domain mode         |
-| ----------------- | ------------ | ------------------ | ------------------- |
-| corp.fabrikam.com | FABRIKAM     | None (root domain) | Windows Server 2016 |
+| Domain | NetBIOS name | Parent domain | Domain mode |
+| --- | --- | --- | --- |
+| corp.fabrikam.com | FABRIKAM | (none - root domain) | Windows Server 2016 |
 
 Flexible Single Master Operations (FSMO) roles:
 
@@ -63,10 +63,10 @@ FABRIKAM has one trust relationship:
 
 ### Sites
 
-| Site          | Description   |
-| ------------- | ------------- |
-| Azure-West-US | None reported |
-| Fabrikam-HQ   | None reported |
+| Site          | Description |
+| ------------- | ----------- |
+| Azure-West-US | (blank)     |
+| Fabrikam-HQ   | (blank)     |
 
 ### Domain controllers
 
@@ -87,14 +87,14 @@ The AD configuration partition query returned no enrollment-service registration
 | -------- | --------------------- |
 | FABRIKAM | 10                    |
 
-### Collection and verification
+### Phase 1 collection and verification
 
 - **Collection timestamp recorded at start:** `2026-12-07T15:04:47-07:00`
 - **Runbook:** [[RB-AD-001 - Phase-1 (forest topology discovery)|RB-AD-001]], revision `5b9f956`
 - **Executing account:** `FABRIKAM\jjameson-admin`.
 - **Collection workstation:** `FAB-DC09.corp.fabrikam.com`.
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
-- **Required queries:** completed for this forest without reported errors; the certificate-authority query returned no enrollment-service objects.
+- **Required queries:** completed for this forest without reported errors
 
 ## Phase 2: Sites, subnets, replication topology, and DC details
 
@@ -113,11 +113,15 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 
 #### Site links using IP transport
 
-| Site link | Sites | Cost | Replication interval | Schedule | Reported `options` |
+| Site link | Sites in link | Cost | Replication interval | Schedule | Reported `options` |
 | --- | --- | --- | --- | --- | --- |
-| DEFAULTIPSITELINK | Azure-West-US, Fabrikam-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24x7 | `null` |
+| DEFAULTIPSITELINK | Azure-West-US, Fabrikam-HQ | 100 | 180 minutes | 24x7 | `null` |
 
-The bridge query returned no explicit site link bridges.
+The site link schedule attribute was blank, which indicates the default site link availability (24 hours a day, 7 days a week).
+
+#### Site link bridges
+
+(none)
 
 ### Site: Azure-West-US
 
@@ -134,9 +138,9 @@ The bridge query returned no explicit site link bridges.
 
 #### NTDS Site Settings
 
-| Site          | Inter-site topology generator | Reported `options` |
-| ------------- | ----------------------------- | ------------------ |
-| Azure-West-US | (unknown)                     | `null`             |
+| Inter-site topology generator | Reported `options` |
+| ----------------------------- | ------------------ |
+| (unknown)                     | `null`             |
 
 The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was not returned and is not inferred.
 
@@ -156,14 +160,14 @@ The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was 
 
 #### NTDS Site Settings
 
-| Site        | ISTG server | Reported `options` |
-| ----------- | ----------- | ------------------ |
-| Fabrikam-HQ | FAB-DC09    | `null`             |
+| Inter-Site Topology Generator server | Reported `options` |
+| ------------------------------------ | ------------------ |
+| FAB-DC09                             | `null`             |
 
 | Server object | Preferred bridgehead transports | Reported `options` |
 | ------------- | ------------------------------- | ------------------ |
-| FAB-DC09      | Empty                           | `null`             |
-| FAB-DC10      | Empty                           | `null`             |
+| FAB-DC09      | (none)                          | `null`             |
+| FAB-DC10      | (none)                          | `null`             |
 
 ### Replication connections
 
@@ -176,7 +180,7 @@ The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was 
 
 | Property | FAB-DC09 | FAB-DC10 |
 | --- | --- | --- |
-| Operating System | Windows Server 2022 Standard | Windows Server 2022 Standard |
+| Operating system | Windows Server 2022 Standard | Windows Server 2022 Standard |
 | Operating system version | 10.0 (20348) | 10.0 (20348) |
 | Computer object | CN=FAB-DC09,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com | CN=FAB-DC10,OU=Domain Controllers,DC=corp,DC=fabrikam,DC=com |
 | AD DS database | D:\Windows\NTDS\ntds.dit | D:\Windows\NTDS\ntds.dit |
@@ -184,14 +188,12 @@ The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was 
 | SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
 | NETLOGON path | D:\Windows\SYSVOL\sysvol\corp.fabrikam.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\corp.fabrikam.com\SCRIPTS |
 
-| Domain controller | Windows Time type | Configured peers | AnnounceFlags | NtpServer provider | VMICTimeProvider |
+| Domain controller | Windows Time type | Configured peers | Announce flags | NtpServer | VMICTimeProvider |
 | --- | --- | --- | --- | --- | --- |
 | FAB-DC09 | NTP | ntp.extranet.technologytoolbox.com,0x1; time.windows.com,0x1 | 5 | Enabled | Enabled |
 | FAB-DC10 | NT5DS | (none) | 10 | Enabled | Enabled |
 
-These are reported configuration values, not evidence of time synchronization or replication health.
-
-### Collection and verification
+### Phase 2 collection and verification
 
 - **Collection timestamp recorded at start:** `2026-12-08T15:09:37-07:00`
 - **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `6633004`
@@ -200,10 +202,3 @@ These are reported configuration values, not evidence of time synchronization or
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
 - **Required queries:** completed for this forest without reported errors. The domain controller configuration query ran locally on FAB-DC09 and remotely on FAB-DC10; both succeeded.
 - **Caveat:** Site properties and some `options` and protocol properties were blank where noted above; no values were inferred. The Azure-West-US ISTG was not returned and remains unknown.
-
-### References
-
-- [MS-ADTS: IP Transport Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/66db6a63-52d2-4980-b87b-7b2d598dba81)
-- [MS-ADTS: SMTP Transport Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/32d1d6f4-be5c-4275-93bb-b93e4c7a55d2)
-- [Set-ADReplicationSiteLink](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adreplicationsitelink?view=windowsserver2025-ps)
-- [ActiveDirectorySchedule.RawSchedule Property](https://learn.microsoft.com/en-us/dotnet/api/system.directoryservices.activedirectory.activedirectoryschedule.rawschedule?view=net-8.0)

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T13:14:32-07:00
+modified: 2026-12-09T05:33:11-07:00
 ---
 
 ## Forest profile
@@ -10,7 +10,7 @@ modified: 2026-12-08T13:14:32-07:00
 | Forest root NetBIOS name | TECHTOOLBOX                |
 | Forest root DNS domain   | corp.technologytoolbox.com |
 | Forest functional level  | Windows Server 2012        |
-| Discovery status         | Phases 1 and 2 complete    |
+| Discovery status         | Phase 2 complete           |
 
 ## Phase 1: Forest topology and creation date
 
@@ -27,7 +27,7 @@ The forest contains one domain:
 
 | Domain | NetBIOS name | Parent domain | Domain mode |
 | --- | --- | --- | --- |
-| corp.technologytoolbox.com | TECHTOOLBOX | None (root domain) | Windows Server 2016 |
+| corp.technologytoolbox.com | TECHTOOLBOX | (none - root domain) | Windows Server 2016 |
 
 Flexible Single Master Operations (FSMO) roles:
 
@@ -41,7 +41,7 @@ Flexible Single Master Operations (FSMO) roles:
 
 ### Trusts
 
-Trust relationships for TECHTOOLBOX domain:
+TECHTOOLBOX has one trust relationship:
 
 | Property                   | Value                                   |
 | -------------------------- | --------------------------------------- |
@@ -64,9 +64,9 @@ Trust relationships for TECHTOOLBOX domain:
 
 ### Sites
 
-| Site                  | Description   |
-| --------------------- | ------------- |
-| Technology-Toolbox-HQ | None reported |
+| Site                  | Description |
+| --------------------- | ----------- |
+| Technology-Toolbox-HQ | (blank)     |
 
 ### Domain controllers
 
@@ -79,7 +79,7 @@ TECHTOOLBOX domain controllers:
 
 ### Certificate authorities
 
-The AD configuration partition contains one returned enrollment-service registration:
+The AD configuration partition contains one enrollment-service registration:
 
 | Property | Value |
 | --- | --- |
@@ -95,7 +95,7 @@ This is a directory registration inventory only. It does not establish that the 
 | ----------- | --------------------- |
 | TECHTOOLBOX | 20                    |
 
-### Collection and verification
+### Phase 1 collection and verification
 
 - **Collection timestamp recorded at start:** `2026-12-07T06:33:00-07:00`
 - **Runbook:** [[RB-AD-001 - Phase-1 (forest topology discovery)|RB-AD-001]], revision `5b7902b`
@@ -106,14 +106,14 @@ This is a directory registration inventory only. It does not establish that the 
 
 ## Phase 2: Sites, subnets, replication topology, and DC details
 
-### Inter-Site Transports
+### Inter-site transports
 
-| Transport | Reported `options` | Ignore schedules (`0x1`) | Bridge all site links (`0x2` absent) |
+| Transport | Reported `options` | Ignore schedules | Bridge all site links |
 | --- | --- | --- | --- |
-| IP | Blank; initial value is `0x0` | No | Enabled |
-| SMTP | `1` (`0x1`) | Yes | Enabled |
+| IP | `null` | No (`0x1` not set) | Enabled (`0x2` not set) |
+| SMTP | 1 | Yes (`0x1` set) | Enabled (`0x2` not set) |
 
-Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules; bit `0x2` means explicit site link bridges are required for transitive connectivity. Because bit `0x2` is absent for both returned transports, **Bridge all site links** is enabled for both.
+Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity.
 
 #### Site links using SMTP transport
 
@@ -121,13 +121,15 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 
 #### Site links using IP transport
 
-| Site link | Sites included | Cost | Interval | Schedule | Transport |
+| Site link | Sites in link | Cost | Replication interval | Schedule | Reported `options` |
 | --- | --- | --- | --- | --- | --- |
-| DEFAULTIPSITELINK | Technology-Toolbox-HQ | 100 | 180 minutes | Schedule attribute absent; default availability is 24x7 | IP |
+| DEFAULTIPSITELINK | Technology-Toolbox-HQ | 100 | 180 minutes | 24x7 | `null` |
 
-The site link schedule attribute was queried directly and was absent. The Active Directory cmdlet documentation defines the default site link availability as 24 hours a day, 7 days a week. The site link `options` value was blank in the output and is not interpreted here.
+The site link schedule attribute was blank, which indicates the default site link availability (24 hours a day, 7 days a week).
 
-The site link bridge query succeeded and returned no explicit bridge objects. This does not mean automatic bridging is disabled. The transport options show **Bridge all site links** enabled.
+#### Site link bridges
+
+(none)
 
 ### Site: Technology-Toolbox-HQ
 
@@ -150,48 +152,42 @@ The site link bridge query succeeded and returned no explicit bridge objects. Th
 
 #### NTDS Site Settings
 
-| Server  | Reported `options` |
-| ------- | ------------------ |
-| TT-DC13 | (blank)            |
+| Inter-Site Topology Generator server | Reported `options` |
+| ------------------------------------ | ------------------ |
+| TT-DC13                              | `null`             |
 
 #### Servers
 
 | Server object | Preferred bridgehead transports | Reported `options` |
 | ------------- | ------------------------------- | ------------------ |
-| TT-DC12       | Empty                           | (blank)            |
-| TT-DC13       | Empty                           | (blank)            |
+| TT-DC12       | (none)                          | `null`             |
+| TT-DC13       | (none)                          | `null`             |
 
 ### Replication connections
 
-Both returned connection objects were reported as automatically generated and enabled. Each has one configured 15-minute interval at the start of every hour, every day, in UTC.
-
-| Connection | Replicates from | Replicates to | KCC-generated | Enabled | Schedule |
+| Connection | Source | Destination | KCC-generated | Enabled | Schedule |
 | --- | --- | --- | --- | --- | --- |
-| `4db91502-9942-445f-bc88-5697a0047f4a` | TT-DC13 | TT-DC12 | Yes | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
-| `ae9875ce-8d0e-4dcd-9747-ff6b716c3db7` | TT-DC12 | TT-DC13 | Yes | Yes | Daily, 00:00-00:15, 01:00-01:15, and so on hourly through 23:00-23:15 UTC |
-
-These are configured connection objects and schedules. They do not establish that replication is succeeding.
+| (automatically generated) | TT-DC13 | TT-DC12 | Yes | Yes | 00:00-00:15 UTC at the start of every hour, every day |
+| (automatically generated) | TT-DC12 | TT-DC13 | Yes | Yes | 00:00-00:15 UTC at the start of every hour, every day |
 
 ### Domain controller configuration
 
 | Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
-| Operating System | Windows Server 2022 Standard | Windows Server 2022 Standard |
-| Operating System Version | 10.0 (20348) | 10.0 (20348) |
-| Computer object | `CN=TT-DC12,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com` | `CN=TT-DC13,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com` |
-| AD DS database | `D:\Windows\NTDS\ntds.dit` | `D:\Windows\NTDS\ntds.dit` |
-| AD DS log directory | `D:\Windows\NTDS` | `D:\Windows\NTDS` |
-| SYSVOL path | `D:\Windows\SYSVOL\sysvol` | `D:\Windows\SYSVOL\sysvol` |
-| NETLOGON path | `D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS` | `D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS` |
+| Operating system | Windows Server 2022 Standard | Windows Server 2022 Standard |
+| Operating system version | 10.0 (20348) | 10.0 (20348) |
+| Computer object | CN=TT-DC12,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com | CN=TT-DC13,OU=Domain Controllers,DC=corp,DC=technologytoolbox,DC=com |
+| AD DS database | D:\Windows\NTDS\ntds.dit | D:\Windows\NTDS\ntds.dit |
+| AD DS log directory | D:\Windows\NTDS | D:\Windows\NTDS |
+| SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
+| NETLOGON path | D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS |
 
-| Controller | Windows Time type | Configured peers returned | AnnounceFlags | Provider configuration |
-| --- | --- | --- | --- | --- |
-| TT-DC12 | `NTP` | `ntp.extranet.technologytoolbox.com,0x1`; `time.windows.com,0x1` | `5` | NtpClient enabled (`1`), input provider (`1`); NtpServer enabled (`1`), input provider (`0`); VMICTimeProvider enabled (`1`), input provider (`1`) |
-| TT-DC13 | `NT5DS` | Not returned | `10` | NtpClient enabled (`1`), input provider (`1`); NtpServer enabled (`1`), input provider (`0`); VMICTimeProvider enabled (`1`), input provider (`1`) |
+| Domain controller | Windows Time type | Configured peers | Announce flags | NtpServer | VMICTimeProvider |
+| --- | --- | --- | --- | --- | --- |
+| TT-DC12 | NTP | ntp.extranet.technologytoolbox.com,0x1; time.windows.com,0x1 | 5 | Enabled | Enabled |
+| TT-DC13 | NT5DS | (none) | 10 | Enabled | Enabled |
 
-These are reported configuration values, not evidence of time synchronization or replication health.
-
-### Collection and verification
+### Phase 2 collection and verification
 
 - **Collection timestamp recorded at start:** `2026-12-08T11:43:51-07:00`
 - **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `48a6310`
@@ -199,11 +195,3 @@ These are reported configuration values, not evidence of time synchronization or
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
 - **Required queries:** completed for this forest without reported errors
-- **Caveat:** Site, site link, NTDS Site Settings, server, and transport option properties were blank where noted above; no values were inferred.
-
-### References
-
-- [MS-ADTS: IP Transport Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/66db6a63-52d2-4980-b87b-7b2d598dba81)
-- [MS-ADTS: SMTP Transport Container](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/32d1d6f4-be5c-4275-93bb-b93e4c7a55d2)
-- [Set-ADReplicationSiteLink](https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adreplicationsitelink?view=windowsserver2025-ps)
-- [ActiveDirectorySchedule.RawSchedule Property](https://learn.microsoft.com/en-us/dotnet/api/system.directoryservices.activedirectory.activedirectoryschedule.rawschedule?view=net-8.0)

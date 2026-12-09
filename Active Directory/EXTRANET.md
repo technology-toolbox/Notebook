@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-08T16:49:41-07:00
+modified: 2026-12-09T05:33:04-07:00
 ---
 
 ## Forest profile
@@ -26,7 +26,7 @@ The forest contains one domain:
 
 | Domain | NetBIOS name | Parent domain | Domain mode |
 | --- | --- | --- | --- |
-| extranet.technologytoolbox.com | EXTRANET | None (root domain) | Windows Server 2016 |
+| extranet.technologytoolbox.com | EXTRANET | (none - root domain) | Windows Server 2016 |
 
 Flexible Single Master Operations (FSMO) roles:
 
@@ -75,10 +75,10 @@ EXTRANET has two trust relationships:
 
 ### Sites
 
-| Site                        | Description   |
-| --------------------------- | ------------- |
-| Azure-West-US               | None reported |
-| Technology-Toolbox-Extranet | None reported |
+| Site                        | Description |
+| --------------------------- | ----------- |
+| Azure-West-US               | (blank)     |
+| Technology-Toolbox-Extranet | (blank)     |
 
 ### Domain controllers
 
@@ -99,14 +99,14 @@ The AD configuration partition query returned no enrollment-service registration
 | -------- | --------------------- |
 | EXTRANET | 10                    |
 
-### Collection and verification
+### Phase 1 collection and verification
 
 - **Collection timestamp recorded at start:** `2026-12-07T15:59:19-07:00`
 - **Runbook:** [[RB-AD-001 - Phase-1 (forest topology discovery)|RB-AD-001]], revision `1272087`
 - **Executing account:** `EXTRANET\jjameson-admin`.
 - **Collection workstation:** `EXT-DC12.extranet.technologytoolbox.com`.
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
-- **Required queries:** completed for this forest without reported errors; the certificate-authority query returned no enrollment-service objects.
+- **Required queries:** completed for this forest without reported errors
 
 ## Phase 2: Sites, subnets, replication topology, and DC details
 
@@ -125,11 +125,15 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 
 #### Site links using IP transport
 
-| Site link | Sites | Cost | Replication interval | Schedule | Reported `options` |
+| Site link | Sites in link | Cost | Replication interval | Schedule | Reported `options` |
 | --- | --- | --- | --- | --- | --- |
-| DEFAULTIPSITELINK | Azure-West-US, Technology-Toolbox-Extranet | 100 | 180 minutes | Schedule attribute absent; default availability is 24x7 | `null` |
+| DEFAULTIPSITELINK | Azure-West-US, Technology-Toolbox-Extranet | 100 | 180 minutes | 24x7 | `null` |
 
-The bridge query returned no explicit site link bridges.
+The site link schedule attribute was blank, which indicates the default site link availability (24 hours a day, 7 days a week).
+
+#### Site link bridges
+
+(none)
 
 ### Site: Azure-West-US
 
@@ -146,9 +150,9 @@ The bridge query returned no explicit site link bridges.
 
 #### NTDS Site Settings
 
-| Site | Inter-site topology generator | Reported `options` |
-| --- | --- | --- |
-| Azure-West-US | DN identifies `EXT-DC07`, but includes deleted-object (`\0ADEL`) markers; current ISTG is unverified | `null` |
+| Inter-site topology generator | Reported `options` |
+| --- | --- |
+| DN identifies `EXT-DC07`, but includes deleted-object (`\0ADEL`) markers; current ISTG is unverified | `null` |
 
 ### Site: Technology-Toolbox-Extranet
 
@@ -165,14 +169,14 @@ The bridge query returned no explicit site link bridges.
 
 #### NTDS Site Settings
 
-| Site                        | ISTG server | Reported `options` |
-| --------------------------- | ----------- | ------------------ |
-| Technology-Toolbox-Extranet | EXT-DC12    | `null`             |
+| Inter-Site Topology Generator server | Reported `options` |
+| ------------------------------------ | ------------------ |
+| EXT-DC12                             | `null`             |
 
 | Server object | Preferred bridgehead transports | Reported `options` |
 | ------------- | ------------------------------- | ------------------ |
-| EXT-DC12      | Empty                           | `null`             |
-| EXT-DC13      | Empty                           | `null`             |
+| EXT-DC12      | (none)                          | `null`             |
+| EXT-DC13      | (none)                          | `null`             |
 
 ### Replication connections
 
@@ -185,7 +189,7 @@ The bridge query returned no explicit site link bridges.
 
 | Property | EXT-DC12 | EXT-DC13 |
 | --- | --- | --- |
-| Operating System | Windows Server 2022 Standard | Windows Server 2022 Standard |
+| Operating system | Windows Server 2022 Standard | Windows Server 2022 Standard |
 | Operating system version | 10.0 (20348) | 10.0 (20348) |
 | Computer object | CN=EXT-DC12,OU=Domain Controllers, DC=extranet,DC=technologytoolbox,DC=com | CN=EXT-DC13,OU=Domain Controllers, DC=extranet,DC=technologytoolbox,DC=com |
 | AD DS database | D:\Windows\NTDS\ntds.dit | D:\Windows\NTDS\ntds.dit |
@@ -193,7 +197,7 @@ The bridge query returned no explicit site link bridges.
 | SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
 | NETLOGON path | D:\Windows\SYSVOL\sysvol\ extranet.technologytoolbox.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\ extranet.technologytoolbox.com\SCRIPTS |
 
-| Domain controller | Windows Time type | Configured peers | AnnounceFlags | NtpServer provider | VMICTimeProvider |
+| Domain controller | Windows Time type | Configured peers | Announce flags | NtpServer | VMICTimeProvider |
 | --- | --- | --- | --- | --- | --- |
 | EXT-DC12 | NTP | time.windows.com,0x1; time-nw.nist.gov,0x1; time-b.nist.gov,0x1; time.nist.gov,0x1; time-a.nist.gov,0x1 | 5 | Enabled | Enabled |
 | EXT-DC13 | NT5DS | (none) | 10 | Enabled | Enabled |
@@ -205,4 +209,4 @@ The bridge query returned no explicit site link bridges.
 - **Executing account:** `EXTRANET\jjameson-admin`.
 - **Collection workstation:** `EXT-DC12.extranet.technologytoolbox.com`.
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
-- **Required queries:** completed for this forest without reported errors. The Azure-West-US ISTG result contains deleted-object markers, so the active ISTG could not be verified.
+- **Required queries:** completed for this forest without reported errors.
