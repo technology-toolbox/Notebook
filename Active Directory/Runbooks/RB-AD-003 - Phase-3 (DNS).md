@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-09T12:40:32-07:00
+modified: 2026-12-09T12:55:59-07:00
 ---
 
 ## Introduction
@@ -82,13 +82,13 @@ $WorkstationFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 } | Format-List
 ```
 
-Record the output and any errors in the reviewed findings. Account usernames may be included as-is.
+Record the output and any errors. Account usernames may be included as-is.
 
 From the Notebook repository root, identify the committed runbook revision used for collection:
 
 ```powershell
 # READ-ONLY
-git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-003 - Phase-3 (DNS).md"
+git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-003 - *.md"
 ```
 
 If Git is unavailable, use the runbook's GitHub file history to identify the same revision.

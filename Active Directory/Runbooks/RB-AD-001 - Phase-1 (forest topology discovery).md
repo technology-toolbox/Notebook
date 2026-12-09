@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T12:40:32-07:00
+modified: 2026-12-09T12:55:59-07:00
 ---
 
 ## Introduction
@@ -55,7 +55,7 @@ Run once for each forest as part of the Phase 1 discovery. Complete this phase f
 
 ### 1. Record execution details
 
-Run this step first from the same PowerShell session, account, and workstation that will run the remaining procedure. It stops if the workstation is not domain-joined or its FQDN cannot be determined.
+Run this step first from the same PowerShell session, account, and workstation used for the remaining procedure. It stops if the workstation is not domain-joined or its FQDN cannot be determined.
 
 ```powershell
 # READ-ONLY
@@ -87,7 +87,14 @@ $WorkstationFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 
 Record the output and any errors. Account usernames may be included as-is.
 
-Record the runbook revision in the reviewed forest note. Use the committed runbook version used for collection. From the Notebook repository root, run `git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-001 - Phase-1 (forest topology discovery).md"` to identify the short commit hash that last changed the runbook; use the copy from that commit. If Git is unavailable, use the runbook's GitHub file history to identify the same commit.
+From the Notebook repository root, identify the committed runbook revision used for collection:
+
+```powershell
+# READ-ONLY
+git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-001 - *.md"
+```
+
+If Git is unavailable, use the runbook's GitHub file history to identify the same revision.
 
 ### 2. Import Active Directory module and get forest information
 
