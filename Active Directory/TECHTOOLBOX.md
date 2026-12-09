@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T05:33:11-07:00
+modified: 2026-12-09T05:53:57-07:00
 ---
 
 ## Forest profile
@@ -182,14 +182,14 @@ The site link schedule attribute was blank, which indicates the default site lin
 | SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
 | NETLOGON path | D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\corp.technologytoolbox.com\SCRIPTS |
 
-| Domain controller | Windows Time type | Configured peers | Announce flags | NtpServer | VMICTimeProvider |
-| --- | --- | --- | --- | --- | --- |
-| TT-DC12 | NTP | ntp.extranet.technologytoolbox.com,0x1; time.windows.com,0x1 | 5 | Enabled | Enabled |
-| TT-DC13 | NT5DS | (none) | 10 | Enabled | Enabled |
+| Domain controller | Windows Time type | Configured peers | Announce flags | NtpClient | NtpServer | VMICTimeProvider |
+| --- | --- | --- | --- | --- | --- | --- |
+| TT-DC12 | NTP | ntp.extranet.technologytoolbox.com,0x1; time.windows.com,0x1 | 5 | Enabled | Enabled | Enabled |
+| TT-DC13 | NT5DS | (none) | 10 | Enabled | Enabled | Enabled |
 
 ### Phase 2 collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-08T11:43:51-07:00`
+- **Collection timestamp recorded at start:** `2026-12-09T05:50:40-07:00`
 - **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `48a6310`
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
