@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-09T11:21:00-07:00
+modified: 2026-12-09T11:42:33-07:00
 ---
 
 ## Introduction
@@ -36,7 +36,7 @@ Run once for each forest as part of Phase 3 discovery. Complete the phase for al
 - Network and DNS connectivity to the forest being documented, plus directory read access to each domain.
 - An account authorized to read the relevant DNS server configuration. Do not request elevated access solely for this inventory.
 - For remote DNS client queries, an already-approved PowerShell remoting path and permissions. If remoting is not approved, an authorized operator can run the read-only client queries locally on each domain controller.
-- DNS server names or addresses from verified sources, such as domain controller DNS client settings, authoritative NS records, and the existing forest notes or DNS operator. Do not assume every domain controller runs DNS.
+- DNS server names or addresses from verified sources collected during this phase, such as domain controller DNS client settings, authoritative NS records, or confirmation from the DNS operator. Do not assume every domain controller runs DNS.
 - Access to the Notebook repository's commit history through Git or GitHub to identify the runbook revision used.
 
 ## Decision flow
@@ -137,7 +137,7 @@ If a module is unavailable or the returned domains do not match the forest being
 
 ### 3. Identify domain controllers and relevant DNS namespaces
 
-The domain list and controller inventory determine the expected AD namespaces and locator targets. Phase 1 trust findings identify other DNS namespaces whose resolution is relevant to the forest.
+The domain list and controller inventory determine the expected AD namespaces and locator targets. Query the current AD trust objects during this phase to identify candidate DNS namespaces for trusted domains.
 
 ```powershell
 # READ-ONLY
@@ -169,17 +169,47 @@ $DomainControllerTargets |
     Format-List
 ```
 
-Use the Phase 1 notes to list the DNS namespaces for relevant trust partners. Include only namespaces needed to explain AD name resolution; do not infer them from unrelated zones.
+Query trust objects from each domain in the current forest. Dotted trust target values are candidates for the later SOA and NS queries, not verified DNS namespaces. Do not derive a DNS namespace from a single-label trust target. Use the current-phase DNS evidence to confirm candidates; if a target cannot be confirmed as a relevant DNS namespace, record it as unknown and mark the affected coverage incomplete. Record a successful empty trust query separately from a failed or unrun query.
 
 ```powershell
 # READ-ONLY
-$TrustNamespaces = @(
-    # Add verified DNS namespaces from the Phase 1 trust findings.
+$TrustSummary = foreach ($DomainName in $Forest.Domains) {
+    Get-ADTrust -Filter * -Server $DomainName |
+        Select-Object @{Name = 'QueriedDomain'; Expression = { $DomainName }},
+            Source, Target, Direction, TrustType
+}
+
+$TrustSummary |
+    Sort-Object QueriedDomain, Target |
+    Format-List
+
+$TrustNamespaceCandidates = @(
+    $TrustSummary |
+        Where-Object {
+            -not [string]::IsNullOrWhiteSpace($_.Target) -and $_.Target -match '\.'
+        } |
+        Select-Object -ExpandProperty Target -Unique |
+        Sort-Object
 )
+
+$UnresolvedTrustTargets = @(
+    $TrustSummary |
+        Where-Object {
+            [string]::IsNullOrWhiteSpace($_.Target) -or $_.Target -notmatch '\.'
+        } |
+        Select-Object QueriedDomain, Target |
+        Sort-Object QueriedDomain, Target
+)
+
+Write-Output "Dotted trust target candidates:"
+$TrustNamespaceCandidates | Format-List
+
+Write-Output "Trust targets without a fully qualified name:"
+$UnresolvedTrustTargets | Format-List
 
 $RelevantZoneNames = @($Forest.Domains) +
     @("_msdcs.$($Forest.RootDomain)") +
-    $TrustNamespaces |
+    $TrustNamespaceCandidates |
     Sort-Object -Unique
 
 $RelevantZoneNames | Format-List
@@ -224,14 +254,14 @@ Record each controller's interface, configured resolver addresses and order, con
 
 ### 5. Identify DNS servers and verify zone name-server responses
 
-Use resolver addresses from Step 4 as initial DNS query targets. Add verified DNS server names or addresses from existing forest notes and the DNS operator. Query the SOA/NS data for the relevant namespaces against these known targets:
+Use resolver addresses from Step 4 as initial DNS query targets. Add verified DNS server names or addresses confirmed during this phase by the DNS operator. Query the SOA/NS data for the relevant namespaces against these known targets:
 
 ```powershell
 # READ-ONLY
 $DnsSeedServers = @(
     # Add verified resolver IP addresses or DNS server names from Step 4
-    # and existing forest information. Map loopback addresses to the
-    # controller that reported them.
+    # or confirmed by the DNS operator during this phase. Map loopback
+    # addresses to the controller that reported them.
 )
 
 foreach ($DnsServer in $DnsSeedServers) {
@@ -331,7 +361,7 @@ For any relevant conditional forwarder or stub zone whose name differs from the 
 
 ### 8. Query selected AD locator records
 
-Query the following locator record names against each verified DNS server. These names are constructed from the forest's actual domains, root domain, and sites. Site-specific DNS labels must be verified against Phase 2 findings and the DNS configuration; do not invent a label or assume that a display name containing special characters is encoded literally.
+Query the following locator record names against each verified DNS server. These names are constructed from the forest's actual domains, root domain, and sites. Verify site-specific DNS labels from DNS evidence collected during this phase, using the current site and controller inventory as context. Do not copy labels from Phase 2 notes or infer that a display name containing special characters is encoded literally. If a label cannot be verified, leave it out and record the affected site-specific locator coverage as unknown or incomplete.
 
 ```powershell
 # READ-ONLY
@@ -376,7 +406,7 @@ foreach ($DnsServer in $DnsServerTargets) {
 }
 ```
 
-Review SRV targets, ports, priorities, weights, and TTLs. Use Phase 1 findings to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the documented controller inventory.
+Review SRV targets, ports, priorities, weights, and TTLs. Use the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current controller inventory.
 
 Query A and AAAA records only for the domain controllers identified in Step 3, against the same DNS servers. The queries must not enumerate all A or AAAA records in a zone.
 
@@ -407,7 +437,7 @@ foreach ($DnsServer in $DnsServerTargets) {
 }
 ```
 
-Record the returned DC host addresses and DSA GUID CNAME targets where present. If an SRV response references a target not listed in Phase 1, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
+Record the returned DC host addresses and DSA GUID CNAME targets where present. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
 
 ### 9. Review and document this forest before continuing
 
@@ -418,6 +448,7 @@ Review the collected evidence with the operator. Share only reviewed results nee
 Phase 3 discovery for a forest is complete when its reviewed forest note records the following and no required query remains failed or unrun:
 
 - Collection timestamp, runbook revision, executing account, workstation, module versions, and the forest/domain covered.
+- Current-phase AD trust target values, dotted trust namespace candidates, and any unresolved or unverified targets.
 - The relevant DNS server target list and the evidence used to identify those targets; distinguish a verified list from an incomplete list.
 - DNS client resolver addresses and order, per-interface suffix and registration settings, and global suffix-search settings for each domain controller, or a clear account of each failed or unrun query.
 - DNS server listening settings, recursion, forwarders, relevant root-hint configuration, and server scavenging settings.
@@ -458,6 +489,7 @@ If a query is blocked by connectivity, permissions, or another error, record the
 - [Get-DnsClientServerAddress](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclientserveraddress?view=windowsserver2025-ps)
 - [Get-DnsClientGlobalSetting](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclientglobalsetting?view=windowsserver2025-ps)
 - [Resolve-DnsName](https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname?view=windowsserver2025-ps)
+- [Get-ADTrust](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adtrust?view=windowsserver2025-ps)
 - [Verify that SRV DNS records have been created](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/verify-srv-dns-records-have-been-created)
 - [Locating Active Directory Domain Controllers](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)
 - [MS-ADTS: DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/76bc11f0-8bc2-4d6c-a643-328f479aae1b)
