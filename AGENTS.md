@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-09T05:45:49-07:00
+modified: 2026-12-09T09:12:12-07:00
 ---
 
 ## Introduction
@@ -92,6 +92,17 @@ These rules override agent skills' default instructions to resolve, close, or up
 ## Runbooks
 
 PowerShell in runbooks must format results with `Format-List`, not `Format-Table`. Auto-sized tables render poorly without a fixed-width font, and `Format-List` avoids readability issues with very wide tables.
+
+## Active Directory DN formatting
+
+When an Active Directory distinguished name (DN) appears in a Markdown table with at least three columns:
+
+- Add one literal ASCII space after each unescaped comma that separates consecutive RDNs, so long values can wrap. Do not add spaces after escaped commas or plus signs.
+- After each affected table, add this note:
+
+> **Note:**
+>
+> Spaces after commas in DNs are for line wrapping only. Remove them before using a DN.
 
 ## Agent skills
 

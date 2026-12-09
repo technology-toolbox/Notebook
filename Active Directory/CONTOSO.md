@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T06:52:16-07:00
+modified: 2026-12-09T09:07:32-07:00
 ---
 
 ## Forest profile
@@ -147,11 +147,15 @@ The site link schedule attribute was blank, which indicates the default site lin
 | --- | --- | --- |
 | Operating system | Windows Server 2022 Standard | Windows Server 2022 Standard |
 | Operating system version | 10.0 (20348) | 10.0 (20348) |
-| Computer object | CN=CON-DC07,OU=Domain Controllers,DC=corp,DC=contoso,DC=com | CN=CON-DC08,OU=Domain Controllers,DC=corp,DC=contoso,DC=com |
+| Computer object | CN=CON-DC07, OU=Domain Controllers, DC=corp, DC=contoso, DC=com | CN=CON-DC08, OU=Domain Controllers, DC=corp, DC=contoso, DC=com |
 | AD DS database | D:\Windows\NTDS\ntds.dit | D:\Windows\NTDS\ntds.dit |
 | AD DS log directory | D:\Windows\NTDS | D:\Windows\NTDS |
 | SYSVOL path | D:\Windows\SYSVOL\sysvol | D:\Windows\SYSVOL\sysvol |
 | NETLOGON path | D:\Windows\SYSVOL\sysvol\corp.contoso.com\SCRIPTS | D:\Windows\SYSVOL\sysvol\corp.contoso.com\SCRIPTS |
+
+> **Note:**
+>
+> Spaces after commas in DNs are for line wrapping only. Remove them before using a DN.
 
 | Windows Time property | CON-DC07 | CON-DC08 |
 | --- | --- | --- |
