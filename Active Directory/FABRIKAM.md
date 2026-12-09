@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T06:00:52-07:00
+modified: 2026-12-09T06:13:04-07:00
 ---
 
 ## Forest profile
@@ -193,13 +193,14 @@ The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was 
 | Type | NTP | NT5DS |
 | Configured peers | ntp.extranet.technologytoolbox.com,0x1; time.windows.com,0x1 | (none) |
 | Announce flags | 5 | 10 |
+| NtpClient | Enabled | Enabled |
 | NtpServer | Enabled | Enabled |
 | VMICTimeProvider | Enabled | Enabled |
 
 ### Phase 2 collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-08T15:09:37-07:00`
-- **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `6633004`
+- **Collection timestamp recorded at start:** `2026-12-09T06:08:11-07:00`
+- **Runbook used for collection:** [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)|RB-AD-002]], revision `ad05980`
 - **Executing account:** `FABRIKAM\jjameson-admin`
 - **Collection workstation:** `FAB-DC09.corp.fabrikam.com`
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
