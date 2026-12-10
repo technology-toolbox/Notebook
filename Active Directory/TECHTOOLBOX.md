@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T14:00:51-07:00
+modified: 2026-12-10T06:04:27-07:00
 ---
 
 ## Forest profile
@@ -110,7 +110,7 @@ This is a directory registration inventory only. It does not establish that the 
 
 | Transport | Reported `options` | Ignore schedules | Bridge all site links |
 | --- | --- | --- | --- |
-| IP | `null` | No (`0x1` not set) | Enabled (`0x2` not set) |
+| IP | (none) | No (`0x1` not set) | Enabled (`0x2` not set) |
 | SMTP | 1 | Yes (`0x1` set) | Enabled (`0x2` not set) |
 
 Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity.
@@ -123,7 +123,7 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 
 | Site link | Sites in link | Cost | Replication interval | Schedule | Reported `options` |
 | --- | --- | --- | --- | --- | --- |
-| DEFAULTIPSITELINK | Technology-Toolbox-HQ | 100 | 180 minutes | 24x7 | `null` |
+| DEFAULTIPSITELINK | Technology-Toolbox-HQ | 100 | 180 minutes | 24x7 | (none) |
 
 The site link schedule attribute was blank, which indicates the default site link availability (24 hours a day, 7 days a week).
 
@@ -142,26 +142,26 @@ The site link schedule attribute was blank, which indicates the default site lin
 
 #### Subnets
 
-| Subnet                    | Description | Location |
-| ------------------------- | ----------- | -------- |
-| `10.1.15.0/24`            | (blank)     | (blank)  |
-| `10.1.30.0/24`            | (blank)     | (blank)  |
-| `192.168.10.0/24`         | (blank)     | (blank)  |
-| `2603:300b:802:89e0::/64` | (blank)     | (blank)  |
-| `2603:300b:802:89e1::/64` | (blank)     | (blank)  |
+| Subnet                  | Description | Location |
+| ----------------------- | ----------- | -------- |
+| 10.1.15.0/24            | (blank)     | (blank)  |
+| 10.1.30.0/24            | (blank)     | (blank)  |
+| 192.168.10.0/24         | (blank)     | (blank)  |
+| 2603:300b:802:89e0::/64 | (blank)     | (blank)  |
+| 2603:300b:802:89e1::/64 | (blank)     | (blank)  |
 
 #### NTDS Site Settings
 
 | Inter-Site Topology Generator server | Reported `options` |
 | ------------------------------------ | ------------------ |
-| TT-DC13                              | `null`             |
+| TT-DC13                              | (none)             |
 
 #### Servers
 
 | Server object | Preferred bridgehead transports | Reported `options` |
 | ------------- | ------------------------------- | ------------------ |
-| TT-DC12       | (none)                          | `null`             |
-| TT-DC13       | (none)                          | `null`             |
+| TT-DC12       | (none)                          | (none)             |
+| TT-DC13       | (none)                          | (none)             |
 
 ### Replication connections
 
@@ -225,10 +225,10 @@ Both controllers reported `Management` and `Loopback Pseudo-Interface 1` interfa
 
 | Controller | Interface | Index | IPv4 DNS server addresses, in order | IPv6 DNS server addresses |
 | --- | --- | --- | --- | --- |
-| TT-DC12 | Management | 4 | `10.1.30.3`, `127.0.0.1` | `::1` |
-| TT-DC12 | Loopback Pseudo-Interface 1 | 1 | None returned | `fec0:0:0:ffff::1`, `fec0:0:0:ffff::2`, `fec0:0:0:ffff::3` |
-| TT-DC13 | Management | 3 | `10.1.30.2`, `127.0.0.1` | `::1` |
-| TT-DC13 | Loopback Pseudo-Interface 1 | 1 | None returned | `fec0:0:0:ffff::1`, `fec0:0:0:ffff::2`, `fec0:0:0:ffff::3` |
+| TT-DC12 | Management | 4 | 10.1.30.3, 127.0.0.1 | ::1 |
+| TT-DC12 | Loopback Pseudo-Interface 1 | 1 | None returned | fec0:0:0:ffff::1, fec0:0:0:ffff::2, fec0:0:0:ffff::3 |
+| TT-DC13 | Management | 3 | 10.1.30.2, 127.0.0.1 | ::1 |
+| TT-DC13 | Loopback Pseudo-Interface 1 | 1 | None returned | fec0:0:0:ffff::1, fec0:0:0:ffff::2, fec0:0:0:ffff::3 |
 
 `RegisterThisConnectionsAddress` was `True` and `UseSuffixWhenRegistering` was `False` on all reported interfaces. Both controllers returned `UseSuffixSearchList: True`, suffix search list `corp.technologytoolbox.com`, `UseDevolution: True`, and devolution level `0`.
 
@@ -244,7 +244,7 @@ DNS configuration queries succeeded on TT-DC12 and TT-DC13. The following settin
 
 | Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
-| Listening addresses | `10.1.30.2`, `fe80::67a3:b488:c47d:1cdc` | `10.1.30.3`, `fe80::bae9:2d19:b35c:ed2a` |
+| Listening addresses | 10.1.30.2, fe80::67a3:b488:c47d:1cdc | 10.1.30.3, fe80::bae9:2d19:b35c:ed2a |
 | IPv6 enabled | Yes | Yes |
 | DNSSEC enabled | Yes | Yes |
 | Directory partitions enabled | Yes | Yes |
@@ -255,21 +255,21 @@ DNS configuration queries succeeded on TT-DC12 and TT-DC13. The following settin
 
 The root hints returned on both servers listed `a.root-servers.net` through `m.root-servers.net`. The query returned the following address records:
 
-| Root server | Address returned |
-| --- | --- |
-| `a.root-servers.net` | `2001:503:ba3e::2:30` |
-| `b.root-servers.net` | `2001:500:84::b` |
-| `c.root-servers.net` | `192.33.4.12` |
-| `d.root-servers.net` | `199.7.91.13` |
-| `e.root-servers.net` | `192.203.230.10` |
-| `f.root-servers.net` | `192.5.5.241` |
-| `g.root-servers.net` | `192.112.36.4` |
-| `h.root-servers.net` | `128.63.2.53` |
-| `i.root-servers.net` | `192.36.148.17` |
-| `j.root-servers.net` | `192.58.128.30` |
-| `k.root-servers.net` | `193.0.14.129` |
-| `l.root-servers.net` | `199.7.83.42` |
-| `m.root-servers.net` | `202.12.27.33` |
+| Root server        | Address returned    |
+| ------------------ | ------------------- |
+| a.root-servers.net | 2001:503:ba3e::2:30 |
+| b.root-servers.net | 2001:500:84::b      |
+| c.root-servers.net | 192.33.4.12         |
+| d.root-servers.net | 199.7.91.13         |
+| e.root-servers.net | 192.203.230.10      |
+| f.root-servers.net | 192.5.5.241         |
+| g.root-servers.net | 192.112.36.4        |
+| h.root-servers.net | 128.63.2.53         |
+| i.root-servers.net | 192.36.148.17       |
+| j.root-servers.net | 192.58.128.30       |
+| k.root-servers.net | 193.0.14.129        |
+| l.root-servers.net | 199.7.83.42         |
+| m.root-servers.net | 202.12.27.33        |
 
 The queries displayed AAAA records for `a` and `b`, and A records for `c` through `m`; no other address families were returned in this output.
 
@@ -277,9 +277,9 @@ The queries displayed AAAA records for `a` and `b`, and A records for `c` throug
 
 | Zone | Configuration returned on TT-DC12 and TT-DC13 |
 | --- | --- |
-| `_msdcs.corp.technologytoolbox.com` | Primary, AD-integrated, `ForestDnsZones.corp.technologytoolbox.com` partition, forest replication scope, secure dynamic updates, transfers disabled. Aging was disabled; no-refresh and refresh intervals were 7 days. |
-| `corp.technologytoolbox.com` | Primary, AD-integrated, `MicrosoftDNS` partition, legacy replication scope, secure dynamic updates, transfers disabled. Aging was disabled; no-refresh and refresh intervals were 7 days. |
-| `extranet.technologytoolbox.com` | AD-integrated stub zone in `DomainDnsZones.corp.technologytoolbox.com`, domain replication scope, with master servers `10.1.20.2` and `10.1.20.3`. Both servers reported successful SOA checks and zone transfers with result `0`. |
+| \_msdcs.corp.technologytoolbox.com | Primary, AD-integrated, `ForestDnsZones.corp.technologytoolbox.com` partition, forest replication scope, secure dynamic updates, transfers disabled. Aging was disabled; no-refresh and refresh intervals were 7 days. |
+| corp.technologytoolbox.com | Primary, AD-integrated, `MicrosoftDNS` partition, legacy replication scope, secure dynamic updates, transfers disabled. Aging was disabled; no-refresh and refresh intervals were 7 days. |
+| extranet.technologytoolbox.com | AD-integrated stub zone in `DomainDnsZones.corp.technologytoolbox.com`, domain replication scope, with master servers `10.1.20.2` and `10.1.20.3`. Both servers reported successful SOA checks and zone transfers with result `0`. |
 
 `Get-DnsServerZoneDelegation` returned no entries for the primary zones. That query was not applicable to the `extranet` stub zone; the cmdlet reported that delegation queries are valid only for primary or secondary zones.
 
@@ -287,17 +287,17 @@ The apex SOA values returned by `Get-DnsServerResourceRecord` were:
 
 | Zone | `PrimaryServer` on TT-DC12 | `PrimaryServer` on TT-DC13 | Responsible person | Serial | Refresh | Retry | Expire | Minimum TTL |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `_msdcs.corp.technologytoolbox.com` | `tt-dc12.corp.technologytoolbox.com.` | `tt-dc13.corp.technologytoolbox.com.` | `hostmaster.` | `5380` | 15 minutes | 10 minutes | 1 day | 1 hour |
-| `corp.technologytoolbox.com` | `tt-dc12.corp.technologytoolbox.com.` | `tt-dc13.corp.technologytoolbox.com.` | `hostmaster.` | `112152` | 15 minutes | 10 minutes | 1 day | 1 hour |
-| `extranet.technologytoolbox.com` | `ext-dc12.extranet.technologytoolbox.com.` | `ext-dc13.extranet.technologytoolbox.com.` | `hostmaster.extranet.technologytoolbox.com.` | `31855` | 15 minutes | 10 minutes | 1 day | 1 hour |
+| \_msdcs.corp.technologytoolbox.com | tt-dc12.corp.technologytoolbox.com. | tt-dc13.corp.technologytoolbox.com. | hostmaster. | 5380 | 15 minutes | 10 minutes | 1 day | 1 hour |
+| corp.technologytoolbox.com | tt-dc12.corp.technologytoolbox.com. | tt-dc13.corp.technologytoolbox.com. | hostmaster. | 112152 | 15 minutes | 10 minutes | 1 day | 1 hour |
+| extranet.technologytoolbox.com | ext-dc12.extranet.technologytoolbox.com. | ext-dc13.extranet.technologytoolbox.com. | hostmaster.extranet.technologytoolbox.com. | 31855 | 15 minutes | 10 minutes | 1 day | 1 hour |
 
 The apex NS sets were:
 
 | Zone | Name servers |
 | --- | --- |
-| `_msdcs.corp.technologytoolbox.com` | `tt-dc10.corp.technologytoolbox.com.`, `tt-dc11.corp.technologytoolbox.com.`, `tt-dc12.corp.technologytoolbox.com.`, `tt-dc13.corp.technologytoolbox.com.` |
-| `corp.technologytoolbox.com` | `tt-dc12.corp.technologytoolbox.com.`, `tt-dc13.corp.technologytoolbox.com.` |
-| `extranet.technologytoolbox.com` | `ext-dc11.extranet.technologytoolbox.com.`, `ext-dc12.extranet.technologytoolbox.com.`, `ext-dc13.extranet.technologytoolbox.com.` |
+| \_msdcs.corp.technologytoolbox.com | tt-dc10.corp.technologytoolbox.com., tt-dc11.corp.technologytoolbox.com., tt-dc12.corp.technologytoolbox.com., tt-dc13.corp.technologytoolbox.com. |
+| corp.technologytoolbox.com | tt-dc12.corp.technologytoolbox.com., tt-dc13.corp.technologytoolbox.com. |
+| extranet.technologytoolbox.com | ext-dc11.extranet.technologytoolbox.com., ext-dc12.extranet.technologytoolbox.com., ext-dc13.extranet.technologytoolbox.com. |
 
 On each TECHTOOLBOX DNS server, the local SOA records for `corp` and `_msdcs` named that server as `PrimaryServer`. The `extranet` stub-zone record named EXT-DC12 on TT-DC12 and EXT-DC13 on TT-DC13. In contrast, `Resolve-DnsName` SOA responses for `extranet` from the TECHTOOLBOX resolver targets named EXT-DC13. This difference is recorded without inferring its cause.
 
@@ -315,8 +315,8 @@ The A queries returned TT-DC12 as `10.1.30.2` and TT-DC13 as `10.1.30.3`. DSA GU
 
 | Domain controller | DSA GUID | CNAME target |
 | --- | --- | --- |
-| TT-DC12 | `9cf57757-9870-4b73-8566-3768ac15a701` | `tt-dc12.corp.technologytoolbox.com` |
-| TT-DC13 | `120bd2b2-018d-4519-94ca-cea037ea450e` | `tt-dc13.corp.technologytoolbox.com` |
+| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com |
+| TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com |
 
 The AAAA queries returned an SOA response for `corp.technologytoolbox.com` rather than an AAAA record; IPv6 host-address results remain unverified. These queries report DNS responses only and do not establish service availability.
 

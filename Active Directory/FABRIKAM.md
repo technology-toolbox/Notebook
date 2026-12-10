@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T09:46:21-07:00
+modified: 2026-12-10T05:59:40-07:00
 ---
 
 ## Forest profile
@@ -102,7 +102,7 @@ The AD configuration partition query returned no enrollment-service registration
 
 | Transport | Reported `options` | Ignore schedules | Bridge all site links |
 | --- | --- | --- | --- |
-| IP | `null` | No (`0x1` not set) | Enabled (`0x2` not set) |
+| IP | (none) | No (`0x1` not set) | Enabled (`0x2` not set) |
 | SMTP | 1 | Yes (`0x1` set) | Enabled (`0x2` not set) |
 
 Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity.
@@ -115,7 +115,7 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 
 | Site link | Sites in link | Cost | Replication interval | Schedule | Reported `options` |
 | --- | --- | --- | --- | --- | --- |
-| DEFAULTIPSITELINK | Azure-West-US, Fabrikam-HQ | 100 | 180 minutes | 24x7 | `null` |
+| DEFAULTIPSITELINK | Azure-West-US, Fabrikam-HQ | 100 | 180 minutes | 24x7 | (none) |
 
 The site link schedule attribute was blank, which indicates the default site link availability (24 hours a day, 7 days a week).
 
@@ -140,7 +140,7 @@ The site link schedule attribute was blank, which indicates the default site lin
 
 | Inter-site topology generator | Reported `options` |
 | ----------------------------- | ------------------ |
-| (unknown)                     | `null`             |
+| (unknown)                     | (none)             |
 
 The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was not returned and is not inferred.
 
@@ -162,12 +162,12 @@ The Azure-West-US value for `interSiteTopologyGenerator` distinguished name was 
 
 | Inter-Site Topology Generator server | Reported `options` |
 | ------------------------------------ | ------------------ |
-| FAB-DC09                             | `null`             |
+| FAB-DC09                             | (none)             |
 
 | Server object | Preferred bridgehead transports | Reported `options` |
 | ------------- | ------------------------------- | ------------------ |
-| FAB-DC09      | (none)                          | `null`             |
-| FAB-DC10      | (none)                          | `null`             |
+| FAB-DC09      | (none)                          | (none)             |
+| FAB-DC10      | (none)                          | (none)             |
 
 ### Replication connections
 

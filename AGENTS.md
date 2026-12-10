@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-09T09:12:12-07:00
+modified: 2026-12-10T05:59:47-07:00
 ---
 
 ## Introduction
@@ -20,6 +20,8 @@ There is no manifest, lockfile, build/test/lint config, CI, or application code;
 - `package.json` has no build, lint, or real test workflow: `npm test` is a placeholder that exits with an error. Prettier 3.4.2 is the only dev dependency; if needed, run it only on intentionally edited files (`npx prettier --check <file>` / `--write <file>`).
 - Use straight ASCII apostrophes and quotation marks in all agent-authored content and replies while working in this repository. Do not use U+2018, U+2019, U+201C, or U+201D, including when quoting user-provided or external text verbatim.
 - When documenting a property whose value is an empty string, write `(blank)` instead of leaving the value empty. Do not use `(blank)` for null values, unavailable properties, or query failures; record those distinctly.
+- When documenting a property whose value is a null object, write `(none)` instead of leaving the value empty. Do not use `(none)` for unavailable properties, or query failures; record those distinctly.
+- Use backticks for code and literal text that must be treated exactly as written, including inline code, fenced code blocks, literal Markdown symbols, and commands. Use them for literal values such as DNs in prose, but omit them when a literal value is the entire contents of a table cell; in a mixed-content cell, backtick only the literal value. Do not use backticks for emphasis or decoration.
 
 ## Username handling
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-09T09:46:21-07:00
+modified: 2026-12-10T05:59:33-07:00
 ---
 
 ## Forest profile
@@ -89,7 +89,7 @@ The AD configuration partition query returned no enrollment-service registration
 
 | Transport | Reported `options` | Ignore schedules | Bridge all site links |
 | --- | --- | --- | --- |
-| IP | `null` | No (`0x1` not set) | Enabled (`0x2` not set) |
+| IP | (none) | No (`0x1` not set) | Enabled (`0x2` not set) |
 | SMTP | 1 | Yes (`0x1` set) | Enabled (`0x2` not set) |
 
 Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site link schedules and bit `0x2` means explicit site link bridges are required for transitive connectivity.
@@ -102,7 +102,7 @@ Transport `options` is a bit field. For IP and SMTP, bit `0x1` means ignore site
 
 | Site link | Sites in link | Cost | Replication interval | Schedule | Reported `options` |
 | --- | --- | --- | --- | --- | --- |
-| DEFAULTIPSITELINK | Contoso-HQ | 100 | 180 minutes | 24x7 | `null` |
+| DEFAULTIPSITELINK | Contoso-HQ | 100 | 180 minutes | 24x7 | (none) |
 
 The site link schedule attribute was blank, which indicates the default site link availability (24 hours a day, 7 days a week).
 
@@ -127,12 +127,12 @@ The site link schedule attribute was blank, which indicates the default site lin
 
 | Inter-Site Topology Generator server | Reported `options` |
 | ------------------------------------ | ------------------ |
-| CON-DC08                             | `null`             |
+| CON-DC08                             | (none)             |
 
 | Server object | Preferred bridgehead transports | Reported `options` |
 | ------------- | ------------------------------- | ------------------ |
-| CON-DC07      | (none)                          | `null`             |
-| CON-DC08      | (none)                          | `null`             |
+| CON-DC07      | (none)                          | (none)             |
+| CON-DC08      | (none)                          | (none)             |
 
 ### Replication connections
 
