@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-10T09:03:21-07:00
+modified: 2026-12-10T09:26:02-07:00
 ---
 
 ## Introduction
@@ -222,16 +222,20 @@ $UnresolvedTrustTargets = @(
 
 Write-Output "Dotted trust target candidates:"
 $TrustNamespaceCandidates | Format-List
+Write-Output ""
 
 Write-Output "Trust targets without a fully qualified name:"
 $UnresolvedTrustTargets | Format-List
+Write-Output ""
 
+Write-Output "Relevant DNS zones:"
 $RelevantZoneNames = @($Forest.Domains) +
     @("_msdcs.$($Forest.RootDomain)") +
     $TrustNamespaceCandidates |
     Sort-Object -Unique
 
 $RelevantZoneNames | Format-List
+Write-Output ""
 ```
 
 Add any verified parent-zone, conditional-forwarder, or stub-zone names that provide resolution for these trust namespaces. If a namespace or trust target cannot be verified, record it as unknown rather than inventing a value.
