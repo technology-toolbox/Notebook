@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-10T05:59:47-07:00
+modified: 2026-12-10T15:47:38-07:00
 ---
 
 ## Introduction
@@ -93,7 +93,9 @@ These rules override agent skills' default instructions to resolve, close, or up
 
 ## Runbooks
 
-PowerShell in runbooks must format results with `Format-List`, not `Format-Table`. Auto-sized tables render poorly without a fixed-width font, and `Format-List` avoids readability issues with very wide tables.
+- The operator executes infrastructure commands on an approved workstation; the agent reviews the operator's results and does not execute those commands.
+- During interactive runbook execution, present at most one executable code block per prompt. Preserve the runbook order and safety requirements. After the operator runs a block, wait for their response and review its output and errors before providing the next block.
+- PowerShell in runbooks must format results with `Format-List`, not `Format-Table`. Auto-sized tables render poorly without a fixed-width font, and `Format-List` avoids readability issues with very wide tables.
 
 ## Active Directory DN formatting
 
