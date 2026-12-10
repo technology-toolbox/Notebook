@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-09T12:55:59-07:00
+modified: 2026-12-10T09:03:21-07:00
 ---
 
 ## Introduction
@@ -128,10 +128,28 @@ The domain list and controller inventory determine the expected AD namespaces an
 ```powershell
 # READ-ONLY
 $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
+    $NameServerQuerySucceeded = $false
+    $NameHosts = @()
+
+    try {
+        $NameHosts = @(
+            Resolve-DnsName -Name $DomainName -Type NS -DnsOnly -NoHostsFile `
+                -ErrorAction Stop |
+                Where-Object Section -eq 'Answer' |
+                Sort-Object NameHost |
+                Select-Object -ExpandProperty NameHost
+        )
+        $NameServerQuerySucceeded = $true
+    }
+    catch {
+        Write-Warning "Unable to query NS records for $DomainName; IsDnsServer is unknown: $($_.Exception.Message)"
+    }
+
     Get-ADDomainController -Filter * -Server $DomainName |
         ForEach-Object {
             $DC = $_
             $DsaGuid = $null
+            $IsDnsServer = $null
 
             if (-not [string]::IsNullOrWhiteSpace($DC.NTDSSettingsObjectDN)) {
                 $NtdsSettings = Get-ADObject -Identity $DC.NTDSSettingsObjectDN `
@@ -139,11 +157,27 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
                 $DsaGuid = $NtdsSettings.ObjectGUID.Guid
             }
 
+            if ($NameServerQuerySucceeded) {
+                $IsDnsServer = $false
+
+                foreach ($NameHost in $NameHosts) {
+                    if ([string]::Equals(
+                        $NameHost.TrimEnd('.'),
+                        $DC.HostName.TrimEnd('.'),
+                        [StringComparison]::OrdinalIgnoreCase
+                    )) {
+                        $IsDnsServer = $true
+                        break
+                    }
+                }
+            }
+
             [PSCustomObject]@{
                 Domain = $DomainName
                 HostName = $DC.HostName
                 Site = $DC.Site
                 IsGlobalCatalog = $DC.IsGlobalCatalog
+                IsDnsServer = $IsDnsServer
                 NtdsSettingsObjectDN = $DC.NTDSSettingsObjectDN
                 DsaGuid = $DsaGuid
             }
