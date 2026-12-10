@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-10T11:41:39-07:00
+modified: 2026-12-10T15:30:13-07:00
 ---
 
 ## Introduction
@@ -254,7 +254,7 @@ Add any verified parent-zone, conditional-forwarder, or stub-zone names that pro
 
 ### 4. Get domain controller DNS client configuration
 
-This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search settings. It does not change client configuration.
+This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search settings. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface` from both interface-specific details and configured DNS server addresses. This step does not change client configuration.
 
 Run remotely only over an already-approved PowerShell remoting path. If that path is unavailable, skip the remote query and have an authorized operator run the same read-only commands locally on the affected controller. Do not enable remoting.
 
@@ -265,14 +265,18 @@ Write-Output "## Domain controller DNS client configuration"
 Write-Output ""
 
 $DnsClientConfigurationQuery = {
+    # Important: omit pseudo-interfaces from DNS client configuration
+
     Write-Output "DNS client interface-specific configuration:"
     Get-DnsClient |
+        Where-Object { $_.InterfaceAlias -notlike '*Pseudo-Interface*' } |
         Select-Object InterfaceAlias, InterfaceIndex, ConnectionSpecificSuffix,
             RegisterThisConnectionsAddress, UseSuffixWhenRegistering |
         Format-List
 
     Write-Output "Configured DNS server addresses:"
     Get-DnsClientServerAddress |
+        Where-Object { $_.InterfaceAlias -notlike '*Pseudo-Interface*' } |
         Select-Object InterfaceAlias, InterfaceIndex, AddressFamily, ServerAddresses |
         Format-List
 
@@ -291,7 +295,7 @@ $DomainControllerTargets |
     }
 ```
 
-Record each controller's interface, configured resolver addresses and order, connection-specific suffix, address-registration settings, global suffix search list, and whether the query succeeded. Treat loopback addresses as local to the controller that reported them; do not query a loopback address from the workstation as if it identified that controller.
+Record each controller's real network interfaces, configured resolver addresses and order, connection-specific suffix, address-registration settings, global suffix search list, and whether the query succeeded. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface`; retain legitimate virtual adapters. Treat loopback addresses as local to the controller that reported them; do not query a loopback address from the workstation as if it identified that controller.
 
 ### 5. Get DNS records and verify configuration
 

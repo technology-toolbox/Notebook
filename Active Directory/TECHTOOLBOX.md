@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-10T15:08:29-07:00
+modified: 2026-12-10T15:30:13-07:00
 ---
 
 ## Forest profile
@@ -242,17 +242,17 @@ TECHTOOLBOX has 1 trust relationship:
 
 #### DNS client interface-specific configuration
 
-No connection-specific DNS suffix was reported on any interface. Resolution of unqualified names uses the enabled global suffix search list shown below.
+No connection-specific DNS suffix was reported on either Management interface. Resolution of unqualified names uses the enabled global suffix search list shown below.
 
-| Property | TT-DC12 Management | TT-DC12 Loopback | TT-DC13 Management | TT-DC13 Loopback |
-| --- | --- | --- | --- | --- |
-| Interface name | Management | Loopback Pseudo-Interface 1 | Management | Loopback Pseudo-Interface 1 |
-| IPv4 DNS server addresses, in order | `10.1.30.3`, `127.0.0.1` | None returned | `10.1.30.2`, `127.0.0.1` | None returned |
-| IPv6 DNS server addresses | `::1` | `fec0:0:0:ffff::1`, `fec0:0:0:ffff::2`, `fec0:0:0:ffff::3` | `::1` | `fec0:0:0:ffff::1`, `fec0:0:0:ffff::2`, `fec0:0:0:ffff::3` |
-| For resolution of unqualified names | Global suffix search list enabled | Global suffix search list enabled | Global suffix search list enabled | Global suffix search list enabled |
-| DNS suffix for this connection | (blank) | (blank) | (blank) | (blank) |
-| Register this connection's addresses in DNS | True | True | True | True |
-| Use this connection's DNS suffix in DNS registration | False | False | False | False |
+| Property | TT-DC12 Management | TT-DC13 Management |
+| --- | --- | --- |
+| Interface name | Management | Management |
+| IPv4 DNS server addresses, in order | `10.1.30.3`, `127.0.0.1` | `10.1.30.2`, `127.0.0.1` |
+| IPv6 DNS server addresses | `::1` | `::1` |
+| For resolution of unqualified names | Global suffix search list enabled | Global suffix search list enabled |
+| DNS suffix for this connection | (blank) | (blank) |
+| Register this connection's addresses in DNS | True | True |
+| Use this connection's DNS suffix in DNS registration | False | False |
 
 #### DNS client global configuration
 
