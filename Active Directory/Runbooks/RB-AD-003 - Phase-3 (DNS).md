@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-10T09:26:02-07:00
+modified: 2026-12-10T10:53:27-07:00
 ---
 
 ## Introduction
@@ -121,12 +121,16 @@ Get-ADDomain -Identity $Forest.RootDomain -Server $Forest.RootDomain |
 
 If a module is unavailable or the returned domain does not match the forest being documented, stop and record the issue.
 
-### 3. Identify domain controllers and relevant DNS namespaces
+### 3. Get DNS domain controllers and relevant DNS namespaces
 
 The domain list and controller inventory determine the expected AD namespaces and locator targets. Query the current AD trust objects during this phase to identify candidate DNS namespaces for trusted domains.
 
 ```powershell
 # READ-ONLY
+Write-Output ""
+Write-Output "## DNS domain controller and relevant DNS namespaces"
+Write-Output ""
+
 $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
     $NameServerQuerySucceeded = $false
     $NameHosts = @()
@@ -183,6 +187,10 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
         }
 }
 
+Write-Output ""
+Write-Output "### Domain controllers"
+Write-Output ""
+
 $DomainControllerTargets |
     Sort-Object Domain, HostName |
     Format-List
@@ -192,6 +200,10 @@ Query trust objects from each domain in the current forest. Dotted trust target 
 
 ```powershell
 # READ-ONLY
+Write-Output ""
+Write-Output "### Trusts"
+Write-Output ""
+
 $TrustSummary = foreach ($DomainName in $Forest.Domains) {
     Get-ADTrust -Filter * -Server $DomainName |
         Select-Object @{Name = 'QueriedDomain'; Expression = { $DomainName }},
@@ -240,7 +252,7 @@ Write-Output ""
 
 Add any verified parent-zone, conditional-forwarder, or stub-zone names that provide resolution for these trust namespaces. If a namespace or trust target cannot be verified, record it as unknown rather than inventing a value.
 
-### 4. Collect domain controller DNS client settings
+### 4. Get domain controller DNS client settings
 
 This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search settings. It does not change client configuration.
 
@@ -248,8 +260,12 @@ Run remotely only over an already-approved PowerShell remoting path. If that pat
 
 ```powershell
 # READ-ONLY (remote query requires pre-approved PowerShell remoting)
+Write-Output ""
+Write-Output "## Domain controller DNS client settings"
+Write-Output ""
+
 $DnsClientConfigurationQuery = {
-    Write-Output "DNS client interface settings:"
+    Write-Output "DNS client interface-specific configuration:"
     Get-DnsClient |
         Select-Object InterfaceAlias, InterfaceIndex, ConnectionSpecificSuffix,
             RegisterThisConnectionsAddress, UseSuffixWhenRegistering |
@@ -260,7 +276,7 @@ $DnsClientConfigurationQuery = {
         Select-Object InterfaceAlias, InterfaceIndex, AddressFamily, ServerAddresses |
         Format-List
 
-    Write-Output "Global DNS client settings:"
+    Write-Output "DNS client global configuration:"
     Get-DnsClientGlobalSetting | Format-List
 }
 
@@ -268,6 +284,8 @@ $DomainControllerTargets |
     Sort-Object Domain, HostName |
     ForEach-Object {
         Write-Output "Domain controller: $($_.HostName)"
+        Write-Output ("=" * 80)
+
         Invoke-Command -ComputerName $_.HostName `
             -ScriptBlock $DnsClientConfigurationQuery
     }
@@ -275,12 +293,16 @@ $DomainControllerTargets |
 
 Record each controller's interface, configured resolver addresses and order, connection-specific suffix, address-registration settings, global suffix search list, and whether the query succeeded. Treat loopback addresses as local to the controller that reported them; do not query a loopback address from the workstation as if it identified that controller.
 
-### 5. Identify DNS servers and verify zone name-server responses
+### 5. Get DNS records and verify configuration
 
 Use resolver addresses from Step 4 as initial DNS query targets. Add verified DNS server names or addresses confirmed during this phase by the DNS operator. Query the SOA/NS data for the relevant namespaces against these known targets:
 
 ```powershell
 # READ-ONLY
+Write-Output ""
+Write-Output "## DNS records and verification"
+Write-Output ""
+
 $DnsSeedServers = @(
     # Add verified resolver IP addresses or DNS server names from Step 4
     # or confirmed by the DNS operator during this phase. Map loopback
@@ -288,7 +310,13 @@ $DnsSeedServers = @(
 )
 
 foreach ($DnsServer in $DnsSeedServers) {
+    Write-Output "DNS server: $DnsServer"
+    Write-Output ("=" * 80)
+
     foreach ($ZoneName in $RelevantZoneNames) {
+        Write-Output "Zone: $ZoneName"
+        Write-Output ("-" * 80)
+
         Write-Output "NS response for $ZoneName from ${DnsServer}:"
         Resolve-DnsName -Name $ZoneName -Type NS -Server $DnsServer `
             -DnsOnly -NoHostsFile |
@@ -314,13 +342,20 @@ $DnsServerTargets = @(
 
 Do not assume every domain controller runs DNS or that the seed resolver list is complete. A DNS response does not by itself prove that the responding server hosts the zone. If the list of DNS servers cannot be established or a target cannot be queried, record the source and limitation; keep the affected server coverage incomplete.
 
-### 6. Collect DNS server configuration
+### 6. Get DNS server configuration
 
 Run the following read-only queries against each verified DNS server target. `Get-DnsServerZone` settings include zone type, AD integration and replication information where applicable, dynamic updates, and other returned zone-level properties. Conditional forwarders are represented as DNS zones; include those relevant to the trusted namespaces identified above.
 
 ```powershell
 # READ-ONLY
+Write-Output ""
+Write-Output "## DNS server configuration"
+Write-Output ""
+
 foreach ($DnsServer in $DnsServerTargets) {
+    Write-Output "DNS server: $DnsServer"
+    Write-Output ("=" * 80)
+
     Write-Output "DNS server settings: $DnsServer"
     Get-DnsServerSetting -ComputerName $DnsServer -All |
         Select-Object ComputerName, ListeningIPAddress, AllIPAddress,
@@ -343,14 +378,24 @@ foreach ($DnsServer in $DnsServerTargets) {
 
 Record the listening addresses, relevant server settings, recursion configuration, forwarder targets and timeouts, root hints where applicable, and server scavenging settings. Root hints are a configured fallback, not proof that they are used for a particular query. Preserve returned values; do not infer unreturned defaults.
 
-### 7. Collect relevant zone configuration and apex records
+### 7. Get zone configuration and apex records
 
 For each DNS server, inspect only the AD domain zones, the forest `_msdcs` zone, and verified zones or forwarders needed for the relevant trust namespaces. Use `Format-List` so returned DNS details remain readable.
 
 ```powershell
 # READ-ONLY
+Write-Output ""
+Write-Output "## Zone configuration and apex records"
+Write-Output ""
+
 foreach ($DnsServer in $DnsServerTargets) {
+    Write-Output "DNS server: $DnsServer"
+    Write-Output ("=" * 80)
+
     foreach ($ZoneName in $RelevantZoneNames) {
+        Write-Output "Zone: $ZoneName"
+        Write-Output ("-" * 80)
+
         Write-Output "Zone configuration: $ZoneName on $DnsServer"
         $Zone = Get-DnsServerZone -ComputerName $DnsServer -Name $ZoneName
         $Zone | Format-List *
@@ -382,12 +427,16 @@ Record zone type, whether it is AD-integrated, its replication scope or director
 
 For any relevant conditional forwarder or stub zone whose name differs from the AD domain or `_msdcs` zone names, add its verified name to `$RelevantZoneNames` before running this step. Do not enumerate unrelated zone records.
 
-### 8. Query selected AD locator records
+### 8. Get AD locator records
 
 Query the following locator record names against each verified DNS server. These names are constructed from the forest's actual domains, root domain, and sites. Verify site-specific DNS labels from DNS evidence collected during this phase, using the current site and controller inventory as context. Do not copy labels from Phase 2 notes or infer that a display name containing special characters is encoded literally. If a label cannot be verified, leave it out and record the affected site-specific locator coverage as unknown or incomplete.
 
 ```powershell
 # READ-ONLY
+Write-Output ""
+Write-Output "## AD locator records"
+Write-Output ""
+
 $SiteDnsLabels = @(
     # Add verified site DNS labels for this forest.
 )
@@ -420,6 +469,9 @@ foreach ($SiteLabel in $SiteDnsLabels) {
 $LocatorNames = $LocatorNames | Sort-Object -Unique
 
 foreach ($DnsServer in $DnsServerTargets) {
+    Write-Output "DNS server: $DnsServer"
+    Write-Output ("=" * 80)
+
     foreach ($RecordName in $LocatorNames) {
         Write-Output "SRV query: $RecordName from $DnsServer"
         Resolve-DnsName -Name $RecordName -Type SRV -Server $DnsServer `
@@ -436,6 +488,9 @@ Query A and AAAA records only for the domain controllers identified in Step 3, a
 ```powershell
 # READ-ONLY
 foreach ($DnsServer in $DnsServerTargets) {
+    Write-Output "DNS server: $DnsServer"
+    Write-Output ("=" * 80)
+
     foreach ($DC in $DomainControllerTargets) {
         if ([string]::IsNullOrWhiteSpace($DC.HostName)) {
             Write-Output "Unknown DNS host name for domain controller in $($DC.Domain)"
