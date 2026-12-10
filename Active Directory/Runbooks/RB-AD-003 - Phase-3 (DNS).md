@@ -178,7 +178,6 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
                 Site = $DC.Site
                 IsGlobalCatalog = $DC.IsGlobalCatalog
                 IsDnsServer = $IsDnsServer
-                NtdsSettingsObjectDN = $DC.NTDSSettingsObjectDN
                 DsaGuid = $DsaGuid
             }
         }
