@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-10T06:04:27-07:00
+modified: 2026-12-10T11:41:39-07:00
 ---
 
 ## Forest profile
@@ -205,7 +205,7 @@ The site link schedule attribute was blank, which indicates the default site lin
 - **PowerShell module:** ActiveDirectory `1.0.1.0`
 - **Required queries:** completed for this forest without reported errors
 
-## Phase 3: DNS configuration and AD locator records
+## Phase 3: DNS configuration and AD records
 
 ### Forest, trust, and collection details
 

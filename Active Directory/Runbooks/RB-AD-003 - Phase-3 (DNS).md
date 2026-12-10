@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-10T10:53:27-07:00
+modified: 2026-12-10T11:41:39-07:00
 ---
 
 ## Introduction
@@ -36,7 +36,7 @@ Run once for each forest as part of Phase 3 discovery. Complete the phase for al
 - Network and DNS connectivity to the forest being documented, plus directory read access to each domain.
 - An account authorized to read the relevant DNS server configuration. Do not request elevated access solely for this inventory.
 - For remote DNS client queries, an already-approved PowerShell remoting path and permissions. If remoting is not approved, an authorized operator can run the read-only client queries locally on each domain controller.
-- DNS server names or addresses from verified sources collected during this phase, such as domain controller DNS client settings, authoritative NS records, or confirmation from the DNS operator. Do not assume every domain controller runs DNS.
+- DNS server names or addresses from verified sources collected during this phase, such as domain controller DNS client configuration, authoritative NS records, or confirmation from the DNS operator. Do not assume every domain controller runs DNS.
 - Access to the Notebook repository's commit history through Git or GitHub to identify the runbook revision used.
 
 ## Decision flow
@@ -252,7 +252,7 @@ Write-Output ""
 
 Add any verified parent-zone, conditional-forwarder, or stub-zone names that provide resolution for these trust namespaces. If a namespace or trust target cannot be verified, record it as unknown rather than inventing a value.
 
-### 4. Get domain controller DNS client settings
+### 4. Get domain controller DNS client configuration
 
 This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search settings. It does not change client configuration.
 
@@ -261,7 +261,7 @@ Run remotely only over an already-approved PowerShell remoting path. If that pat
 ```powershell
 # READ-ONLY (remote query requires pre-approved PowerShell remoting)
 Write-Output ""
-Write-Output "## Domain controller DNS client settings"
+Write-Output "## Domain controller DNS client configuration"
 Write-Output ""
 
 $DnsClientConfigurationQuery = {
@@ -520,6 +520,68 @@ Record the returned DC host addresses and DSA GUID CNAME targets where present. 
 ### 9. Review and document this forest before continuing
 
 Review the collected evidence with the operator. Share only reviewed results needed to confirm findings. Do not paste raw command output into the notebook. Record verified findings, provenance, caveats, and failed or unrun queries in the forest's note. Then repeat this procedure for the next forest in the agreed order.
+
+Document the results for this phase in a separate section with heading `Phase 3: DNS configuration and AD records` and include the following subsections:
+
+- `Domain controllers, trusts, and DNS zones relevant to Active Directory`
+  - `Domain controllers`
+    - `{{NetBIOS domain name}} domain controllers:`
+      - Summary table
+        - Columns: `Host`, `Site`, `Global catalog`, `DNS server`
+        - One row per domain controller; use its short host name in `Host`
+  - `Trusts`
+    - `{{NetBIOS domain name}} has {{number}} trust relationship(s):`
+      - Create a separate summary table for each trust
+        - Columns: `Property`, `Value`
+        - Rows: `This domain`, `Other domain`, `Trust type`, `Direction`, `Relevant DNS namespace`
+  - `DNS zones relevant to Active Directory`
+    - Summary table
+      - Columns: `Zone`, `Comment`
+      - One row per DNS zone relevant to Active Directory
+- `Domain controller DNS client configuration`
+  - `DNS client interface-specific configuration`
+    - Summary table
+      - Columns: `Property` followed by one column for each domain controller network interface
+      - Rows: `Interface name`, `IPv4 DNS server addresses, in order`, `IPv6 DNS server addresses`, `For resolution of unqualified names`, `DNS suffix for this connection`, `Register this connection's addresses in DNS`, `Use this connection's DNS suffix in DNS registration`
+  - `DNS client global configuration`
+    - Summary table
+      - Columns: `Property` followed by one column for each domain controller
+      - Rows: `Use suffix search list`, `Suffix search list`, `Use devolution`, `Devolution level`
+- `DNS server configuration`
+  - Summary table
+    - Columns: `Property` followed by one column for each verified DNS server
+    - Rows: `Listening addresses`, `IPv6 enabled`, `DNSSEC enabled`, `Directory partitions enabled`, `Recursion`, `Forwarders`, `Root hints enabled`, `Scavenging settings`
+  - `Root hints`
+    - Summary table
+      - Columns: `Root server`, `Address returned`, `Record type`, `DNS servers`
+      - One row per root server; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
+- `DNS zone configuration`
+  - `Name servers ([zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) NS responses)`
+  - `Zone: {{zone name}}`
+    - Summary table
+      - Columns: `Property`, `Value`
+      - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone from a specific DNS server using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
+- `AD locator records and domain controller address records`
+  - `AD locator records`
+    - Summary table
+      - Columns: `Locator records`, `Targets and ports`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the records
+      - Rows: `General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP`, `PDC LDAP`, `General, DC-specific, and site-specific Kerberos`, `General and site-specific global catalog; general and site-specific LDAP global catalog`
+  - `Domain controller address records`
+    - Summary table
+      - Columns: `Domain controller`, `Record type`, `Addresses returned`, `DNS servers`
+      - One row per domain controller/record type/addresses returned result, listing the DNS servers that returned it; if a DNS query returns an empty response, substitute "No records returned" for the addresses returned
+  - `Directory System Agent (DSA) records`
+    - Summary table
+      - Columns: `Domain controller`, `DSA GUID`, `CNAME target`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
+      - One row per distinct controller/CNAME target result, listing the DNS servers that returned it
+- `Phase 3 collection and verification`
+  - Unordered list
+    - `**Collection timestamp recorded at start:**` `{{timestamp}}`
+    - `**Runbook:** [[{{runbook title}}|{{runbook ID}}]], revision` `{{commit hash}}`
+    - `**Executing account:**` `{{username or UPN}}`
+    - `**Collection workstation:**` `{{workstation FQDN}}`
+    - `**PowerShell module versions:**` `{{module names and versions}}`
+    - Record failed or unrun queries, sanitized errors, unresolved trust targets, discrepancies, caveats, and other coverage limitations
 
 ## Validation
 
