@@ -401,18 +401,58 @@ foreach ($DnsServer in $DnsServerTargets) {
         Write-Output ("-" * 80)
 
         Write-Output "Zone configuration: $ZoneName on $DnsServer"
-        $Zone = Get-DnsServerZone -ComputerName $DnsServer -Name $ZoneName
-        $Zone | Format-List *
+        $Zone = $null
+        $ZoneQuerySucceeded = $false
 
-        if ($Zone -and $Zone.ZoneType -eq 'Primary') {
+        try {
+            $Zone = Get-DnsServerZone -ComputerName $DnsServer `
+                -Name $ZoneName -ErrorAction Stop
+
+            if ($Zone) {
+                $ZoneQuerySucceeded = $true
+                $Zone | Format-List *
+            }
+            else {
+                Write-Output "Zone configuration query returned no results."
+            }
+        }
+        catch {
+            Write-Output "Zone configuration query failed: $($_.Exception.Message)"
+        }
+
+        if ($ZoneQuerySucceeded -and $Zone.ZoneType -eq 'Primary') {
             Write-Output "Zone aging settings: $ZoneName on $DnsServer"
             Get-DnsServerZoneAging -ComputerName $DnsServer -Name $ZoneName |
                 Format-List *
         }
 
         Write-Output "Zone delegations: $ZoneName on $DnsServer"
-        Get-DnsServerZoneDelegation -ComputerName $DnsServer -Name $ZoneName |
-            Format-List *
+        if (-not $ZoneQuerySucceeded -or
+            [string]::IsNullOrWhiteSpace($Zone.ZoneType)) {
+            Write-Output "Delegation query status: Not run; zone type could not be verified."
+        }
+        elseif ($Zone.ZoneType -in @('Primary', 'Secondary')) {
+            try {
+                $Delegations = @(
+                    Get-DnsServerZoneDelegation -ComputerName $DnsServer `
+                        -Name $ZoneName -ErrorAction Stop
+                )
+
+                if ($Delegations.Count -eq 0) {
+                    Write-Output "Delegation query status: Succeeded; no delegation objects returned."
+                }
+                else {
+                    Write-Output "Delegation query status: Succeeded; delegation objects returned."
+                    $Delegations | Format-List *
+                }
+            }
+            catch {
+                Write-Output "Delegation query status: Failed: $($_.Exception.Message)"
+            }
+        }
+        else {
+            Write-Output "Delegation query status: Not applicable; zone type '$($Zone.ZoneType)' is not primary or secondary."
+        }
 
         Write-Output "Zone SOA record: $ZoneName on $DnsServer"
         Get-DnsServerResourceRecord -ComputerName $DnsServer `
@@ -427,7 +467,7 @@ foreach ($DnsServer in $DnsServerTargets) {
 }
 ```
 
-Record zone type, whether it is AD-integrated, its replication scope or directory partition when returned, dynamic update setting, relevant zone-transfer properties when returned, aging settings for primary zones, and any relevant delegation. Record the [zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) SOA and NS values. A successful query returning no delegation is different from a failed query. `Get-DnsServerZoneAging` applies to primary zones; do not treat it as a failure when the zone is not primary.
+Record zone type, whether it is AD-integrated, its replication scope or directory partition when returned, dynamic update setting, relevant zone-transfer properties when returned, aging settings for primary zones, and any relevant delegation. Record the [zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) SOA and NS values. Delegation queries run only for verified primary or secondary zones. A successful query returning no delegation is distinct from a failed query; if zone type cannot be verified, record the delegation query as not run. For other verified zone types, including stub zones, record delegation as not applicable. `Get-DnsServerZoneAging` applies to primary zones; do not treat it as a failure when the zone is not primary.
 
 For any relevant conditional forwarder or stub zone whose name differs from the AD domain or `_msdcs` zone names, add its verified name to `$RelevantZoneNames` before running this step. Do not enumerate unrelated zone records.
 
