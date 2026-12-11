@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-11T05:04:19-07:00
+modified: 2026-12-11T05:43:31-07:00
 ---
 
 ## Introduction
@@ -95,6 +95,8 @@ These rules override agent skills' default instructions to resolve, close, or up
 ## Runbooks
 
 - The operator executes infrastructure commands on an approved workstation; the agent reviews the operator's results and does not execute those commands.
+- Distinguish commands specified by the runbook from supplemental, adapted, or newly proposed steps. Before presenting any step that is not explicitly specified, state that it is not in the runbook, explain why it is proposed, and summarize its scope and whether it is read-only or mutating. If its scope, safety, or authorization is unclear, stop and ask the operator before providing an executable command.
+- If no supplemental step is both justified and authorized, follow the runbook's path for unknown, failed, or incomplete coverage instead of improvising.
 - During interactive runbook execution, present at most one executable code block per prompt. Preserve the runbook order and safety requirements. After the operator runs a block, wait for their response and review its output and errors before providing the next block.
 - PowerShell in runbooks must format results with `Format-List`, not `Format-Table`. Auto-sized tables render poorly without a fixed-width font, and `Format-List` avoids readability issues with very wide tables.
 
