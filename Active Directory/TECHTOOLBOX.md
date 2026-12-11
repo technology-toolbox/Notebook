@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-10T17:00:57-07:00
+modified: 2026-12-10T17:12:09-07:00
 ---
 
 ## Forest profile
@@ -251,16 +251,16 @@ No connection-specific DNS suffix was reported on either Management interface. R
 | IPv6 DNS server addresses | ::1 | ::1 |
 | For resolution of unqualified names | Global suffix search list enabled | Global suffix search list enabled |
 | DNS suffix for this connection | (blank) | (blank) |
-| Register this connection's addresses in DNS | True | True |
-| Use this connection's DNS suffix in DNS registration | False | False |
+| Register this connection's addresses in DNS | Yes | Yes |
+| Use this connection's DNS suffix in DNS registration | No | No |
 
 #### DNS client global configuration
 
 | Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
-| Use suffix search list | True | True |
+| Use suffix search list | Yes | Yes |
 | Suffix search list | corp.technologytoolbox.com | corp.technologytoolbox.com |
-| Use devolution | True | True |
+| Use devolution | Yes | Yes |
 | Devolution level | 0 | 0 |
 
 ### DNS server configuration

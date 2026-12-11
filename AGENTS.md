@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-10T15:47:38-07:00
+modified: 2026-12-11T05:04:19-07:00
 ---
 
 ## Introduction
@@ -22,6 +22,7 @@ There is no manifest, lockfile, build/test/lint config, CI, or application code;
 - When documenting a property whose value is an empty string, write `(blank)` instead of leaving the value empty. Do not use `(blank)` for null values, unavailable properties, or query failures; record those distinctly.
 - When documenting a property whose value is a null object, write `(none)` instead of leaving the value empty. Do not use `(none)` for unavailable properties, or query failures; record those distinctly.
 - Use backticks for code and literal text that must be treated exactly as written, including inline code, fenced code blocks, literal Markdown symbols, and commands. Use them for literal values such as DNs in prose, but omit them when a literal value is the entire contents of a table cell; in a mixed-content cell, backtick only the literal value. Do not use backticks for emphasis or decoration.
+- In Markdown tables, write boolean values as `Yes` or `No`. Change only cells that express boolean values, not code, or other literal text.
 
 ## Username handling
 

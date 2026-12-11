@@ -1,6 +1,6 @@
 ---
 created: 2018-04-04T11:13:00-06:00
-modified: 2024-12-08T18:21:09-07:00
+modified: 2026-12-10T17:12:09-07:00
 ---
 
 ## Configure build definition for team project
@@ -63,7 +63,7 @@ Clean: true
 
 | **Task: Get sources** |                       |
 | --------------------- | --------------------- |
-| Clean                 | true                  |
+| Clean                 | Yes                   |
 | Clean options         | All build directories |
 
 ### Update drop location
@@ -203,9 +203,9 @@ Docs\\**</p>
 
 ### Throw error when a build already exists for the specified assembly version
 
-| **Task: Increment assembly version** |       |
-| ------------------------------------ | ----- |
-| Enabled                              | false |
+| **Task: Increment assembly version** |     |
+| ------------------------------------ | --- |
+| Enabled                              | No  |
 
 <table>
 <thead>
@@ -247,7 +247,7 @@ Else<br />
 | **Task: Increment assembly version** |                      |
 | ------------------------------------ | -------------------- |
 | Arguments                            | -UseRestApi -Verbose |
-| Enabled                              | true                 |
+| Enabled                              | Yes                  |
 
 ### Create bug on build failure
 
