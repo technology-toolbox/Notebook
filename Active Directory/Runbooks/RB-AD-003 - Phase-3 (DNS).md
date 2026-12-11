@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-11T06:36:17-07:00
+modified: 2026-12-11T08:21:37-07:00
 ---
 
 ## Introduction
@@ -194,6 +194,15 @@ Write-Output ""
 $DomainControllerTargets |
     Sort-Object Domain, HostName |
     Format-List
+
+$DomainControllersWithUnknownDnsStatus = @(
+    $DomainControllerTargets |
+        Where-Object { $null -eq $_.IsDnsServer }
+)
+
+if ($DomainControllersWithUnknownDnsStatus.Count -gt 0) {
+    Write-Warning "DNS server status is unverified for one or more domain controller(s). DNS discovery is incomplete."
+}
 ```
 
 Query trust objects from each domain in the current forest. Dotted trust target values are candidates for the later SOA and NS queries, not verified DNS namespaces. Do not derive a DNS namespace from a single-label trust target. Use the current-phase DNS evidence to confirm candidates; if a target cannot be confirmed as a relevant DNS namespace, record it as unknown and mark the affected coverage incomplete. Record a successful empty trust query separately from a failed or unrun query.
@@ -348,7 +357,11 @@ Do not assume every domain controller runs DNS or that the seed resolver list is
 
 ### 6. Get DNS server configuration
 
-Run the following read-only queries against each verified DNS server target. `Get-DnsServerZone` settings include zone type, AD integration and replication information where applicable, dynamic updates, and other returned zone-level properties. Conditional forwarders are represented as DNS zones; include those relevant to the trusted namespaces identified above.
+Run the following read-only queries only for DNS servers that are also domain controllers for the forest currently being documented. External trusted-forest DNS servers are intentionally excluded from the inventory. Those are documented when executing this runbook for the corresponding forest.
+
+If no domain controller DNS servers are specified, skip these queries and record configuration coverage as incomplete.
+
+`Get-DnsServerZone` settings include zone type, AD integration and replication information where applicable, dynamic updates, and other returned zone-level properties. Conditional forwarders are represented as DNS zones; include those relevant to the trusted namespaces identified above.
 
 ```powershell
 # READ-ONLY
@@ -356,7 +369,22 @@ Write-Output ""
 Write-Output "## DNS server configuration"
 Write-Output ""
 
-foreach ($DnsServer in $DnsServerTargets) {
+$DomainControllerDnsServers = @(
+    $DomainControllerTargets |
+        Where-Object { $_.IsDnsServer -eq $true } |
+        Select-Object -ExpandProperty HostName -Unique |
+        Sort-Object
+)
+
+if ($DomainControllersWithUnknownDnsStatus.Count -gt 0) {
+    Write-Warning "DNS server configuration is incomplete."
+}
+
+if ($DomainControllerDnsServers.Count -eq 0) {
+    Write-Warning "DNS server configuration discovery cannot be completed because no domain controller DNS servers are specified."
+}
+
+foreach ($DnsServer in $DomainControllerDnsServers) {
     Write-Output "DNS server: $DnsServer"
     Write-Output ("=" * 80)
 
@@ -384,7 +412,7 @@ Record the listening addresses, relevant server settings, recursion configuratio
 
 ### 7. Get zone configuration and apex records
 
-For each DNS server, inspect only the AD domain zones, the forest `_msdcs` zone, and verified zones or forwarders needed for the relevant trust namespaces. Use `Format-List` so returned DNS details remain readable.
+For each domain controller DNS server in the current forest, inspect only the AD domain zones, the forest `_msdcs` zone, and verified zones or forwarders needed for the relevant trust namespaces. Use `Format-List` so returned DNS details remain readable.
 
 ```powershell
 # READ-ONLY
@@ -392,7 +420,15 @@ Write-Output ""
 Write-Output "## Zone configuration and apex records"
 Write-Output ""
 
-foreach ($DnsServer in $DnsServerTargets) {
+if ($DomainControllerDnsServers.Count -eq 0) {
+    Write-Warning "Zone configuration and apex records discovery cannot be completed because no domain controller DNS servers are specified."
+}
+
+if ($DomainControllersWithUnknownDnsStatus.Count -gt 0) {
+    Write-Warning "Zone configuration and apex records discovery is incomplete."
+}
+
+foreach ($DnsServer in $DomainControllerDnsServers) {
     Write-Output "DNS server: $DnsServer"
     Write-Output ("=" * 80)
 
@@ -473,7 +509,7 @@ For any relevant conditional forwarder or stub zone whose name differs from the 
 
 ### 8. Get AD locator records
 
-Query the following locator record names against each verified DNS server. These names are constructed from the forest's actual domains, root domain, and site DNS labels.
+Query the following locator record names against each DNS server. These names are constructed from the forest's actual domains, root domain, and site DNS labels.
 
 > **Note:**
 >
