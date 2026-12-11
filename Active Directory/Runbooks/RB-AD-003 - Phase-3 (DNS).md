@@ -401,7 +401,7 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
     Get-DnsServerForwarder -ComputerName $DnsServer | Format-List *
 
     Write-Output "DNS root hints: $DnsServer"
-    Get-DnsServerRootHint -ComputerName $DnsServer | Format-List *
+    Get-DnsServerRootHint -ComputerName $DnsServer | Format-List
 
     Write-Output "DNS server scavenging settings: $DnsServer"
     Get-DnsServerScavenging -ComputerName $DnsServer | Format-List
@@ -493,12 +493,12 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
         Write-Output "Zone SOA record: $ZoneName on $DnsServer"
         Get-DnsServerResourceRecord -ComputerName $DnsServer `
             -ZoneName $ZoneName -RRType SOA -Node |
-            Format-List *
+            Format-List
 
         Write-Output "Zone apex NS records: $ZoneName on $DnsServer"
         Get-DnsServerResourceRecord -ComputerName $DnsServer `
             -ZoneName $ZoneName -RRType NS -Node |
-            Format-List *
+            Format-List
     }
 }
 ```
