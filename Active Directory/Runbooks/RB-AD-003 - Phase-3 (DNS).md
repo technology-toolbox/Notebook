@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-11T05:50:36-07:00
+modified: 2026-12-11T06:36:17-07:00
 ---
 
 ## Introduction
@@ -433,136 +433,28 @@ For any relevant conditional forwarder or stub zone whose name differs from the 
 
 ### 8. Get AD locator records
 
-First verify site DNS labels using only evidence collected during this phase. The `Site` values in `$DomainControllerTargets` are candidate site names, not verified DNS labels. For each candidate, query the targeted LDAP site locator name against every verified DNS server for each domain that has a current-phase domain controller in that site. Do not copy labels from Phase 2 notes, assume a site's display name is its DNS label, or transform or guess how special characters are encoded. A candidate is verified only when an SRV target matches a domain controller in the current-phase inventory with the queried domain and candidate site. Record mismatched targets as discrepancies; do not verify that candidate. A successful query with no SRV answer, a failed query, and a query that was unavailable or not run are different outcomes. Do not enumerate zone records.
+Query the following locator record names against each verified DNS server. These names are constructed from the forest's actual domains, root domain, and site DNS labels.
 
-The probe below tests candidate names exactly as collected. A candidate containing a dot or backslash is not queried because it cannot be tested as one unescaped DNS label without transforming it; record that probe as unrun and leave the candidate unverified. If no label is verified, `$SiteDnsLabels` remains empty.
-
-```powershell
-# READ-ONLY
-$SiteNameCandidates = @(
-    $DomainControllerTargets |
-        Where-Object { -not [string]::IsNullOrWhiteSpace($_.Site) } |
-        Select-Object -ExpandProperty Site -Unique |
-        Sort-Object
-)
-
-$SiteDnsLabels = @()
-$VerifiedSiteDnsLabels = @()
-
-if ($SiteNameCandidates.Count -eq 0) {
-    Write-Output "No site-name candidates were returned in the current-phase domain controller inventory."
-}
-
-if (@($DnsServerTargets).Count -eq 0) {
-    Write-Output "Site-label probes were not run because no verified DNS server targets are available."
-}
-
-foreach ($SiteNameCandidate in $SiteNameCandidates) {
-    $CandidateDomains = @(
-        $DomainControllerTargets |
-            Where-Object { $_.Site -eq $SiteNameCandidate } |
-            Select-Object -ExpandProperty Domain -Unique |
-            Sort-Object
-    )
-    $CandidateHasMatchingAnswer = $false
-    $CandidateHasMismatch = $false
-
-    if ($SiteNameCandidate.Contains('.') -or $SiteNameCandidate.Contains('\')) {
-        Write-Output "Site-label probe not run: candidate cannot be queried as a single unescaped label: $SiteNameCandidate"
-        continue
-    }
-
-    foreach ($DomainName in $CandidateDomains) {
-        $ProbeName = "_ldap._tcp.$SiteNameCandidate._sites.$DomainName"
-
-        foreach ($DnsServer in $DnsServerTargets) {
-            Write-Output "Site-label SRV probe: $ProbeName from $DnsServer"
-
-            try {
-                $ProbeResults = @(
-                    Resolve-DnsName -Name $ProbeName -Type SRV -Server $DnsServer `
-                        -DnsOnly -NoHostsFile -ErrorAction Stop
-                )
-                $SrvAnswers = @(
-                    $ProbeResults |
-                        Where-Object { $_.Type -eq 'SRV' -and $_.Section -eq 'Answer' }
-                )
-
-                if ($SrvAnswers.Count -eq 0) {
-                    Write-Output "No SRV answer returned for $ProbeName from $DnsServer."
-                    $ProbeResults |
-                        Select-Object Name, Type, Section, NameHost, NameTarget |
-                        Format-List
-                    continue
-                }
-
-                $SrvAnswers |
-                    Select-Object Name, NameTarget, Port, Priority, Weight, TTL |
-                    Format-List
-
-                foreach ($SrvAnswer in $SrvAnswers) {
-                    $Target = $SrvAnswer.NameTarget.TrimEnd('.')
-                    $InventoryMatch = @(
-                        $DomainControllerTargets |
-                            Where-Object {
-                                $_.Domain -eq $DomainName -and
-                                $_.Site -eq $SiteNameCandidate -and
-                                -not [string]::IsNullOrWhiteSpace($_.HostName) -and
-                                [string]::Equals(
-                                    $_.HostName.TrimEnd('.'),
-                                    $Target,
-                                    [StringComparison]::OrdinalIgnoreCase
-                                )
-                            }
-                    )
-                    $TargetMatchesInventory = $InventoryMatch.Count -gt 0
-
-                    if ($TargetMatchesInventory) {
-                        $CandidateHasMatchingAnswer = $true
-                    }
-                    else {
-                        $CandidateHasMismatch = $true
-                    }
-
-                    [PSCustomObject]@{
-                        CandidateSiteName = $SiteNameCandidate
-                        ProbeName = $ProbeName
-                        DnsServer = $DnsServer
-                        SrvTarget = $Target
-                        MatchesCurrentPhaseSiteInventory = $TargetMatchesInventory
-                    } | Format-List
-                }
-            }
-            catch {
-                Write-Warning "Site-label SRV probe failed for $ProbeName on $DnsServer; record the sanitized error: $($_.Exception.Message)"
-            }
-        }
-    }
-
-    if ($CandidateHasMatchingAnswer -and -not $CandidateHasMismatch) {
-        $VerifiedSiteDnsLabels += $SiteNameCandidate
-        Write-Output "Site DNS label verified by targeted SRV responses and current-phase inventory: $SiteNameCandidate"
-    }
-    else {
-        Write-Output "Site DNS label not verified; record site-specific locator coverage as unknown or incomplete: $SiteNameCandidate"
-    }
-}
-
-$SiteDnsLabels = @($VerifiedSiteDnsLabels | Sort-Object -Unique)
-
-Write-Output "Verified site DNS labels:"
-$SiteDnsLabels | Format-List
-```
-
-Record each candidate's probe name, DNS server, returned SRV targets, inventory match or discrepancy, and whether the probe succeeded, returned no SRV answer, failed, was unavailable, or was not run. Sanitize errors before sharing them. A candidate is not verified by a successful empty response or by a matching name alone; at least one returned SRV target must match the current-phase domain and site inventory, and no returned target may contradict that inventory.
-
-Query the following locator record names against each verified DNS server. These names are constructed from the forest's actual domains, root domain, and verified site DNS labels.
+> **Note:**
+>
+> This runbook assumes AD site names reported for domain controllers match the corresponding site labels in AD locator SRV records. If this assumption is false for any domain in the forest, set `$SiteDnsLabels` explicitly while executing the runbook. Validating this assumption is outside the runbook's scope.
 
 ```powershell
 # READ-ONLY
 Write-Output ""
 Write-Output "## AD locator records"
 Write-Output ""
+
+$SiteDnsLabels = @(
+    $DomainControllerTargets |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_.Site) } |
+        Select-Object -ExpandProperty Site -Unique |
+        Sort-Object
+)
+
+if ($SiteDnsLabels.Count -eq 0) {
+    Write-Warning "Site-specific locator coverage is incomplete because no site DNS labels were found in the domain controller inventory."
+}
 
 $LocatorNames = @()
 
@@ -689,7 +581,6 @@ Document the results for this phase in a separate section with heading `Phase 3:
     - Summary table
       - Columns: `Locator records`, `Targets and ports`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the records
       - Rows: `General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP`, `PDC LDAP`, `General, DC-specific, and site-specific Kerberos`, `General and site-specific global catalog; general and site-specific LDAP global catalog`
-    - Record each current-phase site-name candidate, the verified DNS label or unknown/incomplete status, the targeted probe and DNS servers queried, matching controller evidence, discrepancies, and whether each probe succeeded, returned no SRV answer, failed, was unavailable, or was not run. If no label is verified, keep `$SiteDnsLabels` empty and mark site-specific locator coverage unknown or incomplete rather than guessing.
   - `Domain controller address records`
     - Summary table
       - Columns: `Domain controller`, `Record type`, `Addresses returned`, `DNS servers`
@@ -719,7 +610,6 @@ Phase 3 discovery for a forest is complete when its reviewed forest note records
 - Relevant AD domain and forest `_msdcs` zones, including zone type, AD integration and replication scope where applicable, dynamic updates, relevant transfer properties, aging settings, and SOA/NS apex data.
 - Relevant conditional forwarders, stub zones, and delegations used for AD or trusted namespaces.
 - Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME responses, with the DNS server queried and any discrepancies or unavailable records noted.
-- For each site in the current-phase domain controller inventory, a verified site DNS label supported by targeted SRV responses and matching controller inventory, or an explicit unknown/incomplete status with successful-empty, failed, unavailable, and unrun probes distinguished. Do not infer labels; if none is verified, site-specific locator coverage is incomplete.
 - Every failed or unrun query. Distinguish a successful empty response from a failure or an unrun query; do not infer missing facts.
 
 Do not begin Phase 3 until Phase 2 is complete for all four forests. Do not begin Phase 4 until Phase 3 is complete for all four forests.
