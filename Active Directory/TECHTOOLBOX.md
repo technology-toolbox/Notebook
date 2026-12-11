@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-10T15:30:13-07:00
+modified: 2026-12-10T17:00:57-07:00
 ---
 
 ## Forest profile
@@ -248,7 +248,7 @@ No connection-specific DNS suffix was reported on either Management interface. R
 | --- | --- | --- |
 | Interface name | Management | Management |
 | IPv4 DNS server addresses, in order | `10.1.30.3`, `127.0.0.1` | `10.1.30.2`, `127.0.0.1` |
-| IPv6 DNS server addresses | `::1` | `::1` |
+| IPv6 DNS server addresses | ::1 | ::1 |
 | For resolution of unqualified names | Global suffix search list enabled | Global suffix search list enabled |
 | DNS suffix for this connection | (blank) | (blank) |
 | Register this connection's addresses in DNS | True | True |
@@ -284,19 +284,19 @@ The server-settings query emitted an `EnableRegistryBoot not applicable` warning
 
 | Root server        | Address returned      | Record type | DNS servers      |
 | ------------------ | --------------------- | ----------- | ---------------- |
-| a.root-servers.net | `2001:503:ba3e::2:30` | AAAA        | TT-DC12, TT-DC13 |
-| b.root-servers.net | `2001:500:84::b`      | AAAA        | TT-DC12, TT-DC13 |
-| c.root-servers.net | `192.33.4.12`         | A           | TT-DC12, TT-DC13 |
-| d.root-servers.net | `199.7.91.13`         | A           | TT-DC12, TT-DC13 |
-| e.root-servers.net | `192.203.230.10`      | A           | TT-DC12, TT-DC13 |
-| f.root-servers.net | `192.5.5.241`         | A           | TT-DC12, TT-DC13 |
-| g.root-servers.net | `192.112.36.4`        | A           | TT-DC12, TT-DC13 |
-| h.root-servers.net | `128.63.2.53`         | A           | TT-DC12, TT-DC13 |
-| i.root-servers.net | `192.36.148.17`       | A           | TT-DC12, TT-DC13 |
-| j.root-servers.net | `192.58.128.30`       | A           | TT-DC12, TT-DC13 |
-| k.root-servers.net | `193.0.14.129`        | A           | TT-DC12, TT-DC13 |
-| l.root-servers.net | `199.7.83.42`         | A           | TT-DC12, TT-DC13 |
-| m.root-servers.net | `202.12.27.33`        | A           | TT-DC12, TT-DC13 |
+| a.root-servers.net | 2001:503:ba3e::2:30 | AAAA        | TT-DC12, TT-DC13 |
+| b.root-servers.net | 2001:500:84::b      | AAAA        | TT-DC12, TT-DC13 |
+| c.root-servers.net | 192.33.4.12         | A           | TT-DC12, TT-DC13 |
+| d.root-servers.net | 199.7.91.13         | A           | TT-DC12, TT-DC13 |
+| e.root-servers.net | 192.203.230.10      | A           | TT-DC12, TT-DC13 |
+| f.root-servers.net | 192.5.5.241         | A           | TT-DC12, TT-DC13 |
+| g.root-servers.net | 192.112.36.4        | A           | TT-DC12, TT-DC13 |
+| h.root-servers.net | 128.63.2.53         | A           | TT-DC12, TT-DC13 |
+| i.root-servers.net | 192.36.148.17       | A           | TT-DC12, TT-DC13 |
+| j.root-servers.net | 192.58.128.30       | A           | TT-DC12, TT-DC13 |
+| k.root-servers.net | 193.0.14.129        | A           | TT-DC12, TT-DC13 |
+| l.root-servers.net | 199.7.83.42         | A           | TT-DC12, TT-DC13 |
+| m.root-servers.net | 202.12.27.33        | A           | TT-DC12, TT-DC13 |
 
 ### DNS zone configuration
 
@@ -403,9 +403,9 @@ Returned SRV priorities were `0`, weights were `100`, and TTLs were generally 60
 
 | Domain controller | Record type | Addresses returned | DNS servers |
 | --- | --- | --- | --- |
-| TT-DC12 | A | `10.1.30.2` | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
+| TT-DC12 | A | 10.1.30.2 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
 | TT-DC12 | AAAA | SOA response for `corp.technologytoolbox.com`; IPv6 address unverified | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
-| TT-DC13 | A | `10.1.30.3` | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
+| TT-DC13 | A | 10.1.30.3 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
 | TT-DC13 | AAAA | SOA response for `corp.technologytoolbox.com`; IPv6 address unverified | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
 
 The AAAA queries returned SOA responses rather than AAAA records; this does not establish that the address records are absent.
@@ -414,8 +414,8 @@ The AAAA queries returned SOA responses rather than AAAA records; this does not 
 
 | Domain controller | DSA GUID | CNAME target | DNS servers |
 | --- | --- | --- | --- |
-| TT-DC12 | `9cf57757-9870-4b73-8566-3768ac15a701` | `tt-dc12.corp.technologytoolbox.com` | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
-| TT-DC13 | `120bd2b2-018d-4519-94ca-cea037ea450e` | `tt-dc13.corp.technologytoolbox.com` | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
+| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
+| TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
 
 These queries report DNS responses only and do not establish service availability.
 
