@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-11T08:21:37-07:00
+modified: 2026-12-11T10:02:27-07:00
 ---
 
 ## Introduction
@@ -398,7 +398,7 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
     Get-DnsServerRecursion -ComputerName $DnsServer | Format-List
 
     Write-Output "DNS forwarder settings: $DnsServer"
-    Get-DnsServerForwarder -ComputerName $DnsServer | Format-List *
+    Get-DnsServerForwarder -ComputerName $DnsServer | Format-List
 
     Write-Output "DNS root hints: $DnsServer"
     Get-DnsServerRootHint -ComputerName $DnsServer | Format-List
@@ -446,7 +446,7 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
 
             if ($Zone) {
                 $ZoneQuerySucceeded = $true
-                $Zone | Format-List *
+                $Zone | Format-List
             }
             else {
                 Write-Output "Zone configuration query returned no results."
@@ -459,7 +459,7 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
         if ($ZoneQuerySucceeded -and $Zone.ZoneType -eq 'Primary') {
             Write-Output "Zone aging settings: $ZoneName on $DnsServer"
             Get-DnsServerZoneAging -ComputerName $DnsServer -Name $ZoneName |
-                Format-List *
+                Format-List
         }
 
         Write-Output "Zone delegations: $ZoneName on $DnsServer"
@@ -479,7 +479,7 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
                 }
                 else {
                     Write-Output "Delegation query status: Succeeded; delegation objects returned."
-                    $Delegations | Format-List *
+                    $Delegations | Format-List
                 }
             }
             catch {
