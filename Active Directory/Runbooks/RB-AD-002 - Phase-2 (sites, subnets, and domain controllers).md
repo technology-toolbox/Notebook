@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-09T12:55:59-07:00
+modified: 2026-12-11T16:44:21-07:00
 ---
 
 ## Introduction
@@ -44,7 +44,9 @@ Run once for each forest as part of the Phase 2 discovery. Complete this phase f
 
 ### 1. Record execution details
 
-Run this step first from the same PowerShell session, account, and workstation used for the remaining procedure. It stops if the workstation is not domain-joined or its FQDN cannot be determined.
+#### 1a. Record collection execution details
+
+Run this step on a workstation joined to the forest being documented. A Remote Desktop session to that workstation is acceptable. Except where explicitly noted, use the same PowerShell session for the remainder of the runbook. This step stops if the workstation is not domain-joined or its FQDN cannot be determined.
 
 ```powershell
 # READ-ONLY
@@ -74,16 +76,18 @@ $WorkstationFqdn = "$($ComputerSystem.DNSHostName).$($ComputerSystem.Domain)"
 } | Format-List
 ```
 
-Record the output and any errors. Account usernames may be included as-is.
+Record `ExecutingAccount`, `RunStartTime`, and `WorkstationFqdn` for documentation purposes. Account usernames may be included as-is.
 
-From the Notebook repository root, identify the committed runbook revision used for collection:
+#### 1b. Identify the runbook revision
+
+Run this Git command locally from the Notebook repository root, which may be on the workstation joined to the forest or on another workstation. If using Remote Desktop to the forest member, run Git from the local workstation, not inside the Remote Desktop session.
 
 ```powershell
 # READ-ONLY
 git log -1 --format=%h -- "Active Directory/Runbooks/RB-AD-002 - *.md"
 ```
 
-If Git is unavailable, use the runbook's GitHub file history to identify the same revision.
+Record the short commit hash for documentation purposes. If Git is unavailable, use the runbook's GitHub file history to identify the same revision.
 
 ### 2. Import Active Directory module and get forest information
 
