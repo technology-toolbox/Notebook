@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-12T06:05:04-07:00
+modified: 2026-12-12T15:57:51-07:00
 ---
 
 ## Forest profile
@@ -213,49 +213,44 @@ The site link schedule attribute was blank, which indicates the default site lin
 
 TECHTOOLBOX domain controllers:
 
-| Host | Site | Global catalog | DNS server |
-| --- | --- | --- | --- |
-| TT-DC12 | Technology-Toolbox-HQ | Yes | Yes |
-| TT-DC13 | Technology-Toolbox-HQ | Yes | Yes |
-
-Both controllers matched the `corp.technologytoolbox.com` NS response. DNS server configuration and zone queries also succeeded on both.
+| Host    | Site                  | Global catalog | DNS server |
+| ------- | --------------------- | -------------- | ---------- |
+| TT-DC12 | Technology-Toolbox-HQ | Yes            | Yes        |
+| TT-DC13 | Technology-Toolbox-HQ | Yes            | Yes        |
 
 #### Trusts
 
 TECHTOOLBOX has one trust relationship:
 
-| Property | Value |
-| --- | --- |
-| This domain | corp.technologytoolbox.com |
-| Other domain | extranet.technologytoolbox.com |
-| Trust type | Uplevel |
-| Direction | Inbound |
+| Property               | Value                          |
+| ---------------------- | ------------------------------ |
+| This domain            | corp.technologytoolbox.com     |
+| Other domain           | extranet.technologytoolbox.com |
+| Trust type             | Uplevel                        |
+| Direction              | Inbound                        |
 | Relevant DNS namespace | extranet.technologytoolbox.com |
-
-The trust query returned no targets without a fully qualified name.
 
 #### DNS zones relevant to Active Directory
 
 | Zone | Comment |
 | --- | --- |
-| corp.technologytoolbox.com | AD domain zone. |
-| _msdcs.corp.technologytoolbox.com | Forest locator and DSA records. |
-| extranet.technologytoolbox.com | Trusted namespace represented by an AD-integrated stub zone on both TECHTOOLBOX DNS servers. |
+| corp.technologytoolbox.com | AD domain zone; primary, AD-integrated, secure dynamic updates |
+| \_msdcs.corp.technologytoolbox.com | Forest locator zone; primary, AD-integrated, secure dynamic updates |
+| extranet.technologytoolbox.com | AD-integrated stub zone for the trusted DNS namespace; master servers 10.1.20.2 and 10.1.20.3 |
 
 ### Domain controller DNS client configuration
 
 #### DNS client interface-specific configuration
 
-| Property | TT-DC12 Management (index 4) | TT-DC13 Management (index 3) |
+| Property | TT-DC12 Management | TT-DC13 Management |
 | --- | --- | --- |
+| Interface name | Management | Management |
 | IPv4 DNS server addresses, in order | 10.1.30.3, 127.0.0.1 | 10.1.30.2, 127.0.0.1 |
 | IPv6 DNS server addresses | ::1 | ::1 |
-| For resolution of unqualified names | Global suffix search list enabled; no separate interface value returned | Global suffix search list enabled; no separate interface value returned |
+| For resolution of unqualified names | Not reported by the collection query | Not reported by the collection query |
 | DNS suffix for this connection | (blank) | (blank) |
 | Register this connection's addresses in DNS | Yes | Yes |
 | Use this connection's DNS suffix in DNS registration | No | No |
-
-The loopback resolver addresses are local to the controller reporting them. The non-loopback resolver addresses map to TT-DC13 (`10.1.30.3`) and TT-DC12 (`10.1.30.2`), respectively, based on the DNS server listening addresses.
 
 #### DNS client global configuration
 
@@ -270,67 +265,75 @@ The loopback resolver addresses are local to the controller reporting them. The 
 
 | Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
-| Listening addresses | 10.1.30.2; fe80::67a3:b488:c47d:1cdc | 10.1.30.3; fe80::bae9:2d19:b35c:ed2a |
-| IPv6 enabled | Yes | Yes |
-| DNSSEC enabled | Yes | Yes |
+| Interfaces to listen on | fe80::67a3:b488:c47d:1cdc; 10.1.30.2 | fe80::bae9:2d19:b35c:ed2a; 10.1.30.3 |
+| Forwarders | 192.168.10.1 | 192.168.10.1 |
+| Forwarder timeout | 3 | 3 |
+| Enable forwarder reordering | Yes | Yes |
+| Reordered forwarder list | 192.168.10.1 | 192.168.10.1 |
+| Use root hints if no forwarders are available | Yes | Yes |
+| DNS recursion - Enabled | Yes | Yes |
+| DNS recursion - Additional timeout | 4 | 4 |
+| DNS recursion - Retry interval | 3 | 3 |
+| DNS recursion - Timeout | 8 | 8 |
+| DNS recursion - Secure response | Yes | Yes |
+| Enable BIND secondaries | No | No |
+| Fail on load if bad zone data | Not reported by the selected collection properties | Not reported by the selected collection properties |
+| Enable round robin | Yes | Yes |
+| Enable netmask ordering (`LocalNetPriority`) | Yes | Yes |
+| Secure cache against pollution | Yes | Yes |
+| DNSSEC setting (`EnableDnsSec`) | Yes | Yes |
+| Name checking flag | 2 | 2 |
+| DNS server boot method (`BootMethod`) | 3 | 3 |
+| Strict file parsing | No | No |
+| Enable IPv6 | Yes | Yes |
 | Directory partitions enabled | Yes | Yes |
-| Recursion | Enabled; timeout 8 seconds; additional timeout 4 seconds; retry interval 3 seconds; secure response Yes | Enabled; timeout 8 seconds; additional timeout 4 seconds; retry interval 3 seconds; secure response Yes |
-| Forwarders | 192.168.10.1; timeout 3 seconds; reordering enabled; use root hints Yes | 192.168.10.1; timeout 3 seconds; reordering enabled; use root hints Yes |
-| Root hints enabled | Yes | Yes |
-| Scavenging settings | Disabled; interval 0; no-refresh and refresh intervals 7 days | Disabled; interval 0; no-refresh and refresh intervals 7 days |
+| Enable automatic scavenging of stale records | No | No |
+| Scavenging no-refresh interval | 7 days | 7 days |
+| Scavenging refresh interval | 7 days | 7 days |
+| Scavenging period | 00:00:00 | 00:00:00 |
+| Last scavenging time | No value displayed | No value displayed |
+| Event logging level | 4 | 4 |
+| Packet and query diagnostic flags | No for all queried flags | No for all queried flags |
+| Monitoring - simple query | Not reported by the selected collection properties | Not reported by the selected collection properties |
+| Monitoring - recursive query | Not reported by the selected collection properties | Not reported by the selected collection properties |
+| Save logs to persistent storage | No | No |
+| Enable logging to file | Yes | Yes |
+| Log file path | No value displayed; blank versus null was not distinguished in captured output | No value displayed; blank versus null was not distinguished in captured output |
+| Maximum log file size | 500000000 | 500000000 |
 
-`Get-DnsServerSetting` emitted an `EnableRegistryBoot not applicable` warning for each controller; the requested settings were returned. The root hints are configured fallback data, not evidence that they were used for a particular query.
+`Get-DnsServerSetting` also returned the warning `EnableRegistryBoot not applicable on DNS Server ... version` for both servers. The selected settings were returned; this warning was not treated as a failed query. The collected `EnableDnsSec` value is recorded as returned and is not interpreted beyond that property.
 
 #### Root hints
 
-Both DNS servers returned the same root-hint addresses:
+Both servers returned the same root-hint name servers and addresses:
 
-| Root server | Address returned | Record type | DNS servers |
-| --- | --- | --- | --- |
-| a.root-servers.net | 2001:503:ba3e::2:30 | AAAA | TT-DC12, TT-DC13 |
-| b.root-servers.net | 2001:500:84::b | AAAA | TT-DC12, TT-DC13 |
-| c.root-servers.net | 192.33.4.12 | A | TT-DC12, TT-DC13 |
-| d.root-servers.net | 199.7.91.13 | A | TT-DC12, TT-DC13 |
-| e.root-servers.net | 192.203.230.10 | A | TT-DC12, TT-DC13 |
-| f.root-servers.net | 192.5.5.241 | A | TT-DC12, TT-DC13 |
-| g.root-servers.net | 192.112.36.4 | A | TT-DC12, TT-DC13 |
-| h.root-servers.net | 128.63.2.53 | A | TT-DC12, TT-DC13 |
-| i.root-servers.net | 192.36.148.17 | A | TT-DC12, TT-DC13 |
-| j.root-servers.net | 192.58.128.30 | A | TT-DC12, TT-DC13 |
-| k.root-servers.net | 193.0.14.129 | A | TT-DC12, TT-DC13 |
-| l.root-servers.net | 199.7.83.42 | A | TT-DC12, TT-DC13 |
-| m.root-servers.net | 202.12.27.33 | A | TT-DC12, TT-DC13 |
+| Root server         | Address returned    | Record type | DNS servers      |
+| ------------------- | ------------------- | ----------- | ---------------- |
+| a.root-servers.net. | 2001:503:ba3e::2:30 | AAAA        | TT-DC12, TT-DC13 |
+| b.root-servers.net. | 2001:500:84::b      | AAAA        | TT-DC12, TT-DC13 |
+| c.root-servers.net. | 192.33.4.12         | A           | TT-DC12, TT-DC13 |
+| d.root-servers.net. | 199.7.91.13         | A           | TT-DC12, TT-DC13 |
+| e.root-servers.net. | 192.203.230.10      | A           | TT-DC12, TT-DC13 |
+| f.root-servers.net. | 192.5.5.241         | A           | TT-DC12, TT-DC13 |
+| g.root-servers.net. | 192.112.36.4        | A           | TT-DC12, TT-DC13 |
+| h.root-servers.net. | 128.63.2.53         | A           | TT-DC12, TT-DC13 |
+| i.root-servers.net. | 192.36.148.17       | A           | TT-DC12, TT-DC13 |
+| j.root-servers.net. | 192.58.128.30       | A           | TT-DC12, TT-DC13 |
+| k.root-servers.net. | 193.0.14.129        | A           | TT-DC12, TT-DC13 |
+| l.root-servers.net. | 199.7.83.42         | A           | TT-DC12, TT-DC13 |
+| m.root-servers.net. | 202.12.27.33        | A           | TT-DC12, TT-DC13 |
+
+Root hints are configured fallback data; this collection does not establish that they are used for a particular query.
 
 ### DNS zone configuration
 
 #### Name servers (zone apex NS responses)
 
-| Zone | Name servers | DNS servers queried |
+| Zone | Name servers returned | DNS servers |
 | --- | --- | --- |
 | corp.technologytoolbox.com | TT-DC12, TT-DC13 | TT-DC12, TT-DC13 |
-| _msdcs.corp.technologytoolbox.com | TT-DC12, TT-DC13 | TT-DC12, TT-DC13 |
-| extranet.technologytoolbox.com | ext-DC12, ext-DC13 | TT-DC12, TT-DC13 |
-
-#### Zone: _msdcs.corp.technologytoolbox.com
-
-| Property | Value |
-| --- | --- |
-| Type | Primary |
-| AD-integrated | Yes |
-| Directory partition | ForestDnsZones.corp.technologytoolbox.com |
-| Replication scope | Forest |
-| Dynamic updates | Secure |
-| Zone transfers and notification | SecureSecondaries: NoTransfer; Notify: NoNotify |
-| Aging | Disabled; no-refresh interval 7 days; refresh interval 7 days |
-| Master servers | Not applicable to this primary zone |
-| Primary nameservers | TT-DC12: TT-DC12.corp.technologytoolbox.com; TT-DC13: TT-DC13.corp.technologytoolbox.com |
-| SOA serial | 5382 |
-| SOA refresh interval | 15 minutes |
-| SOA retry delay | 10 minutes |
-| SOA expiration | 1 day |
-| SOA minimum TTL | 1 hour |
-| Delegations | Query succeeded; no delegation objects returned on either server |
-| DNS servers | TT-DC12, TT-DC13 |
+| \_msdcs.corp.technologytoolbox.com | TT-DC12, TT-DC13 | TT-DC12, TT-DC13 |
+| extranet.technologytoolbox.com | ext-dc12, ext-dc13 | TT-DC12, TT-DC13 |
 
 #### Zone: corp.technologytoolbox.com
 
@@ -341,17 +344,44 @@ Both DNS servers returned the same root-hint addresses:
 | Directory partition | MicrosoftDNS |
 | Replication scope | Legacy |
 | Dynamic updates | Secure |
-| Zone transfers and notification | SecureSecondaries: NoTransfer; Notify: NoNotify |
-| Aging | Disabled; no-refresh interval 7 days; refresh interval 7 days |
+| Zone transfers | Secure secondaries: NoTransfer |
+| Aging | Disabled on TT-DC12 and TT-DC13 |
+| No-refresh interval | 7 days |
+| Refresh interval | 7 days |
 | Master servers | Not applicable to this primary zone |
-| Primary nameservers | TT-DC12: TT-DC12.corp.technologytoolbox.com; TT-DC13: TT-DC13.corp.technologytoolbox.com |
-| SOA serial | 112164 |
-| SOA refresh interval | 15 minutes |
-| SOA retry delay | 10 minutes |
+| Primary nameservers | TT-DC12: tt-dc12.corp.technologytoolbox.com.; TT-DC13: tt-dc13.corp.technologytoolbox.com. |
+| SOA refresh interval | 00:15:00 |
+| SOA retry delay | 00:10:00 |
 | SOA expiration | 1 day |
-| SOA minimum TTL | 1 hour |
-| Delegations | Query succeeded; no delegation objects returned on either server |
+| SOA minimum TTL | 01:00:00 |
+| SOA serial number | 112164 |
 | DNS servers | TT-DC12, TT-DC13 |
+
+Both local DNS servers returned no delegation objects for this primary zone.
+
+#### Zone: \_msdcs.corp.technologytoolbox.com
+
+| Property | Value |
+| --- | --- |
+| Type | Primary |
+| AD-integrated | Yes |
+| Directory partition | ForestDnsZones.corp.technologytoolbox.com |
+| Replication scope | Forest |
+| Dynamic updates | Secure |
+| Zone transfers | Secure secondaries: NoTransfer |
+| Aging | Disabled on TT-DC12 and TT-DC13 |
+| No-refresh interval | 7 days |
+| Refresh interval | 7 days |
+| Master servers | Not applicable to this primary zone |
+| Primary nameservers | TT-DC12: tt-dc12.corp.technologytoolbox.com.; TT-DC13: tt-dc13.corp.technologytoolbox.com. |
+| SOA refresh interval | 00:15:00 |
+| SOA retry delay | 00:10:00 |
+| SOA expiration | 1 day |
+| SOA minimum TTL | 01:00:00 |
+| SOA serial number | 5382 |
+| DNS servers | TT-DC12, TT-DC13 |
+
+Both local DNS servers returned no delegation objects for this primary zone.
 
 #### Zone: extranet.technologytoolbox.com
 
@@ -361,21 +391,23 @@ Both DNS servers returned the same root-hint addresses:
 | AD-integrated | Yes |
 | Directory partition | DomainDnsZones.corp.technologytoolbox.com |
 | Replication scope | Domain |
-| Dynamic updates | Not returned for this stub zone |
-| Zone transfers | Transfer properties were not populated in the returned stub-zone configuration |
-| Aging | Not applicable; this is not a primary zone |
+| Dynamic updates | No value displayed; blank versus null was not distinguished in captured output |
+| Zone transfers | Not applicable to the stub zone |
+| Aging | Not queried; the zone is not primary |
+| No-refresh interval | Not queried; the zone is not primary |
+| Refresh interval | Not queried; the zone is not primary |
 | Master servers | 10.1.20.2, 10.1.20.3 |
-| Primary nameserver | TT-DC12 and TT-DC13 both returned ext-dc12.extranet.technologytoolbox.com |
-| SOA serial | 31864 |
-| SOA refresh interval | 15 minutes |
-| SOA retry delay | 10 minutes |
+| Primary nameservers | TT-DC12: ext-dc12.extranet.technologytoolbox.com.; TT-DC13: ext-dc13.extranet.technologytoolbox.com. |
+| SOA refresh interval | 00:15:00 |
+| SOA retry delay | 00:10:00 |
 | SOA expiration | 1 day |
-| SOA minimum TTL | 1 hour |
-| Delegations | Not applicable; zone type is Stub |
-| Zone apex NS records | ext-dc12.extranet.technologytoolbox.com; ext-dc13.extranet.technologytoolbox.com |
+| SOA minimum TTL | 01:00:00 |
+| SOA serial number | 31868 |
 | DNS servers | TT-DC12, TT-DC13 |
 
-The SOA timer values were checked using the named `RecordData` fields after the initial formatted output was ambiguous; the named fields matched the SOA query results. The external trusted-forest DNS server configurations were not queried in this forest run, as specified by the runbook.
+Delegation was not applicable because this zone is a stub zone. The collected zone properties reported last successful transfer times of 12/12/2026 12:13:21 PM on TT-DC12 and 12/12/2026 12:23:48 PM on TT-DC13; the corresponding `LastZoneTransferResult` values were `0` and `4294967295`. The output did not include a time zone for these server-reported times, and no interpretation is inferred from the result values.
+
+The `Resolve-DnsName` SOA responses for this namespace reported `ext-dc13` from TT-DC12/10.1.30.2 and `ext-dc12` from TT-DC13/10.1.30.3. The local zone SOA record queries instead reported `ext-dc12` on TT-DC12 and `ext-dc13` on TT-DC13. This difference is recorded without an inferred cause.
 
 ### AD locator records and domain controller address records
 
@@ -383,36 +415,38 @@ The SOA timer values were checked using the named `RecordData` fields after the 
 
 | Locator records | Targets and ports | DNS servers |
 | --- | --- | --- |
-| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12 and TT-DC13; port 389; priority 0; weight 100 | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
-| PDC LDAP | TT-DC12; port 389; priority 0; weight 100 | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
-| General, DC-specific, and site-specific Kerberos | TT-DC12 and TT-DC13; port 88; priority 0; weight 100 | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
-| General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12 and TT-DC13; port 3268; priority 0; weight 100 | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
+| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12 and TT-DC13; port 389 | All eight targets listed in Phase 3 collection and verification |
+| PDC LDAP | TT-DC12; port 389 | All eight targets listed in Phase 3 collection and verification |
+| General, DC-specific, and site-specific Kerberos | TT-DC12 and TT-DC13; port 88 | All eight targets listed in Phase 3 collection and verification |
+| General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12 and TT-DC13; port 3268 | All eight targets listed in Phase 3 collection and verification |
 
-All queried targets returned the same locator targets. SRV TTLs were 600 seconds on most responses and ranged from 597 to 600 seconds across targets. The site-specific records used `Technology-Toolbox-HQ`; the runbook assumption that the AD site name matches its DNS site label was used and was not independently validated.
+Returned SRV records used priority `0` and weight `100`. The selected site label was `Technology-Toolbox-HQ`. All queried targets returned the listed locator records. DNS responses do not establish that the advertised services are reachable or healthy.
 
 #### Domain controller address records
 
 | Domain controller | Record type | Addresses returned | DNS servers |
 | --- | --- | --- | --- |
-| TT-DC12 | A | 10.1.30.2 | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
-| TT-DC12 | AAAA | No records returned; SOA appeared in the Authority section | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
-| TT-DC13 | A | 10.1.30.3 | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
-| TT-DC13 | AAAA | No records returned; SOA appeared in the Authority section | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
+| TT-DC12 | A | 10.1.30.2 | All eight targets listed in Phase 3 collection and verification |
+| TT-DC12 | AAAA | No records returned; SOA was returned in the Authority section | All eight targets listed in Phase 3 collection and verification |
+| TT-DC13 | A | 10.1.30.3 | All eight targets listed in Phase 3 collection and verification |
+| TT-DC13 | AAAA | No records returned; SOA was returned in the Authority section | All eight targets listed in Phase 3 collection and verification |
 
 #### Directory System Agent (DSA) records
 
 | Domain controller | DSA GUID | CNAME target | DNS servers |
 | --- | --- | --- | --- |
-| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
-| TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | TT-DC12, TT-DC13, ext-DC12, ext-DC13, 10.1.20.2, 10.1.20.3 |
+| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | All eight targets listed in Phase 3 collection and verification |
+| TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | All eight targets listed in Phase 3 collection and verification |
 
 ### Phase 3 collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-12T05:53:15-07:00`
-- **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `56cb0b2`
+- **Collection timestamp recorded at start:** `2026-12-12T15:50:00-07:00`
+- **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `1d9dcf4`
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
 - **PowerShell module versions:** ActiveDirectory `1.0.1.0`; DnsClient `1.0.0.0`; DnsServer `2.0.0.0`
-- **DNS server targets:** TT-DC12 and TT-DC13, identified by domain and forest NS responses and confirmed by server settings; ext-DC12 and ext-DC13, identified by the trusted namespace NS responses; and `10.1.20.2` and `10.1.20.3`, identified as the stub-zone master servers. The initial resolver addresses `10.1.30.2` and `10.1.30.3` mapped to TT-DC12 and TT-DC13, respectively.
-- **Queries:** Required queries completed for this forest without reported query failures. DNS server configuration and zone settings were queried only on TT-DC12 and TT-DC13; external trusted-forest server configuration is documented during the corresponding forest run.
-- **Warnings and caveats:** `Get-DnsServerSetting` reported that `EnableRegistryBoot` was not applicable on either DNS server; the requested settings were returned. AAAA queries returned SOA records in the Authority section and no AAAA addresses. The DNS responses do not establish service health or, by themselves, that a responding server is authoritative for a zone.
+- **Forest and domain covered:** `corp.technologytoolbox.com` (TECHTOOLBOX)
+- **Trust namespace:** `extranet.technologytoolbox.com`; no unresolved trust targets were returned
+- **DNS query targets:** `10.1.30.3`, `TT-DC12.corp.technologytoolbox.com`, `10.1.30.2`, `TT-DC13.corp.technologytoolbox.com`, `ext-dc12.extranet.technologytoolbox.com`, `ext-dc13.extranet.technologytoolbox.com`, `10.1.20.2`, and `10.1.20.3`. These were drawn from domain controller resolver settings, returned NS targets, and the stub-zone master-server list.
+- **Queries:** Required collection queries completed for the documented scope without reported query failures. Both remote DNS client queries succeeded over the approved remoting path.
+- **Warnings and caveats:** `Get-DnsServerSetting` reported `EnableRegistryBoot not applicable` on both servers. The DNS query and local stub-zone SOA primary-server values differed as described above; no cause was established. Blank output values were not interpreted as null or empty strings when the captured output did not distinguish them.
