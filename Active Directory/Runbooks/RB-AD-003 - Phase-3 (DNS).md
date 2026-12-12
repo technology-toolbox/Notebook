@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-12T15:42:25-07:00
+modified: 2026-12-12T16:09:40-07:00
 ---
 
 ## Introduction
@@ -718,7 +718,8 @@ Document the results for this phase in a separate section with heading `Phase 3:
 - `Domain controller DNS client configuration`
   - `DNS client interface-specific configuration`
     - Summary table
-      - Columns: `Property` followed by one column for each domain controller network interface
+      - Columns: `Property` followed by one column for each domain controller network interface; label each interface column with the domain controller's short host name only
+      - If a domain controller has multiple interfaces, repeat its short host name for each interface column; the `Interface name` row distinguishes them
       - Rows: `Interface name`, `IPv4 DNS server addresses, in order`, `IPv6 DNS server addresses`, `For resolution of unqualified names`, `DNS suffix for this connection`, `Register this connection's addresses in DNS`, `Use this connection's DNS suffix in DNS registration`
   - `DNS client global configuration`
     - Summary table

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-12T15:57:51-07:00
+modified: 2026-12-12T16:09:40-07:00
 ---
 
 ## Forest profile
@@ -242,7 +242,7 @@ TECHTOOLBOX has one trust relationship:
 
 #### DNS client interface-specific configuration
 
-| Property | TT-DC12 Management | TT-DC13 Management |
+| Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
 | Interface name | Management | Management |
 | IPv4 DNS server addresses, in order | 10.1.30.3, 127.0.0.1 | 10.1.30.2, 127.0.0.1 |
