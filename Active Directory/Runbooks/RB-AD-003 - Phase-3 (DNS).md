@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-12T07:31:38-07:00
+modified: 2026-12-12T13:03:06-07:00
 ---
 
 ## Introduction
@@ -410,8 +410,41 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
     Write-Output "DNS forwarder settings: $DnsServer"
     Get-DnsServerForwarder -ComputerName $DnsServer | Format-List
 
+    # Get-DnsServerRootHint returns the address records under IPAddress;
+    # their RecordType is A for IPv4 and AAAA for IPv6.
+    #
+    # Project the name-server and each address record into a new object, then
+    # pipe to Format-List
     Write-Output "DNS root hints: $DnsServer"
-    Get-DnsServerRootHint -ComputerName $DnsServer | Format-List
+    Get-DnsServerRootHint -ComputerName $DnsServer |
+        ForEach-Object {
+            $rootHint = $_
+            $nameServer = $rootHint.NameServer.RecordData.NameServer
+
+            if ($rootHint.IPAddress.Count -gt 0)
+            {
+              foreach ($ipRecord in $rootHint.IPAddress) {
+                  [pscustomobject]@{
+                      NameServer = $nameServer
+                      IPAddress  = if ($ipRecord.RecordData.IPv4Address) {
+                          $ipRecord.RecordData.IPv4Address.IPAddressToString
+                      } else {
+                          $ipRecord.RecordData.IPv6Address.IPAddressToString
+                      }
+                      RecordType = $ipRecord.RecordType
+                  }
+              }
+            }
+            else
+            {
+                [pscustomobject]@{
+                    NameServer = $nameServer
+                    IPAddress = "(no IP address returned)"
+                    RecordType = "(unknown)"
+                }
+            }
+        } |
+        Format-List
 
     Write-Output "DNS server scavenging settings: $DnsServer"
     Get-DnsServerScavenging -ComputerName $DnsServer | Format-List
@@ -503,11 +536,13 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
         Write-Output "Zone SOA record: $ZoneName on $DnsServer"
         Get-DnsServerResourceRecord -ComputerName $DnsServer `
             -ZoneName $ZoneName -RRType SOA -Node |
+            Select-Object -ExpandProperty RecordData |
             Format-List
 
         Write-Output "Zone apex NS records: $ZoneName on $DnsServer"
         Get-DnsServerResourceRecord -ComputerName $DnsServer `
             -ZoneName $ZoneName -RRType NS -Node |
+            Select-Object -ExpandProperty RecordData |
             Format-List
     }
 }
@@ -704,8 +739,8 @@ Phase 3 discovery for a forest is complete when its reviewed forest note records
 - Current-phase AD trust target values, dotted trust namespace candidates, and any unresolved or unverified targets.
 - The relevant DNS server target list and the evidence used to identify those targets; distinguish a verified list from an incomplete list.
 - DNS client resolver addresses and order, per-interface suffix and registration settings, and global suffix-search settings for each domain controller, or a clear account of each failed or unrun query.
-- DNS server listening settings, recursion, forwarders, relevant root-hint configuration, and server scavenging settings.
-- Relevant AD domain and forest `_msdcs` zones, including zone type, AD integration and replication scope where applicable, dynamic updates, relevant transfer properties, aging settings, and SOA/NS apex data.
+- DNS server listening settings, recursion, forwarders, root hints (name servers, addresses, and record types), and server scavenging settings.
+- Relevant AD domain and forest `_msdcs` zones, including zone type, AD integration and replication scope where applicable, dynamic updates, relevant transfer properties, aging settings, and SOA/NS apex data (SOA refresh, retry, expiration, and minimum-TTL).
 - Relevant conditional forwarders, stub zones, and delegations used for AD or trusted namespaces.
 - Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME responses, with the DNS server queried and any discrepancies or unavailable records noted.
 - Every failed or unrun query. Distinguish a successful empty response from a failure or an unrun query; do not infer missing facts.
