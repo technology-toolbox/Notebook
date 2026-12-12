@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-11T08:54:46-07:00
+modified: 2026-12-11T16:53:56-07:00
 ---
 
 ## Forest profile
@@ -236,7 +236,7 @@ TECHTOOLBOX has 1 trust relationship:
 | --- | --- |
 | \_msdcs.corp.technologytoolbox.com | Forest locator zone; AD-integrated in the ForestDnsZones partition. |
 | corp.technologytoolbox.com | TECHTOOLBOX domain zone; AD-integrated in the legacy MicrosoftDNS partition. |
-| extranet.technologytoolbox.com | Trusted DNS namespace represented on TT-DC12 and TT-DC13 by an AD-integrated stub zone; master servers are `10.1.20.2` and `10.1.20.3`. |
+| extranet.technologytoolbox.com | Trusted DNS namespace confirmed by NS and SOA responses; represented on TT-DC12 and TT-DC13 by an AD-integrated stub zone in DomainDnsZones with master servers `10.1.20.2` and `10.1.20.3`. |
 
 ### Domain controller DNS client configuration
 
@@ -248,7 +248,7 @@ TECHTOOLBOX has 1 trust relationship:
 | IPv4 DNS server addresses, in order | `10.1.30.3`, `127.0.0.1` | `10.1.30.2`, `127.0.0.1` |
 | IPv6 DNS server addresses | `::1` | `::1` |
 | For resolution of unqualified names | Global suffix search list enabled | Global suffix search list enabled |
-| DNS suffix for this connection | (blank) | (blank) |
+| DNS suffix for this connection | No value displayed; empty versus null was not determined | No value displayed; empty versus null was not determined |
 | Register this connection's addresses in DNS | Yes | Yes |
 | Use this connection's DNS suffix in DNS registration | No | No |
 
@@ -261,6 +261,8 @@ TECHTOOLBOX has 1 trust relationship:
 | Use devolution | Yes | Yes |
 | Devolution level | 0 | 0 |
 
+Pseudo-interfaces were omitted. The loopback resolver addresses `127.0.0.1` and `::1` were represented by the reporting controller FQDNs in DNS queries, not queried from the workstation as if they identified those controllers. No `fec0:0:0:ffff::` resolver addresses appeared in the current DNS client output.
+
 ### DNS server configuration
 
 | Property | TT-DC12 | TT-DC13 |
@@ -272,31 +274,39 @@ TECHTOOLBOX has 1 trust relationship:
 | Recursion | Enabled; secure response Yes; timeout 8 seconds; retry interval 3 seconds; additional timeout 4 seconds | Enabled; secure response Yes; timeout 8 seconds; retry interval 3 seconds; additional timeout 4 seconds |
 | Forwarders | `192.168.10.1`; reordering Yes; timeout 3 seconds; use root hint Yes | `192.168.10.1`; reordering Yes; timeout 3 seconds; use root hint Yes |
 | Root hints enabled | Yes (`UseRootHint`) | Yes (`UseRootHint`) |
-| Scavenging settings | Scavenging enabled: No; no-refresh and refresh intervals 7 days; scavenging interval 0; last scavenging time (blank) | Scavenging enabled: No; no-refresh and refresh intervals 7 days; scavenging interval 0; last scavenging time (blank) |
+| Scavenging settings | Scavenging disabled; no-refresh and refresh intervals 7 days; scavenging interval 0; last scavenging time had no displayed value (empty versus null not determined) | Scavenging disabled; no-refresh and refresh intervals 7 days; scavenging interval 0; last scavenging time had no displayed value (empty versus null not determined) |
 
-These configuration queries ran only on TT-DC12 and TT-DC13, the DNS domain controllers in the forest being documented. The runbook excludes external trusted-forest DNS server configuration from this step. The server-settings query emitted an `EnableRegistryBoot not applicable` warning for each TT DNS server; the other requested settings were returned.
+The server-settings query emitted an `EnableRegistryBoot not applicable` warning for each TT DNS server. The other requested server settings were returned. Root hints are configured fallback data; their presence does not establish that they are used for a particular query.
 
 #### Root hints
 
-`Get-DnsServerRootHint` returned nested record objects on TT-DC12 and TT-DC13, but the displayed output did not expose individual root-server names, addresses, or record types. Those details remain unverified. `UseRootHint` was `True` in each server's forwarder settings; this identifies root hints as configured fallback data, not proof they are used for a particular query.
-
-| Root server | Address returned | Record type | DNS servers |
-| --- | --- | --- | --- |
-| Individual names not exposed | Not returned | Not returned | TT-DC12, TT-DC13 |
+| Root server         | Address returned      | Record type | DNS servers      |
+| ------------------- | --------------------- | ----------- | ---------------- |
+| a.root-servers.net. | `2001:503:ba3e::2:30` | AAAA        | TT-DC12, TT-DC13 |
+| b.root-servers.net. | `2001:500:84::b`      | AAAA        | TT-DC12, TT-DC13 |
+| c.root-servers.net. | `192.33.4.12`         | A           | TT-DC12, TT-DC13 |
+| d.root-servers.net. | `199.7.91.13`         | A           | TT-DC12, TT-DC13 |
+| e.root-servers.net. | `192.203.230.10`      | A           | TT-DC12, TT-DC13 |
+| f.root-servers.net. | `192.5.5.241`         | A           | TT-DC12, TT-DC13 |
+| g.root-servers.net. | `192.112.36.4`        | A           | TT-DC12, TT-DC13 |
+| h.root-servers.net. | `128.63.2.53`         | A           | TT-DC12, TT-DC13 |
+| i.root-servers.net. | `192.36.148.17`       | A           | TT-DC12, TT-DC13 |
+| j.root-servers.net. | `192.58.128.30`       | A           | TT-DC12, TT-DC13 |
+| k.root-servers.net. | `193.0.14.129`        | A           | TT-DC12, TT-DC13 |
+| l.root-servers.net. | `199.7.83.42`         | A           | TT-DC12, TT-DC13 |
+| m.root-servers.net. | `202.12.27.33`        | A           | TT-DC12, TT-DC13 |
 
 ### DNS zone configuration
 
-#### Name servers ([zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) NS responses)
+#### Name servers (zone apex NS responses)
 
 | Zone | Name servers returned | DNS servers queried |
 | --- | --- | --- |
-| \_msdcs.corp.technologytoolbox.com | tt-dc12.corp.technologytoolbox.com, tt-dc13.corp.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
-| corp.technologytoolbox.com | tt-dc12.corp.technologytoolbox.com, tt-dc13.corp.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
-| extranet.technologytoolbox.com | ext-dc12.extranet.technologytoolbox.com, ext-dc13.extranet.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
+| \_msdcs.corp.technologytoolbox.com | TT-DC12, TT-DC13 | `10.1.30.3`, TT-DC12, `10.1.30.2`, TT-DC13 |
+| corp.technologytoolbox.com | TT-DC12, TT-DC13 | `10.1.30.3`, TT-DC12, `10.1.30.2`, TT-DC13 |
+| extranet.technologytoolbox.com | EXT-DC12, EXT-DC13 | `10.1.30.3`, TT-DC12, `10.1.30.2`, TT-DC13 |
 
-The four query targets were `10.1.30.3`, TT-DC12, `10.1.30.2`, and TT-DC13. The additional A records mapped `10.1.30.3` to TT-DC13 and `10.1.30.2` to TT-DC12. The `extranet` NS responses returned EXT-DC12 and EXT-DC13, with additional A records mapping them to `10.1.20.2` and `10.1.20.3`. These four hostnames form the DNS server target list used for the locator and address-record queries. Loopback resolvers `127.0.0.1` and `::1` were represented by the FQDN of the controller that reported them, not queried from the workstation. No `fec0:0:0:ffff::` resolver addresses appeared in the current DNS client configuration.
-
-Zone-configuration, aging, delegation, and local apex-record queries ran on TT-DC12 and TT-DC13. The local `Get-DnsServerResourceRecord` SOA and NS queries returned record-object metadata without exposing the record data. The apex NS and SOA values below come from the DNS responses. SOA refresh, retry, expiration, and minimum-TTL values were not returned.
+The following zone configuration and apex-record queries ran on TT-DC12 and TT-DC13 only. The DNS query responses in the tables above were obtained from all four listed targets.
 
 #### Zone: \_msdcs.corp.technologytoolbox.com
 
@@ -314,11 +324,12 @@ Zone-configuration, aging, delegation, and local apex-record queries ran on TT-D
 | Master servers | Not applicable (primary zone) |
 | Primary nameservers in SOA responses | `10.1.30.3`: TT-DC13; TT-DC12: TT-DC12; `10.1.30.2`: TT-DC12; TT-DC13: TT-DC13 |
 | SOA serial | 5382 on all four query targets |
-| SOA - refresh interval | Not returned |
-| SOA - retry delay | Not returned |
-| SOA - expiration | Not returned |
-| SOA - minimum TTL | Not returned |
+| SOA - refresh interval | 1 day |
+| SOA - retry delay | 1 hour |
+| SOA - expiration | 15 minutes |
+| SOA - minimum TTL | 10 minutes |
 | DNS servers with successful zone-configuration queries | TT-DC12, TT-DC13 |
+| Delegations | Successful queries returned no delegation objects on TT-DC12 and TT-DC13 |
 
 #### Zone: corp.technologytoolbox.com
 
@@ -336,11 +347,12 @@ Zone-configuration, aging, delegation, and local apex-record queries ran on TT-D
 | Master servers | Not applicable (primary zone) |
 | Primary nameservers in SOA responses | `10.1.30.3`: TT-DC13; TT-DC12: TT-DC12; `10.1.30.2`: TT-DC12; TT-DC13: TT-DC13 |
 | SOA serial | 112160 on all four query targets |
-| SOA - refresh interval | Not returned |
-| SOA - retry delay | Not returned |
-| SOA - expiration | Not returned |
-| SOA - minimum TTL | Not returned |
+| SOA - refresh interval | 1 day |
+| SOA - retry delay | 1 hour |
+| SOA - expiration | 15 minutes |
+| SOA - minimum TTL | 10 minutes |
 | DNS servers with successful zone-configuration queries | TT-DC12, TT-DC13 |
+| Delegations | Successful queries returned no delegation objects on TT-DC12 and TT-DC13 |
 
 #### Zone: extranet.technologytoolbox.com
 
@@ -350,31 +362,31 @@ Zone-configuration, aging, delegation, and local apex-record queries ran on TT-D
 | AD-integrated | Yes |
 | Directory partition | DomainDnsZones.corp.technologytoolbox.com |
 | Replication scope | Domain |
-| Dynamic updates | Not returned for stub zone |
-| Zone transfers | Not returned for stub zone |
+| Dynamic updates | No value displayed; the output did not establish whether the value is empty or null |
+| Zone transfers | Stub zone; transfer settings were not displayed. Last transfer result was 0 on both servers |
 | Aging | Not applicable (stub zone) |
 | No-refresh interval | Not applicable (stub zone) |
 | Refresh interval | Not applicable (stub zone) |
 | Master servers | `10.1.20.2` (EXT-DC12), `10.1.20.3` (EXT-DC13) |
-| Last successful SOA check | TT-DC12: 12/11/2026 8:43:20 AM; TT-DC13: 12/11/2026 8:38:48 AM; time zone not specified |
-| Last successful zone transfer | TT-DC12: 12/11/2026 6:58:20 AM; TT-DC13: 12/11/2026 6:53:48 AM; time zone not specified |
-| Last transfer result | 0 on both servers |
-| Last transfer attempt | TT-DC12: 12/11/2026 6:58:20 AM; TT-DC13: 12/11/2026 6:53:48 AM; time zone not specified |
-| Primary nameserver in SOA responses | All four query targets returned EXT-DC12 |
-| SOA serial | 31862 on all four query targets |
-| SOA - refresh interval | Not returned |
-| SOA - retry delay | Not returned |
-| SOA - expiration | Not returned |
-| SOA - minimum TTL | Not returned |
+| Primary nameservers in SOA responses | `10.1.30.3`: EXT-DC12; TT-DC12: EXT-DC13; `10.1.30.2`: EXT-DC13; TT-DC13: EXT-DC12 |
+| Primary nameservers in local apex SOA records | TT-DC12: EXT-DC12; TT-DC13: EXT-DC12 |
+| SOA serial | 31864 on all four query targets |
+| SOA - refresh interval | 1 day |
+| SOA - retry delay | 1 hour |
+| SOA - expiration | 15 minutes |
+| SOA - minimum TTL | 10 minutes |
+| Last successful SOA check | TT-DC12: 12/11/2026 4:43:20 PM; TT-DC13: 12/11/2026 4:38:49 PM; time zone not specified |
+| Last successful zone transfer | TT-DC12: 12/11/2026 12:13:21 PM; TT-DC13: 12/11/2026 12:08:49 PM; time zone not specified |
 | DNS servers with successful zone-configuration queries | TT-DC12, TT-DC13 |
+| Delegations | Not applicable; both servers reported the zone type as Stub |
 
-`Get-DnsServerZoneDelegation` succeeded with no entries for the two primary zones on TT-DC12 and TT-DC13. Delegation was not applicable to the `extranet` stub zone.
+The SOA query to TT-DC12 in Step 5 returned EXT-DC13 as the primary nameserver, while the local apex SOA record read from TT-DC12 in Step 7 named EXT-DC12. Both reported serial 31864. The query to TT-DC13 and its local apex SOA record both named EXT-DC12. This discrepancy is recorded without inferring a cause.
 
 ### AD locator records and domain controller address records
 
 #### AD locator records
 
-The site DNS label `Technology-Toolbox-HQ` in the domain controller inventory appeared in the site-specific SRV responses. General and site-specific LDAP, Kerberos, PDC, and global-catalog queries returned the following results from all four DNS targets:
+The site label `Technology-Toolbox-HQ` from the current domain controller inventory was used for site-specific queries, following the runbook assumption that AD site names match DNS locator labels.
 
 | Locator records | Targets and ports | DNS servers |
 | --- | --- | --- |
@@ -383,7 +395,7 @@ The site DNS label `Technology-Toolbox-HQ` in the domain controller inventory ap
 | General, DC-specific, and site-specific Kerberos | TT-DC12 and TT-DC13, port 88 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
 | General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12 and TT-DC13, port 3268 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
 
-The PDC LDAP record returned TT-DC12. Returned SRV priorities were `0`, weights were `100`, and TTLs were generally 600 seconds; some site-specific responses from EXT DNS servers returned 599 seconds.
+All returned SRV records had priority 0 and weight 100. TTLs were generally 600 seconds; one 599-second response was observed. No unexpected SRV targets or query failures were reported. DNS responses do not establish service availability.
 
 #### Domain controller address records
 
@@ -394,7 +406,7 @@ The PDC LDAP record returned TT-DC12. Returned SRV priorities were `0`, weights 
 | TT-DC13 | A | `10.1.30.3` | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
 | TT-DC13 | AAAA | SOA response for `corp.technologytoolbox.com`; IPv6 address unverified | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13 |
 
-The AAAA queries returned SOA responses rather than AAAA records. IPv6 host addresses remain unverified; the responses do not establish that AAAA records are absent.
+The AAAA queries returned SOA responses rather than AAAA records. IPv6 host addresses remain unverified; these responses do not establish that AAAA records are absent.
 
 #### Directory System Agent (DSA) records
 
@@ -407,19 +419,19 @@ These queries report DNS responses only and do not establish service availabilit
 
 ### Phase 3 collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-11T08:45:21-07:00`
-- **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `a81c1c6`
+- **Collection timestamp recorded at start:** `2026-12-11T16:47:52-07:00`
+- **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `af2777e`
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
 - **PowerShell module versions:** ActiveDirectory `1.0.1.0`, DnsClient `1.0.0.0`, DnsServer `2.0.0.0`
 - **Forest/domain covered:** `corp.technologytoolbox.com` (`TECHTOOLBOX`)
-- **Trust namespace:** the current trust target was `extranet.technologytoolbox.com`, confirmed as a relevant DNS namespace by NS and SOA responses. No unresolved trust targets were returned.
-- **DNS server targets:** TT-DC12 and TT-DC13 were identified from current resolver settings and `corp`/`_msdcs` NS responses. EXT-DC12 and EXT-DC13 were returned in the `extranet` NS responses, with additional A records mapping them to `10.1.20.2` and `10.1.20.3`. All four targets returned the selected DNS records.
+- **Trust namespace:** the current trust target was `extranet.technologytoolbox.com`; NS and SOA responses confirmed it as a relevant DNS namespace. No unresolved trust targets were returned.
+- **DNS server targets:** TT-DC12 and TT-DC13 were identified from current resolver settings and `corp`/`_msdcs` NS responses. EXT-DC12 and EXT-DC13 were named by the `extranet` NS responses, with additional A records mapping them to `10.1.20.2` and `10.1.20.3`. All four targets returned the selected locator, A/AAAA, and DSA queries; the initial NS/SOA queries used the resolver seed targets listed in the zone-apex table.
 - **DNS server configuration scope:** server and zone configuration queries ran on TT-DC12 and TT-DC13, the DNS domain controllers in the forest being documented. External trusted-forest DNS server configuration is excluded by the runbook and will be documented for the corresponding forest.
 - **Loopback resolver targets:** DNS client output listed `127.0.0.1` and `::1`; these were represented by the reporting controller FQDNs rather than queried from the workstation. No `fec0:0:0:ffff::` resolver addresses appeared in the current DNS client output.
-- **Root hints:** individual root-server names, addresses, and record types were not exposed by the displayed `Get-DnsServerRootHint` output. `UseRootHint` was `True` on both TT DNS servers; this does not establish that root hints are used for a particular query.
-- **SOA and apex records:** `Get-DnsServerResourceRecord` returned SOA and NS record objects without exposing their record data. The DNS query responses supplied the NS targets, SOA primary nameservers, and serials; SOA timer values were not returned.
+- **Root hints:** root server names, addresses, and address record types were returned on both TT DNS servers. `UseRootHint` was `True`; this does not establish that root hints are used for a particular query.
+- **SOA and apex records:** DNS responses supplied NS targets, SOA primary nameservers, and serials. Local apex SOA records exposed refresh, retry, expiration, and minimum-TTL values. The `extranet` SOA primary-name discrepancy between the TT-DC12 DNS response and its local apex record is recorded above.
 - **AAAA coverage:** queries for TT-DC12 and TT-DC13 against all four DNS targets returned SOA responses rather than AAAA records; IPv6 host-address results remain unverified.
-- **Other caveats:** `EnableRegistryBoot not applicable` warnings were returned on both TT servers. Delegation queries returned no entries for the two primary zones and were not applicable to the `extranet` stub zone.
-- **Required query status:** all required query blocks were run. No query failures were reported. Fields not exposed by the returned output are explicitly marked as unverified or not returned above.
-- **Overall status:** Phase 3 is complete for this forest based on the required queries in runbook revision `a81c1c6`; the output limitations and unverified values are recorded above.
+- **Other caveats:** `EnableRegistryBoot not applicable` warnings were returned on both TT servers. Primary-zone delegation queries succeeded with no delegation objects; delegation was not applicable to the `extranet` stub zone. Blank formatted values whose empty-versus-null status was not established are identified above.
+- **Required query status:** all required query blocks were run. No query failures were reported. Fields not exposed by the returned output, the SOA primary-name discrepancy, and unverified IPv6 values are explicitly recorded above.
+- **Overall status:** Phase 3 is complete for this forest based on the required queries in runbook revision `af2777e`; output limitations and the observed SOA discrepancy are recorded above.
