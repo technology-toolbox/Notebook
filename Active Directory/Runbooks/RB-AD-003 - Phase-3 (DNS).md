@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-12T13:36:26-07:00
+modified: 2026-12-12T15:42:25-07:00
 ---
 
 ## Introduction
@@ -404,14 +404,26 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
     Write-Output "DNS server settings: $DnsServer"
     Get-DnsServerSetting -ComputerName $DnsServer -All |
         Select-Object ComputerName, ListeningIPAddress, AllIPAddress,
-            EnableIPv6, EnableDnsSec, EnableDirectoryPartitions |
+            BindSecondaries, RoundRobin, EnableDnsSec, NameCheckFlag,
+            BootMethod, StrictFileParsing, LocalNetPriority,
+            EnableIPv6, EnableDirectoryPartitions |
         Format-List
 
     Write-Output "DNS recursion settings: $DnsServer"
-    Get-DnsServerRecursion -ComputerName $DnsServer | Format-List
+    Get-DnsServerRecursion -ComputerName $DnsServer |
+        Select-Object Enable, AdditionalTimeout, RetryInterval, Timeout,
+            SecureResponse |
+        Format-List
 
     Write-Output "DNS forwarder settings: $DnsServer"
-    Get-DnsServerForwarder -ComputerName $DnsServer | Format-List
+    Get-DnsServerForwarder -ComputerName $DnsServer |
+        Select-Object UseRootHint, Timeout, EnableReordering, IPAddress,
+            ReorderedIPAddress | Format-List
+
+    Write-Output "DNS server cache settings: $DnsServer"
+    Get-DnsServerCache -ComputerName $DnsServer |
+        Select-Object EnablePollutionProtection |
+        Format-List
 
     # Get-DnsServerRootHint returns the address records under IPAddress;
     # their RecordType is A for IPv4 and AAAA for IPv6.
@@ -450,11 +462,23 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
         Format-List
 
     Write-Output "DNS server scavenging settings: $DnsServer"
-    Get-DnsServerScavenging -ComputerName $DnsServer | Format-List
+    Get-DnsServerScavenging -ComputerName $DnsServer |
+        Select-Object ScavengingState, NoRefreshInterval, RefreshInterval,
+            ScavengingInterval, LastScavengeTime |
+        Format-List
+
+    Write-Output "DNS server diagnostics settings: $DnsServer"
+    Get-DnsServerDiagnostics -ComputerName $DnsServer |
+        Select-Object EventLogLevel, SaveLogsToPersistentStorage, SendPackets,
+            ReceivePackets, TcpPackets, UdpPackets, Queries, Answers,
+            Notifications, Update, QuestionTransactions, UnmatchedResponse,
+            FullPackets, FilterIPAddressList, EnableLoggingToFile, LogFilePath,
+            MaxMBFileSize |
+        Format-List
 }
 ```
 
-Record the listening addresses, relevant server settings, recursion configuration, forwarder targets and timeouts, root hints where applicable, and server scavenging settings. Root hints are a configured fallback, not proof that they are used for a particular query. Preserve returned values; do not infer unreturned defaults.
+Record the listening addresses, relevant server and cache settings, recursion configuration, forwarder targets and timeouts, root hints where applicable, and server scavenging settings. Root hints are a configured fallback, not proof that they are used for a particular query. Preserve returned values; do not infer unreturned defaults.
 
 ### 7. Get zone configuration and apex records
 
@@ -703,7 +727,7 @@ Document the results for this phase in a separate section with heading `Phase 3:
 - `DNS server configuration`
   - Summary table
     - Columns: `Property` followed by one column for each verified DNS server
-    - Rows: `Listening addresses`, `IPv6 enabled`, `DNSSEC enabled`, `Directory partitions enabled`, `Recursion`, `Forwarders`, `Root hints enabled`, `Scavenging settings`
+    - Rows: `Interfaces to listen on`, `Forwarders`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Monitoring - simple query`, `Monitoring - recursive query`, `Enable IPv6`, `Directory partitions enabled`
   - `Root hints`
     - Summary table
       - Columns: `Root server`, `Address returned`, `Record type`, `DNS servers`
@@ -744,7 +768,7 @@ Phase 3 discovery for a forest is complete when its reviewed forest note records
 - Current-phase AD trust target values, dotted trust namespace candidates, and any unresolved or unverified targets.
 - The relevant DNS server target list and the evidence used to identify those targets; distinguish a verified list from an incomplete list.
 - DNS client resolver addresses and order, per-interface suffix and registration settings, and global suffix-search settings for each domain controller, or a clear account of each failed or unrun query.
-- DNS server listening settings, recursion, forwarders, root hints (name servers, addresses, and record types), and server scavenging settings.
+- DNS server listening settings, recursion, forwarders, root hints (name servers, addresses, and record types), cache pollution protection, and server scavenging settings.
 - Relevant AD domain and forest `_msdcs` zones, including zone type, AD integration and replication scope where applicable, dynamic updates, relevant transfer properties, aging settings, and SOA/NS apex data (SOA refresh, retry, expiration, and minimum-TTL).
 - Relevant conditional forwarders, stub zones, and delegations used for AD or trusted namespaces.
 - Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME responses, with the DNS server queried and any discrepancies or unavailable records noted.
@@ -777,6 +801,9 @@ If a query is blocked by connectivity, permissions, or another error, record the
 - [Get-DnsServerSetting](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserversetting?view=windowsserver2025-ps)
 - [Get-DnsServerRecursion](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverrecursion?view=windowsserver2025-ps)
 - [Get-DnsServerForwarder](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverforwarder?view=windowsserver2025-ps)
+- [Get-DnsServerCache](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsservercache?view=windowsserver2025-ps)
+- [Get-DnsServerDiagnostics](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverdiagnostics?view=windowsserver2025-ps)
+- [Verifying DNS server configuration](<https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784883(v=ws.10)>)
 - [Get-DnsServerRootHint](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverroothint?view=windowsserver2025-ps)
 - [Get-DnsClient](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclient?view=windowsserver2025-ps)
 - [Get-DnsClientServerAddress](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclientserveraddress?view=windowsserver2025-ps)
