@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-11T16:44:21-07:00
+modified: 2026-12-12T07:31:38-07:00
 ---
 
 ## Introduction
@@ -598,12 +598,20 @@ foreach ($DnsServer in $DnsServerTargets) {
             continue
         }
 
-        foreach ($RecordType in @('A', 'AAAA')) {
-            Write-Output "$RecordType query: $($DC.HostName) from $DnsServer"
-            Resolve-DnsName -Name $DC.HostName -Type $RecordType `
-                -Server $DnsServer -DnsOnly -NoHostsFile |
-                Format-List
-        }
+        Write-Output "IPv4 address (A) query: $($DC.HostName)"
+        Resolve-DnsName -Name $DC.HostName -Type A `
+            -Server $DnsServer -DnsOnly -NoHostsFile |
+            Select-Object Name, Type, Section, IPAddress, TTL |
+            Format-List
+
+        # When querying AAAA records, `SOA` records may actually be returned
+        # (in `Authority` section)
+        Write-Output "IPv6 address (AAAA) query: $($DC.HostName)"
+        Resolve-DnsName -Name $DC.HostName -Type AAAA `
+            -Server $DnsServer -DnsOnly -NoHostsFile |
+            Select-Object Name, Type, Section, IP6Address, TTL, PrimaryServer,
+                NameAdministrator, SerialNumber  |
+            Format-List
 
         if (-not [string]::IsNullOrWhiteSpace($DC.DsaGuid)) {
             $DsaCname = "$($DC.DsaGuid)._msdcs.$ForestRoot"
@@ -615,6 +623,10 @@ foreach ($DnsServer in $DnsServerTargets) {
     }
 }
 ```
+
+> Note:
+>
+> An `SOA` record in `Authority` section with no `AAAA` record in `Answer` section means no AAAA records were returned successfully. When a query returns unrelated answer records alone, do not consider the address result verified.
 
 Record the returned DC host addresses and DSA GUID CNAME targets where present. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
 
