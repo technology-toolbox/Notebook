@@ -555,6 +555,8 @@ Record zone type, whether it is AD-integrated, its replication scope or director
 
 For any relevant conditional forwarder or stub zone whose name differs from the AD domain or `_msdcs` zone names, add its verified name to `$RelevantZoneNames` before running this step. Do not enumerate unrelated zone records.
 
+Before Step 8, review the verified zone, conditional-forwarder, and delegation findings from this step. If they identify additional DNS servers relevant to response queries, including zone master servers or delegation targets, add them to `$DnsServerTargets` if they are not already listed.
+
 ### 8. Get AD locator records
 
 Query the following locator record names against each DNS server. These names are constructed from the forest's actual domains, root domain, and site DNS labels.
