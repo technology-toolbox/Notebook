@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-12T13:03:06-07:00
+modified: 2026-12-12T13:36:26-07:00
 ---
 
 ## Introduction
@@ -150,7 +150,8 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
         $NameServerQuerySucceeded = $true
     }
     catch {
-        Write-Warning "Unable to query NS records for $DomainName; IsDnsServer is unknown: $($_.Exception.Message)"
+        Write-Warning "Unable to query NS records for $DomainName"
+        Write-Warning $_.Exception.Message
     }
 
     Get-ADDomainController -Filter * -Server $DomainName |
@@ -208,6 +209,8 @@ if ($DomainControllersWithUnknownDnsStatus.Count -gt 0) {
     Write-Warning "DNS server status is unverified for one or more domain controller(s). DNS discovery is incomplete."
 }
 ```
+
+Note that a domain controller with a corresponding NS record for its domain is assumed to be a DNS server for queries in this runbook. This does not verify the DNS Server role is installed or that the DC hosts every queried zone. `False` means the query succeeded but did not list the DC; `$null` means the query failed or was not run.
 
 Query trust objects from each domain in the current forest. Dotted trust target values are candidates for the later SOA and NS queries, not verified DNS namespaces. Do not derive a DNS namespace from a single-label trust target. Use the current-phase DNS evidence to confirm candidates; if a target cannot be confirmed as a relevant DNS namespace, record it as unknown and mark the affected coverage incomplete. Record a successful empty trust query separately from a failed or unrun query.
 
