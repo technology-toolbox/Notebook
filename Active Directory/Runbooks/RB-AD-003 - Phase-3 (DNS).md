@@ -337,11 +337,17 @@ foreach ($DnsServer in $DnsSeedServers) {
         Write-Output "NS response for $ZoneName from ${DnsServer}:"
         Resolve-DnsName -Name $ZoneName -Type NS -Server $DnsServer `
             -DnsOnly -NoHostsFile |
+            Where-Object { $_.Section -eq 'Answer' } |
+            Select-Object NameHost, TTL |
             Format-List
 
         Write-Output "SOA response for $ZoneName from ${DnsServer}:"
         Resolve-DnsName -Name $ZoneName -Type SOA -Server $DnsServer `
             -DnsOnly -NoHostsFile |
+            Where-Object { $_.Section -eq 'Answer' } |
+            Select-Object Administrator, PrimaryServer, NameAdministrator,
+                SerialNumber, TimeToZoneRefresh, TimeToZoneFailureRetry,
+                TimeToExpiration, DefaultTTL |
             Format-List
     }
 }
