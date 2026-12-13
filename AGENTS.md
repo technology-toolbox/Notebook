@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-13T06:06:32-07:00
+modified: 2026-12-13T06:23:34-07:00
 ---
 
 ## Introduction
@@ -93,6 +93,18 @@ These rules override agent skills' default instructions to resolve, close, or up
 - Commit approval is not acceptance of the deliverable or approval to close the issue. One message may authorize both if it clearly says both.
 - Link to an artifact in GitHub only after it is committed, published, and the URL is verified to reach that artifact.
 - After authorization, post the resolution comment, close the issue if authorized, then update the map. Re-read the map immediately before editing it to preserve concurrent changes.
+
+### Push confirmations
+
+- When the user clearly confirms that changes for the active issue are pushed, including a brief confirmation such as `Pushed`, ask whether they want the assistant to review the issue. If there is no unique issue in context, ask which issue they mean.
+- Use this prompt, substituting the issue number:
+
+  > Changes for #N are pushed. Would you like me to review the issue and, if it meets its acceptance criteria, post a resolution comment, close it, and update the Wayfinder map if applicable?
+
+- An affirmative response authorizes the review and, if the acceptance criteria are met, the resolution comment, issue closure, and applicable Wayfinder map update. A push confirmation alone never authorizes tracker changes.
+- If review finds a blocking gap, leave the issue open and report it. If the criteria are met with only non-blocking caveats, document them and proceed.
+- If the user declines, leave the issue and map unchanged.
+- Update a Wayfinder map only when the issue belongs to one, and re-read the map immediately before editing it.
 
 ## Runbooks
 
