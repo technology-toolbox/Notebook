@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-13T05:29:57-07:00
+modified: 2026-12-13T05:46:43-07:00
 ---
 
 ## Introduction
@@ -730,7 +730,7 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
 - `DNS server configuration`
   - Summary table
     - Columns: `Property` followed by one column for each verified DNS server
-    - Rows: `Interfaces to listen on`, `Forwarders`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Monitoring - simple query`, `Monitoring - recursive query`, `Enable IPv6`, `Directory partitions enabled`
+    - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Monitoring - simple query`, `Monitoring - recursive query`, `Enable IPv6`, `Directory partitions enabled`
   - `Root hints`
     - Summary table
       - Columns: `Root server`, `Address returned`, `Record type`, `DNS servers`
