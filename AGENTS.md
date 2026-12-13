@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-13T06:31:21-07:00
+modified: 2026-12-13T07:03:45-07:00
 ---
 
 ## Introduction
@@ -97,14 +97,13 @@ These rules override agent skills' default instructions to resolve, close, or up
 
 ### Push confirmations
 
-- When the user clearly confirms that changes for the active issue are pushed, including a brief confirmation such as `Pushed`, ask whether they want the assistant to review the issue. If there is no unique issue in context, ask which issue they mean.
-- Use this prompt, substituting the issue number:
+- When the user clearly confirms that changes for the active issue are pushed, including a brief confirmation such as `pushed`, ask through the `question` tool whether they want the assistant to review the issue. If there is no unique issue in context, ask which issue they mean.
+- Use the following as the `question` tool's question text, substituting the issue number:
 
   > Changes for #N are pushed. Would you like me to review the issue and, if it meets its acceptance criteria, post a resolution comment, close it, and update the Wayfinder map if applicable?
-  >
-  > Recommended response: `Yes` - review the issue and, if it meets its acceptance criteria, post a resolution comment, close it, and update the Wayfinder map if applicable.
 
-- The recommendation is guidance only; it does not authorize review or tracker changes. Wait for the user's explicit affirmative response. An affirmative response authorizes the review and, if the acceptance criteria are met, the resolution comment, issue closure, and applicable Wayfinder map update. A push confirmation alone never authorizes tracker changes.
+- Offer `Yes (Recommended)` and `No` as the `question` tool options.
+- The recommendation is guidance only; it does not authorize review or tracker changes. Wait until the user selects `Yes (Recommended)`. Only that selection authorizes the review and, if the acceptance criteria are met, the resolution comment, issue closure, and applicable Wayfinder map update. A push confirmation alone never authorizes tracker changes.
 - If review finds a blocking gap, leave the issue open and report it. If the criteria are met with only non-blocking caveats, document them and proceed.
 - If the user does not respond or declines, leave the issue and map unchanged.
 - Update a Wayfinder map only when the issue belongs to one, and re-read the map immediately before editing it.
