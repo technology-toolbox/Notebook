@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-13T05:46:43-07:00
+modified: 2026-12-13T05:59:14-07:00
 ---
 
 ## Forest profile
@@ -267,12 +267,12 @@ TECHTOOLBOX has one trust relationship:
 | --- | --- | --- |
 | Interfaces to listen on | fe80::67a3:b488:c47d:1cdc; 10.1.30.2 | fe80::bae9:2d19:b35c:ed2a; 10.1.30.3 |
 | Forwarders | 192.168.10.1 | 192.168.10.1 |
-| Number of seconds before forward queries time out | 3 | 3 |
+| Number of seconds before forward queries time out | 3 seconds | 3 seconds |
 | Use root hints if no forwarders are available | Yes | Yes |
 | DNS recursion - Enabled | Yes | Yes |
-| DNS recursion - Additional timeout | 4 | 4 |
-| DNS recursion - Retry interval | 3 | 3 |
-| DNS recursion - Timeout | 8 | 8 |
+| DNS recursion - Additional timeout | 4 seconds | 4 seconds |
+| DNS recursion - Retry interval | 3 seconds | 3 seconds |
+| DNS recursion - Timeout | 8 seconds | 8 seconds |
 | DNS recursion - Secure response | Yes | Yes |
 | Enable BIND secondaries | No | No |
 | Fail on load if bad zone data | Not reported by the selected collection properties | Not reported by the selected collection properties |
@@ -288,7 +288,7 @@ TECHTOOLBOX has one trust relationship:
 | Enable automatic scavenging of stale records | No | No |
 | Scavenging no-refresh interval | 7 days | 7 days |
 | Scavenging refresh interval | 7 days | 7 days |
-| Scavenging period | 00:00:00 | 00:00:00 |
+| Scavenging period | 0 seconds | 0 seconds |
 | Last scavenging time | No value displayed | No value displayed |
 | Event logging level | 4 | 4 |
 | Packet and query diagnostic flags | No for all queried flags | No for all queried flags |
@@ -297,7 +297,7 @@ TECHTOOLBOX has one trust relationship:
 | Save logs to persistent storage | No | No |
 | Enable logging to file | Yes | Yes |
 | Log file path | No value displayed; blank versus null was not distinguished in captured output | No value displayed; blank versus null was not distinguished in captured output |
-| Maximum log file size | 500000000 | 500000000 |
+| Maximum log file size | 500000000 bytes | 500000000 bytes |
 
 Forwarder reordering was enabled on both DNS servers; the reported reordered forwarder list was `192.168.10.1` on each.
 
@@ -350,10 +350,10 @@ Root hints are configured fallback data; this collection does not establish that
 | Refresh interval | 7 days |
 | Master servers | Not applicable to this primary zone |
 | Primary nameservers | TT-DC12: tt-dc12.corp.technologytoolbox.com.; TT-DC13: tt-dc13.corp.technologytoolbox.com. |
-| SOA refresh interval | 00:15:00 |
-| SOA retry delay | 00:10:00 |
+| SOA refresh interval | 15 minutes |
+| SOA retry delay | 10 minutes |
 | SOA expiration | 1 day |
-| SOA minimum TTL | 01:00:00 |
+| SOA minimum TTL | 1 hour |
 | SOA serial number | 112164 |
 | DNS servers | TT-DC12, TT-DC13 |
 
@@ -374,10 +374,10 @@ Both local DNS servers returned no delegation objects for this primary zone.
 | Refresh interval | 7 days |
 | Master servers | Not applicable to this primary zone |
 | Primary nameservers | TT-DC12: tt-dc12.corp.technologytoolbox.com.; TT-DC13: tt-dc13.corp.technologytoolbox.com. |
-| SOA refresh interval | 00:15:00 |
-| SOA retry delay | 00:10:00 |
+| SOA refresh interval | 15 minutes |
+| SOA retry delay | 10 minutes |
 | SOA expiration | 1 day |
-| SOA minimum TTL | 01:00:00 |
+| SOA minimum TTL | 1 hour |
 | SOA serial number | 5382 |
 | DNS servers | TT-DC12, TT-DC13 |
 
@@ -398,10 +398,10 @@ Both local DNS servers returned no delegation objects for this primary zone.
 | Refresh interval | Not queried; the zone is not primary |
 | Master servers | 10.1.20.2, 10.1.20.3 |
 | Primary nameservers | TT-DC12: ext-dc12.extranet.technologytoolbox.com.; TT-DC13: ext-dc13.extranet.technologytoolbox.com. |
-| SOA refresh interval | 00:15:00 |
-| SOA retry delay | 00:10:00 |
+| SOA refresh interval | 15 minutes |
+| SOA retry delay | 10 minutes |
 | SOA expiration | 1 day |
-| SOA minimum TTL | 01:00:00 |
+| SOA minimum TTL | 1 hour |
 | SOA serial number | 31868 |
 | DNS servers | TT-DC12, TT-DC13 |
 
