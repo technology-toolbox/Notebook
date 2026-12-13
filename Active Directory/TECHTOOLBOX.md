@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-13T09:03:54-07:00
+modified: 2026-12-13T09:42:35-07:00
 ---
 
 ## Forest profile
@@ -265,7 +265,7 @@ TECHTOOLBOX has one trust relationship:
 
 | Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
-| Interfaces to listen on | fe80::67a3:b488:c47d:1cdc; 10.1.30.2 | fe80::bae9:2d19:b35c:ed2a; 10.1.30.3 |
+| Interfaces to listen on | All IP addresses | All IP addresses |
 | Forwarders | 192.168.10.1 | 192.168.10.1 |
 | Number of seconds before forward queries time out | 3 seconds | 3 seconds |
 | Use root hints if no forwarders are available | Yes | Yes |
