@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-13T07:29:17-07:00
+modified: 2026-12-13T09:20:59-07:00
 ---
 
 ## Introduction
@@ -735,15 +735,23 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
       - `Enable netmask ordering`: `LocalNetPriority`
       - `Enable DNSSEC validation for remote responses`: `EnableDnsSec`
       - `Fail on load if bad zone data`: `StrictFileParsing`
-      - `Load zone data on startup`: `BootMethod`
+      - `Load zone data on startup`: Populate from `BootMethod`. Map `0` to `Uninitialized`, `1` to `From file`, `2` to `From registry`, and `3` to `From Active Directory and registry`. Include the returned number in parentheses, such as `From Active Directory and registry (3)`. If the value is `Uninitialized`, add the following note after the table:
+
+        > **Note:**
+        >
+        > `Uninitialized` is not a DNS Manager option. [MS-DNSP](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp/dc737abd-3e84-4814-a62a-9398c770f28f) specifies fallback through file-based persistent storage, then the directory server, then the local persistent DNS Zone Table.
+
       - `Event logging`: Map `EventLogLevel` to the DNS Manager Event Logging label: `0` is `No events`, `1` is `Errors only`, `2` is `Errors and warnings`, and values `3` through `7` are `All events`. Include the returned number in parentheses, such as `All events (4)`.
       - `Event logging` is separate from packet and query diagnostic flags such as `SendPackets`, `ReceivePackets`, `TcpPackets`, `UdpPackets`, and `Queries`; do not use those flags to determine the event logging label.
       - `Name checking`: Populate from `NameCheckFlag`. Map `0` to `Strict RFC (ANSI)`, `1` to `Non RFC (ANSI)`, `2` to `Multibyte (UTF8)`, and `3` to `All names`. Include the returned number in parentheses, such as `Multibyte (UTF8) (2)`.
+
     - For `Maximum log file size`, use the `MaxMBFileSize` property returned by `Get-DnsServerDiagnostics` in Step 6
+
   - `Root hints`
     - Summary table
       - Columns: `Root server`, `Address returned`, `Record type`, `DNS servers`
       - One row per root server; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
+
 - `DNS zone configuration`
   - `Name servers ([zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) NS responses)`
   - `Zone: {{zone name}}`
