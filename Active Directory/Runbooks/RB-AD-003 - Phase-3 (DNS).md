@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-13T09:42:35-07:00
+modified: 2026-12-13T10:16:23-07:00
 ---
 
 ## Introduction
@@ -730,7 +730,7 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
 - `DNS server configuration`
   - Summary table
     - Columns: `Property` followed by one column for each verified DNS server
-    - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Monitoring - simple query`, `Monitoring - recursive query`, `Enable IPv6`, `Directory partitions enabled`, `Log file path`, `Maximum log file size`
+    - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Enable IPv6`, `Directory partitions enabled`, `Log file path`, `Maximum log file size`
     - Non-obvious mappings from row labels to Step 6 properties:
       - `Interfaces to listen on`: If the returned `ListeningIPAddress` and `AllIPAddress` values are identical, enter `All IP addresses`; otherwise, list the `ListeningIPAddress` values.
       - `Forwarders`: If `EnableReordering` is `true`, use `ReorderedIPAddress`; if it is `false`, use `IPAddress`. If reordering is enabled but `ReorderedIPAddress` is empty or unavailable, document that result instead of falling back to `IPAddress`.
@@ -746,8 +746,9 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
       - `Event logging`: Map `EventLogLevel` to the DNS Manager Event Logging label: `0` is `No events`, `1` is `Errors only`, `2` is `Errors and warnings`, and values `3` through `7` are `All events`. Include the returned number in parentheses, such as `All events (4)`.
       - `Event logging` is separate from packet and query diagnostic flags such as `SendPackets`, `ReceivePackets`, `TcpPackets`, `UdpPackets`, and `Queries`; do not use those flags to determine the event logging label.
       - `Name checking`: Populate from `NameCheckFlag`. Map `0` to `Strict RFC (ANSI)`, `1` to `Non RFC (ANSI)`, `2` to `Multibyte (UTF8)`, and `3` to `All names`. Include the returned number in parentheses, such as `Multibyte (UTF8) (2)`.
-
-    - For `Maximum log file size`, use the `MaxMBFileSize` property returned by `Get-DnsServerDiagnostics` in Step 6
+      - `Scavenging period`: `ScavengingInterval`, recorded with its unit, such as `1 day` or `0 seconds`.
+      - `Log packets for debugging`: Report `Yes` when any packet or query debug-logging flag returned by `Get-DnsServerDiagnostics` is `True` (`SendPackets`, `ReceivePackets`, `TcpPackets`, `UdpPackets`, `Queries`, `Answers`, `Notifications`, `Update`, `QuestionTransactions`, `UnmatchedResponse`, or `FullPackets`); otherwise, report `No`. Do not use `EnableLoggingToFile` for this row; it controls whether diagnostic output is written to a file and can be `True` even when packet logging is disabled.
+      - `Maximum log file size`: `MaxMBFileSize`, recorded in bytes, such as `500000000 bytes`
 
   - `Root hints`
     - Summary table
