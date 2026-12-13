@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-13T05:59:14-07:00
+modified: 2026-12-13T06:05:19-07:00
 ---
 
 ## Introduction
@@ -731,6 +731,11 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
   - Summary table
     - Columns: `Property` followed by one column for each verified DNS server
     - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Monitoring - simple query`, `Monitoring - recursive query`, `Enable IPv6`, `Directory partitions enabled`, `Maximum log file size`
+    - Non-obvious mappings from row labels to Step 6 properties:
+      - `Enable netmask ordering`: `LocalNetPriority`
+      - `Enable DNSSEC validation for remote responses`: `EnableDnsSec`
+      - `Fail on load if bad zone data`: `StrictFileParsing`
+      - `Load zone data on startup`: `BootMethod`
     - For `Maximum log file size`, use the `MaxMBFileSize` property returned by `Get-DnsServerDiagnostics` in Step 6
   - `Root hints`
     - Summary table

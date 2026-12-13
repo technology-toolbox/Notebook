@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-13T05:59:14-07:00
+modified: 2026-12-13T06:05:19-07:00
 ---
 
 ## Forest profile
@@ -277,11 +277,11 @@ TECHTOOLBOX has one trust relationship:
 | Enable BIND secondaries | No | No |
 | Fail on load if bad zone data | Not reported by the selected collection properties | Not reported by the selected collection properties |
 | Enable round robin | Yes | Yes |
-| Enable netmask ordering (`LocalNetPriority`) | Yes | Yes |
+| Enable netmask ordering | Yes | Yes |
 | Secure cache against pollution | Yes | Yes |
-| DNSSEC setting (`EnableDnsSec`) | Yes | Yes |
+| Enable DNSSEC validation for remote responses | Yes | Yes |
 | Name checking flag | 2 | 2 |
-| DNS server boot method (`BootMethod`) | 3 | 3 |
+| Load zone data on startup | 3 | 3 |
 | Strict file parsing | No | No |
 | Enable IPv6 | Yes | Yes |
 | Directory partitions enabled | Yes | Yes |

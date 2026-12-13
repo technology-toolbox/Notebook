@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-13T05:53:54-07:00
+modified: 2026-12-13T06:06:32-07:00
 ---
 
 ## Introduction
@@ -23,6 +23,7 @@ There is no manifest, lockfile, build/test/lint config, CI, or application code;
 - When documenting a property whose value is a null object, write `(none)` instead of leaving the value empty. Do not use `(none)` for unavailable properties, or query failures; record those distinctly.
 - Use backticks for code and literal text that must be treated exactly as written, including inline code, fenced code blocks, literal Markdown symbols, and commands. Use them for literal values such as DNs in prose, but omit them when a literal value is the entire contents of a table cell; in a mixed-content cell, backtick only the literal value. Do not use backticks for emphasis or decoration.
 - In Markdown tables, write boolean values as `Yes` or `No`. Change only cells that express boolean values, not code, or other literal text.
+- When a table's row or column label is materially different from its source property name and the relationship is not obvious, document the mapping in the applicable runbook or source instructions. Do not document obvious mappings or append property names to canonical table labels.
 - Include explicit units when documenting numerical values for unit-bearing quantities. Keep dimensionless values as numbers, and do not infer units that cannot be verified; identify them as unknown instead.
 
 ## Username handling
