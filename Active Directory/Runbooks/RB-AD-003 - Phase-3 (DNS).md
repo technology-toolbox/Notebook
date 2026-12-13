@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-12T16:09:40-07:00
+modified: 2026-12-13T05:29:57-07:00
 ---
 
 ## Introduction
@@ -699,6 +699,8 @@ Record the returned DC host addresses and DSA GUID CNAME targets where present. 
 Review the collected evidence with the operator. Share only reviewed results needed to confirm findings. Do not paste raw command output into the notebook. Record verified findings, provenance, caveats, and failed or unrun queries in the forest's note. Then repeat this procedure for the next forest in the agreed order.
 
 Document the results for this phase in a separate section with heading `Phase 3: DNS configuration and AD records` and include the following subsections:
+
+Use only the rows specified for each summary table below. Do not add rows ad hoc to capture a collected property. If relevant information cannot be represented in the specified rows, record it in prose after the table.
 
 - `Domain controllers, trusts, and DNS zones relevant to Active Directory`
   - `Domain controllers`

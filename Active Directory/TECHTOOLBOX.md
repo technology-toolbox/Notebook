@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-12T16:09:40-07:00
+modified: 2026-12-13T05:29:57-07:00
 ---
 
 ## Forest profile
@@ -266,10 +266,7 @@ TECHTOOLBOX has one trust relationship:
 | Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
 | Interfaces to listen on | fe80::67a3:b488:c47d:1cdc; 10.1.30.2 | fe80::bae9:2d19:b35c:ed2a; 10.1.30.3 |
-| Forwarders | 192.168.10.1 | 192.168.10.1 |
-| Forwarder timeout | 3 | 3 |
-| Enable forwarder reordering | Yes | Yes |
-| Reordered forwarder list | 192.168.10.1 | 192.168.10.1 |
+| Forwarders | 192.168.10.1 (timeout: 3 seconds) | 192.168.10.1 (timeout: 3 seconds) |
 | Use root hints if no forwarders are available | Yes | Yes |
 | DNS recursion - Enabled | Yes | Yes |
 | DNS recursion - Additional timeout | 4 | 4 |
@@ -300,6 +297,8 @@ TECHTOOLBOX has one trust relationship:
 | Enable logging to file | Yes | Yes |
 | Log file path | No value displayed; blank versus null was not distinguished in captured output | No value displayed; blank versus null was not distinguished in captured output |
 | Maximum log file size | 500000000 | 500000000 |
+
+Forwarder reordering was enabled on both DNS servers; the reported reordered forwarder list was `192.168.10.1` on each.
 
 `Get-DnsServerSetting` also returned the warning `EnableRegistryBoot not applicable on DNS Server ... version` for both servers. The selected settings were returned; this warning was not treated as a failed query. The collected `EnableDnsSec` value is recorded as returned and is not interpreted beyond that property.
 
