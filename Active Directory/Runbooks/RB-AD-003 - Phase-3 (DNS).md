@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-13T06:05:19-07:00
+modified: 2026-12-13T07:11:04-07:00
 ---
 
 ## Introduction
@@ -736,6 +736,8 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
       - `Enable DNSSEC validation for remote responses`: `EnableDnsSec`
       - `Fail on load if bad zone data`: `StrictFileParsing`
       - `Load zone data on startup`: `BootMethod`
+      - `Event logging`: Map `EventLogLevel` to the DNS Manager Event Logging label: `0` is `No events`, `1` is `Errors only`, `2` is `Errors and warnings`, and values `3` through `7` are `All events`. Include the returned number in parentheses, such as `All events (4)`.
+      - `Event logging` is separate from packet and query diagnostic flags such as `SendPackets`, `ReceivePackets`, `TcpPackets`, `UdpPackets`, and `Queries`; do not use those flags to determine the event logging label.
     - For `Maximum log file size`, use the `MaxMBFileSize` property returned by `Get-DnsServerDiagnostics` in Step 6
   - `Root hints`
     - Summary table

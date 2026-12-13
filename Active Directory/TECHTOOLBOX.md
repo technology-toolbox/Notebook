@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-13T06:05:19-07:00
+modified: 2026-12-13T07:08:08-07:00
 ---
 
 ## Forest profile
@@ -290,7 +290,7 @@ TECHTOOLBOX has one trust relationship:
 | Scavenging refresh interval | 7 days | 7 days |
 | Scavenging period | 0 seconds | 0 seconds |
 | Last scavenging time | No value displayed | No value displayed |
-| Event logging level | 4 | 4 |
+| Event logging | All events (4) | All events (4) |
 | Packet and query diagnostic flags | No for all queried flags | No for all queried flags |
 | Monitoring - simple query | Not reported by the selected collection properties | Not reported by the selected collection properties |
 | Monitoring - recursive query | Not reported by the selected collection properties | Not reported by the selected collection properties |
