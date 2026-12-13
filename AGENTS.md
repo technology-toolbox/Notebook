@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-13T06:23:34-07:00
+modified: 2026-12-13T06:31:21-07:00
 ---
 
 ## Introduction
@@ -100,10 +100,12 @@ These rules override agent skills' default instructions to resolve, close, or up
 - Use this prompt, substituting the issue number:
 
   > Changes for #N are pushed. Would you like me to review the issue and, if it meets its acceptance criteria, post a resolution comment, close it, and update the Wayfinder map if applicable?
+  >
+  > Recommended response: `Yes` - review the issue and, if it meets its acceptance criteria, post a resolution comment, close it, and update the Wayfinder map if applicable.
 
-- An affirmative response authorizes the review and, if the acceptance criteria are met, the resolution comment, issue closure, and applicable Wayfinder map update. A push confirmation alone never authorizes tracker changes.
+- The recommendation is guidance only; it does not authorize review or tracker changes. Wait for the user's explicit affirmative response. An affirmative response authorizes the review and, if the acceptance criteria are met, the resolution comment, issue closure, and applicable Wayfinder map update. A push confirmation alone never authorizes tracker changes.
 - If review finds a blocking gap, leave the issue open and report it. If the criteria are met with only non-blocking caveats, document them and proceed.
-- If the user declines, leave the issue and map unchanged.
+- If the user does not respond or declines, leave the issue and map unchanged.
 - Update a Wayfinder map only when the issue belongs to one, and re-read the map immediately before editing it.
 
 ## Runbooks
