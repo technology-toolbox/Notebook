@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-13T09:42:35-07:00
+modified: 2026-12-13T09:45:43-07:00
 ---
 
 ## Forest profile
@@ -296,7 +296,7 @@ TECHTOOLBOX has one trust relationship:
 | Monitoring - recursive query | Not reported by the selected collection properties | Not reported by the selected collection properties |
 | Save logs to persistent storage | No | No |
 | Enable logging to file | Yes | Yes |
-| Log file path | No value displayed; blank versus null was not distinguished in captured output | No value displayed; blank versus null was not distinguished in captured output |
+| Log file path | (blank) | (blank) |
 | Maximum log file size | 500000000 bytes | 500000000 bytes |
 
 Forwarder reordering was enabled on both DNS servers; the reported reordered forwarder list was `192.168.10.1` on each.
