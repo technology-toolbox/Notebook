@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-13T09:29:16-07:00
+modified: 2026-12-13T09:31:33-07:00
 ---
 
 ## Introduction
@@ -127,7 +127,7 @@ If a module is unavailable or the returned domain does not match the forest bein
 
 ### 3. Get DNS domain controllers and relevant DNS namespaces
 
-The domain list and controller inventory determine the expected AD namespaces and locator targets. Query the current AD trust objects during this phase to identify candidate DNS namespaces for trusted domains.
+The domain list and domain controller inventory determine the expected AD namespaces and locator targets. Query the current AD trust objects during this phase to identify candidate DNS namespaces for trusted domains.
 
 ```powershell
 # READ-ONLY
@@ -272,7 +272,7 @@ Add any verified parent-zone, conditional-forwarder, or stub-zone names that pro
 
 This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search settings. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface` from both interface-specific details and configured DNS server addresses. This step does not change client configuration.
 
-Run remotely only over an already-approved PowerShell remoting path. If that path is unavailable, skip the remote query and have an authorized operator run the same read-only commands locally on the affected controller. Do not enable remoting.
+Run remotely only over an already-approved PowerShell remoting path. If that path is unavailable, skip the remote query and have an authorized operator run the same read-only commands locally on the affected domain controller. Do not enable remoting.
 
 ```powershell
 # READ-ONLY (remote query requires pre-approved PowerShell remoting)
@@ -311,7 +311,7 @@ $DomainControllerTargets |
     }
 ```
 
-Record each controller's real network interfaces, configured resolver addresses and order, connection-specific suffix, address-registration settings, global suffix search list, and whether the query succeeded. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface`; retain legitimate virtual adapters. Treat loopback addresses as local to the controller that reported them; do not query a loopback address from the workstation as if it identified that controller.
+Record each domain controller's real network interfaces, configured resolver addresses and order, connection-specific suffix, address-registration settings, global suffix search list, and whether the query succeeded. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface`; retain legitimate virtual adapters. Treat loopback addresses as local to the domain controller that reported them; do not query a loopback address from the workstation as if it identified that domain controller.
 
 ### 5. Get DNS records and verify configuration
 
@@ -326,7 +326,7 @@ Write-Output ""
 $DnsSeedServers = @(
     # Add verified resolver IP addresses or DNS server names from Step 4
     # or confirmed by the DNS operator during this phase. Map loopback
-    # addresses to the controller that reported them.
+    # addresses to the domain controller that reported them.
 )
 
 foreach ($DnsServer in $DnsSeedServers) {
@@ -356,7 +356,7 @@ foreach ($DnsServer in $DnsSeedServers) {
 }
 ```
 
-Use the returned name-server targets, the controller resolver settings, and verified DNS inventory to construct the complete target list for this forest:
+Use the returned name-server targets, the domain controller resolver settings, and verified DNS inventory to construct the complete target list for this forest:
 
 ```powershell
 # READ-ONLY (set this list from reviewed, verified sources before running later steps)
@@ -646,7 +646,7 @@ foreach ($DnsServer in $DnsServerTargets) {
 }
 ```
 
-Review SRV targets, ports, priorities, weights, and TTLs. Use the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current controller inventory.
+Review SRV targets, ports, priorities, weights, and TTLs. Use the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current domain controller inventory.
 
 Query A and AAAA records only for the domain controllers identified in Step 3, against the same DNS servers. The queries must not enumerate all A or AAAA records in a zone.
 
@@ -770,7 +770,7 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
   - `Directory System Agent (DSA) records`
     - Summary table
       - Columns: `Domain controller`, `DSA GUID`, `CNAME target`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
-      - One row per distinct controller/CNAME target result, listing the DNS servers that returned it
+      - One row per distinct domain controller/CNAME target result, listing the DNS servers that returned it
 - `Phase 3 collection and verification`
   - Unordered list
     - `**Collection timestamp recorded at start:**` `{{timestamp}}`
@@ -802,13 +802,13 @@ Not applicable. This procedure reads directory, DNS server, DNS client, and DNS 
 
 ## Escalation
 
-If a query is blocked by connectivity, permissions, or another error, record the forest/domain, DNS server or controller, query, sanitized error, and timestamp. Use the organization's normal support path. Do not request new privileges or enable remote services for this collection. Keep affected coverage incomplete until an authorized operator or approved method resolves the blocker. If a result contains unexpected personal or unapproved data, stop and discuss handling before sharing it.
+If a query is blocked by connectivity, permissions, or another error, record the forest/domain, DNS server or domain controller, query, sanitized error, and timestamp. Use the organization's normal support path. Do not request new privileges or enable remote services for this collection. Keep affected coverage incomplete until an authorized operator or approved method resolves the blocker. If a result contains unexpected personal or unapproved data, stop and discuss handling before sharing it.
 
 ## Evidence to retain
 
 - Reviewed forest findings with collection timestamp, runbook revision, source, and caveats.
 - Verified DNS server target list and the evidence used to identify it.
-- Query failures or incomplete coverage, including the forest/domain, server or controller, query, sanitized error, and timestamp.
+- Query failures or incomplete coverage, including the forest/domain, server or domain controller, query, sanitized error, and timestamp.
 - Do not retain raw output in the public repository, or collect unrelated zone records, secrets, credentials, or unredacted personal data.
 
 ## References

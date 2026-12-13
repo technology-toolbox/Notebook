@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:41:48-07:00
-modified: 2026-12-08T05:45:50-07:00
+modified: 2026-12-13T09:31:33-07:00
 ---
 
 # Domain Docs
@@ -47,7 +47,7 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
 
 When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
 
-For Active Directory servers, write `domain controller` (plural `domain controllers`) as two words in agent-authored prose.
+For Active Directory servers, use `domain controller` (plural `domain controllers`) or `DC` (plural `DCs`) in agent-authored prose. Do not use `controller` or `controllers` as shorthand for a domain controller.
 
 For Active Directory, write `site link` (plural `site links`) as two words in agent-authored prose.
 

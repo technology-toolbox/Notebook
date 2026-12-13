@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:16:24-07:00
-modified: 2026-12-10T05:59:29-07:00
+modified: 2026-12-13T09:33:29-07:00
 ---
 
 ## Introduction
@@ -36,6 +36,10 @@ Runbooks use sequential `RB-AD-###` identifiers followed by the phase and discov
 - If a needed value cannot be verified during the current phase, record it as unknown and mark affected coverage incomplete.
 - The corresponding forest page records reviewed findings; the reusable PowerShell runbook records the read-only queries used to collect them.
 - Raw command output is not automatically added to this public repository.
+
+## Terminology
+
+Use `domain controller` (plural `domain controllers`) or `DC` (plural `DCs`). Do not use `controller` or `controllers` as shorthand for a domain controller.
 
 ## NETLOGON path wrapping
 

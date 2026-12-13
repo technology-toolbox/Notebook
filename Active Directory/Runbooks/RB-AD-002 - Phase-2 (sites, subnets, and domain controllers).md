@@ -1,6 +1,6 @@
 ---
 created: 2026-12-07T17:47:21-07:00
-modified: 2026-12-11T16:44:21-07:00
+modified: 2026-12-13T09:33:29-07:00
 ---
 
 ## Introduction
@@ -31,7 +31,7 @@ Run once for each forest as part of the Phase 2 discovery. Complete this phase f
 - A Windows workstation with the Active Directory PowerShell module (RSAT) available.
 - Network and DNS connectivity to the forest being documented, plus directory read access to its configuration naming context and domains.
 - Access to the Notebook repository's commit history through Git or GitHub to identify the runbook revision used.
-- For the remote domain controller details step: an approved PowerShell remoting path and permissions to read the specified registry values, share paths, and Windows Time configuration. Microsoft documents that `w32tm` requires local Administrators membership when run locally and Domain Admin membership for its remote `/computer` query mode. This runbook invokes `w32tm` locally within the remote session, not with `/computer`; do not obtain or use elevated membership solely for this inventory. If required access is not already approved, mark the data "unknown" or have an authorized operator run the read-only commands locally on the controller.
+- For the remote domain controller details step: an approved PowerShell remoting path and permissions to read the specified registry values, share paths, and Windows Time configuration. Microsoft documents that `w32tm` requires local Administrators membership when run locally and Domain Admin membership for its remote `/computer` query mode. This runbook invokes `w32tm` locally within the remote session, not with `/computer`; do not obtain or use elevated membership solely for this inventory. If required access is not already approved, mark the data "unknown" or have an authorized operator run the read-only commands locally on the domain controller.
 
 ## Decision flow
 
@@ -349,7 +349,7 @@ Record source and destination, whether each connection is reported as automatica
 
 ### 7. List domain controller computer-object details
 
-Phase 1 already records each domain controller's name, domain, site, global-catalog/read-only status, OS name, and the domain operations-master role holders. Reuse those findings; do not collect or repeat them here. This step uses controller names only to locate each AD computer object, then collects the object's OU/container distinguished name and `OperatingSystemVersion`.
+Phase 1 already records each domain controller's name, domain, site, global-catalog/read-only status, OS name, and the domain operations-master role holders. Reuse those findings; do not collect or repeat them here. This step uses domain controller names only to locate each AD computer object, then collects the object's OU/container distinguished name and `OperatingSystemVersion`.
 
 ```powershell
 # READ-ONLY
@@ -376,7 +376,7 @@ $DomainControllerTargets |
     Format-List
 ```
 
-The distinguished name identifies the controller computer object and its OU/container placement. Record `OperatingSystem` and `OperatingSystemVersion` only when returned. If a query fails for a domain or controller, identify the affected scope and leave it incomplete.
+The distinguished name identifies the domain controller computer object and its OU/container placement. Record `OperatingSystem` and `OperatingSystemVersion` only when returned. If a query fails for a domain or domain controller, identify the affected scope and leave it incomplete.
 
 ### 8. List domain controller configuration details
 
@@ -402,7 +402,7 @@ $DomainControllerConfigurationQuery = {
     }
 
     [PSCustomObject]@{
-        Controller = $env:COMPUTERNAME
+        DomainController = $env:COMPUTERNAME
         AdDsDatabaseFile = $NtdsParameters.'DSA Database file'
         AdDsLogDirectory = $NtdsParameters.'Database log files path'
         SysvolAndNetlogonShares = ($SysvolShares | ConvertTo-Json -Compress)
@@ -429,7 +429,7 @@ $DomainControllerTargets |
 
 Record the database file, log directory, SYSVOL/NETLOGON share names and paths, and relevant Windows Time configuration, including its type, configured peers when present, and whether the NTP client/server providers are enabled.
 
-If the command returns an access error or a missing value, record the exact controller and field/query and the sanitized error. For a failed remote query, note whether an authorized operator can collect the values locally. For a failed local query, do not elevate privileges solely for this inventory or retry it remotely. Do not replace missing data with presumed defaults.
+If the command returns an access error or a missing value, record the exact domain controller and field/query and the sanitized error. For a failed remote query, note whether an authorized operator can collect the values locally. For a failed local query, do not elevate privileges solely for this inventory or retry it remotely. Do not replace missing data with presumed defaults.
 
 ### 9. Review and document this forest before continuing
 
@@ -446,7 +446,7 @@ Phase 2 discovery for a forest is complete when its reviewed forest note records
 - Explicit site link bridges and member links, including a clear statement if a successful query returned none.
 - NTDS Site Settings for each site, including the ISTG server name parsed from its distinguished name and the raw options value.
 - Other queried site/server configuration, including any preferred bridgehead transport list.
-- Domain controller computer-object distinguished names and `OperatingSystemVersion` values. Reuse Phase 1 findings for controller names, domains, sites, global-catalog/read-only status, OS names, and domain role holders; do not repeat them in Phase 2.
+- Domain controller computer-object distinguished names and `OperatingSystemVersion` values. Reuse Phase 1 findings for domain controller names, domains, sites, global-catalog/read-only status, OS names, and domain role holders; do not repeat them in Phase 2.
 - Replication connection objects, with their configured endpoints, schedules, and KCC/manual classification only where verified.
 - AD DS database file and log directory, SYSVOL/NETLOGON paths, and Windows Time configuration.
 - Every failed or unrun query. Distinguish empty results from failed or unrun queries. Do not infer missing facts.
