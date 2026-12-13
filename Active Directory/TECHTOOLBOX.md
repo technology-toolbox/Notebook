@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-13T07:08:08-07:00
+modified: 2026-12-13T07:22:47-07:00
 ---
 
 ## Forest profile
@@ -280,7 +280,7 @@ TECHTOOLBOX has one trust relationship:
 | Enable netmask ordering | Yes | Yes |
 | Secure cache against pollution | Yes | Yes |
 | Enable DNSSEC validation for remote responses | Yes | Yes |
-| Name checking flag | 2 | 2 |
+| Name checking | Multibyte (UTF8) (2) | Multibyte (UTF8) (2) |
 | Load zone data on startup | 3 | 3 |
 | Strict file parsing | No | No |
 | Enable IPv6 | Yes | Yes |

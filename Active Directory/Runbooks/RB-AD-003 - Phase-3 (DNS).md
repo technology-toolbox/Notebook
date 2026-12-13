@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-13T07:11:04-07:00
+modified: 2026-12-13T07:29:17-07:00
 ---
 
 ## Introduction
@@ -738,6 +738,7 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
       - `Load zone data on startup`: `BootMethod`
       - `Event logging`: Map `EventLogLevel` to the DNS Manager Event Logging label: `0` is `No events`, `1` is `Errors only`, `2` is `Errors and warnings`, and values `3` through `7` are `All events`. Include the returned number in parentheses, such as `All events (4)`.
       - `Event logging` is separate from packet and query diagnostic flags such as `SendPackets`, `ReceivePackets`, `TcpPackets`, `UdpPackets`, and `Queries`; do not use those flags to determine the event logging label.
+      - `Name checking`: Populate from `NameCheckFlag`. Map `0` to `Strict RFC (ANSI)`, `1` to `Non RFC (ANSI)`, `2` to `Multibyte (UTF8)`, and `3` to `All names`. Include the returned number in parentheses, such as `Multibyte (UTF8) (2)`.
     - For `Maximum log file size`, use the `MaxMBFileSize` property returned by `Get-DnsServerDiagnostics` in Step 6
   - `Root hints`
     - Summary table
@@ -814,6 +815,9 @@ If a query is blocked by connectivity, permissions, or another error, record the
 - [Get-DnsServerForwarder](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverforwarder?view=windowsserver2025-ps)
 - [Get-DnsServerCache](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsservercache?view=windowsserver2025-ps)
 - [Get-DnsServerDiagnostics](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverdiagnostics?view=windowsserver2025-ps)
+- [Dnscmd `/namecheckflag`](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dnscmd)
+- [Change the name-checking method used by the DNS server (Windows Server 2003)](<https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc779394(v=ws.10)>)
+- [Complying with Name Restrictions for Hosts and Domains (Windows 2000 Server)](<https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959336(v=technet.10)>)
 - [Verifying DNS server configuration](<https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784883(v=ws.10)>)
 - [Get-DnsServerRootHint](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverroothint?view=windowsserver2025-ps)
 - [Get-DnsClient](https://learn.microsoft.com/en-us/powershell/module/dnsclient/get-dnsclient?view=windowsserver2025-ps)
