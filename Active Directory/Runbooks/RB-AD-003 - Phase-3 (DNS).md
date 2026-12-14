@@ -771,8 +771,8 @@ For the DNS client interface table, `For resolution of unqualified names` summar
 
   - `Root hints`
     - Summary table
-      - Columns: `Root server`, `Address returned`, `Record type`, `DNS servers`
-      - One row per root server; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
+      - Columns: `Root server`, `Address returned`, `Record type`, `DNS responders`
+      - One row per root server; add DNS server short host name to `DNS responders` to indicate which responders returned the record
 
 - `DNS zone configuration`
   - `Name servers ([zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) NS responses)`
@@ -782,21 +782,21 @@ For the DNS client interface table, `For resolution of unqualified names` summar
   - `Zone: {{zone name}}`
     - Summary table
       - Columns: `Property`, `Value`
-      - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers - allow zone transfers`, `Zone transfers - secondary servers`, `Zone transfers - automatically notify`, `Zone transfers - notify servers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone from a specific DNS server using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
+      - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers - allow zone transfers`, `Zone transfers - secondary servers`, `Zone transfers - automatically notify`, `Zone transfers - notify servers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone from a specific DNS server using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS responders`; add DNS server short host name to `DNS responders` to indicate which responders returned the record
       - Populate `Zone transfers - allow zone transfers` from `SecureSecondaries`, `Zone transfers - secondary servers` from `SecondaryServers`, `Zone transfers - automatically notify` from `Notify`, and `Zone transfers - notify servers` from `NotifyServers`. `SecondaryServers` and `NotifyServers` are `string[]` properties, so use `(none)` when a returned list has no server entries. For stub zones, report these rows as `N/A (stub zone)`.
 - `AD locator records and domain controller address records`
   - `AD locator records`
     - Summary table
-      - Columns: `Locator records`, `Targets and ports`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the records
+      - Columns: `Locator records`, `Targets and ports`, `DNS responders`; add DNS server short host name to `DNS responders` to indicate which responders returned the records
       - Rows: `General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP`, `PDC LDAP`, `General, DC-specific, and site-specific Kerberos`, `General and site-specific global catalog; general and site-specific LDAP global catalog`
   - `Domain controller address records`
     - Summary table
-      - Columns: `Domain controller`, `Record type`, `Addresses returned`, `DNS servers`
-      - One row per domain controller/record type/addresses returned result, listing the DNS servers that returned it; if a DNS query returns an empty response, substitute "No records returned" for the addresses returned
+      - Columns: `Domain controller`, `Record type`, `Addresses returned`, `DNS responders`
+      - One row per domain controller/record type/addresses returned result; add DNS server short host name to `DNS responders` to indicate which responders returned the record; if a DNS query returns an empty response, substitute "No records returned" for the addresses returned
   - `Directory System Agent (DSA) records`
     - Summary table
-      - Columns: `Domain controller`, `DSA GUID`, `CNAME target`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
-      - One row per distinct domain controller/CNAME target result, listing the DNS servers that returned it
+      - Columns: `Domain controller`, `DSA GUID`, `CNAME target`, `DNS responders`
+      - One row per distinct domain controller/CNAME target result, add DNS server short host name to `DNS responders` to indicate which responders returned the record
 - `Phase 3 collection and verification`
   - Unordered list
     - `**Collection timestamp recorded at start:**` `{{timestamp}}`

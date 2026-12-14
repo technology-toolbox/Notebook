@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-14T15:00:45-07:00
+modified: 2026-12-14T15:59:53-07:00
 ---
 
 ## Forest profile
@@ -297,7 +297,7 @@ The DNS server settings query warned that `EnableRegistryBoot` was not applicabl
 
 #### Root hints
 
-| Root server        | Address returned    | Record type | DNS servers      |
+| Root server        | Address returned    | Record type | DNS responders   |
 | ------------------ | ------------------- | ----------- | ---------------- |
 | a.root-servers.net | 2001:503:ba3e::2:30 | AAAA        | TT-DC12, TT-DC13 |
 | b.root-servers.net | 2001:500:84::b      | AAAA        | TT-DC12, TT-DC13 |
@@ -345,7 +345,7 @@ The DNS server settings query warned that `EnableRegistryBoot` was not applicabl
 | SOA - retry delay | 10 minutes |
 | SOA - expiration | 1 day |
 | SOA - minimum TTL | 1 hour |
-| DNS servers | TT-DC12, TT-DC13 |
+| DNS responders | TT-DC12, TT-DC13 |
 
 #### Zone: corp.technologytoolbox.com
 
@@ -369,7 +369,7 @@ The DNS server settings query warned that `EnableRegistryBoot` was not applicabl
 | SOA - retry delay | 10 minutes |
 | SOA - expiration | 1 day |
 | SOA - minimum TTL | 1 hour |
-| DNS servers | TT-DC12, TT-DC13 |
+| DNS responders | TT-DC12, TT-DC13 |
 
 #### Zone: extranet.technologytoolbox.com
 
@@ -393,7 +393,7 @@ The DNS server settings query warned that `EnableRegistryBoot` was not applicabl
 | SOA - retry delay | 10 minutes |
 | SOA - expiration | 1 day |
 | SOA - minimum TTL | 1 hour |
-| DNS servers | TT-DC12, TT-DC13 |
+| DNS responders | TT-DC12, TT-DC13 |
 
 The `extranet.technologytoolbox.com` SOA response from Step 5 named `ext-dc12.extranet.technologytoolbox.com` as the primary server on all four seed queries. The local stub-zone SOA record query in Step 7 named `ext-dc13.extranet.technologytoolbox.com` on both TECHTOOLBOX DNS servers. Both responses reported serial `31876`; the primary-server difference was not resolved during this configuration inventory.
 
@@ -403,7 +403,7 @@ No delegation objects were returned for either primary zone on either DNS server
 
 #### AD locator records
 
-| Locator records | Targets and ports | DNS servers |
+| Locator records | Targets and ports | DNS responders |
 | --- | --- | --- |
 | General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12:389, TT-DC13:389 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
 | PDC LDAP | TT-DC12:389 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
@@ -414,7 +414,7 @@ All queried DNS targets returned the same locator targets and ports. The PDC loc
 
 #### Domain controller address records
 
-| Domain controller | Record type | Addresses returned | DNS servers |
+| Domain controller | Record type | Addresses returned | DNS responders |
 | --- | --- | --- | --- |
 | TT-DC12 | A | 10.1.30.2 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
 | TT-DC12 | AAAA | No records returned | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
@@ -425,7 +425,7 @@ Each AAAA query returned an SOA record in the Authority section and no AAAA reco
 
 #### Directory System Agent (DSA) records
 
-| Domain controller | DSA GUID | CNAME target | DNS servers |
+| Domain controller | DSA GUID | CNAME target | DNS responders |
 | --- | --- | --- | --- |
 | TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
 | TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
