@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-14T13:21:03-07:00
+modified: 2026-12-14T14:02:56-07:00
 ---
 
 ## Introduction
@@ -702,6 +702,15 @@ Document the results for this phase in a separate section with heading `Phase 3:
 
 Use only the rows specified for each summary table below. Do not add rows ad hoc to capture a collected property. If relevant information cannot be represented in the specified rows, record it in prose after the table.
 
+For the DNS client interface table, `For resolution of unqualified names` summarizes the global `UseSuffixSearchList` state and, when enabled, the `SuffixSearchList`; it is not an interface-specific property.
+
+For the DNS zone table, `Zone transfers` summarizes the transfer and notification settings returned by `Get-DnsServerZone`:
+
+- Map `SecureSecondaries` to the transfer policy: `NoTransfer` means transfers are disabled; `TransferAnyServer` means transfers are allowed to any server; `TransferToZoneNameServer` means transfers are allowed only to servers listed in the zone's NS records; and `TransferToSecureServers` means transfers are allowed only to the servers in `SecondaryServers`.
+- Include the `SecondaryServers` list when `SecureSecondaries` is `TransferToSecureServers`.
+- Report `Notify` separately within this row: `NoNotify` means no change notifications; `Notify` means notifications are sent to all secondary servers; and `NotifyServers` means notifications are sent to the servers in the `NotifyServers` property.
+- Include the `NotifyServers` list when `Notify` is `NotifyServers`. Preserve empty returned values as `(blank)`; do not infer transfer or notification settings from unrelated zone properties.
+
 - `Domain controllers, trusts, and DNS zones relevant to Active Directory`
   - `Domain controllers`
     - `{{NetBIOS domain name}} domain controllers:`
@@ -836,6 +845,8 @@ If a query is blocked by connectivity, permissions, or another error, record the
 ## References
 
 - [Get-DnsServerZone](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverzone?view=windowsserver2025-ps)
+- [Set-DnsServerPrimaryZone](https://learn.microsoft.com/en-us/powershell/module/dnsserver/set-dnsserverprimaryzone?view=windowsserver2025-ps)
+- [Manage DNS zones using DNS server in Windows Server](https://learn.microsoft.com/en-us/windows-server/networking/dns/manage-dns-zones)
 - [Get-DnsServerZoneAging](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverzoneaging?view=windowsserver2025-ps)
 - [Get-DnsServerScavenging](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverscavenging?view=windowsserver2025-ps)
 - [Get-DnsServerZoneDelegation](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverzonedelegation?view=windowsserver2025-ps)
