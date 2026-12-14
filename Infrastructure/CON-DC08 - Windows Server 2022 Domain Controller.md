@@ -154,7 +154,7 @@ Add-ADGroupMember -Identity "Windows Update - Slot 21" -Members "CON-DC08$"
 | ---- | ------------ | ----------- | -------------------- | ------------ |
 | 0    | C:           | 32 GB       | 4K                   | OSDisk       |
 | 1    | D:           | 5 GB        | 4K                   | Data01       |
-| 2*   | (none)       | 65 GB       | 4K                   | Backup01     |
+| 2\*  | (none)       | 65 GB       | 4K                   | Backup01     |
 
 \* - Dedicated backup disk managed by Windows Server Backup
 

@@ -623,38 +623,42 @@ cls
 
 1. In the navigation pane, click **Web Service URL**.
 1. In the **Web Service URL** pane:
+
    1. Confirm the following warning message appears:
 
       > Report Server Web Service is not configured. Default values have been provided to you. To accept these defaults simply press the Apply button, else change them and then press Apply.
 
    1. Click **Apply**.
+
 1. In the navigation pane, click **Database**.
 1. In the **Report Server Database** pane, click **Change Database**.
 1. In the **Report Server Database Configuration Wizard** window:
-    1. In the **Action** pane, ensure **Create a new report server database** is selected, and then click **Next**.
-    1. In the **Database Server** pane, ensure the local computer name is in the **Server Name** box, click **Test Connection** and confirm the test succeeded, and then click **Next**.
-    1. In the **Database** pane, ensure the **Database Name** is set to **ReportServer**, and click **Next**.
-    1. In the **Credentials** pane, ensure **Authentication Type** is set to **Service Credentials** and then click **Next**.
-    1. On the **Summary** page, verify the information is correct, and then click **Next**.
-    1. Wait for the database to be created and then click **Finish** to close the wizard.
+   1. In the **Action** pane, ensure **Create a new report server database** is selected, and then click **Next**.
+   1. In the **Database Server** pane, ensure the local computer name is in the **Server Name** box, click **Test Connection** and confirm the test succeeded, and then click **Next**.
+   1. In the **Database** pane, ensure the **Database Name** is set to **ReportServer**, and click **Next**.
+   1. In the **Credentials** pane, ensure **Authentication Type** is set to **Service Credentials** and then click **Next**.
+   1. On the **Summary** page, verify the information is correct, and then click **Next**.
+   1. Wait for the database to be created and then click **Finish** to close the wizard.
 1. In the navigation pane, click **Web Portal URL**.
 1. In the **Web Portal URL** pane:
-    1. Confirm the following warning message appears:
 
-       > The Web Portal virtual directory name is not configured. To configure the directory, enter a name or use the default value that is provided, and then click Apply.
+   1. Confirm the following warning message appears:
 
-    1. Click **Apply**.
+      > The Web Portal virtual directory name is not configured. To configure the directory, enter a name or use the default value that is provided, and then click Apply.
+
+   1. Click **Apply**.
+
 1. In the navigation pane, click **E-mail Settings**.
 1. In the **E-mail Settings**:
-    1. In the **Sender Address** box, type **<s-backup@technologytoolbox.com>**.
-    1. In the **SMTP Server** box, type **smtp-test.technologytoolbox.com**.
-    1. Click **Apply**.
+   1. In the **Sender Address** box, type **<s-backup@technologytoolbox.com>**.
+   1. In the **SMTP Server** box, type **smtp-test.technologytoolbox.com**.
+   1. Click **Apply**.
 1. In the navigation pane, click **Encryption Keys**.
 1. In the **Encryption Keys** pane, click **Backup**.
 1. In the **Backup Encryption Key** window:
-    1. Specify the location of the file that will contain a copy of the key.
-    1. Specify the password used to lock and unlock the file.
-    1. Click **OK**.
+   1. Specify the location of the file that will contain a copy of the key.
+   1. Specify the password used to lock and unlock the file.
+   1. Click **OK**.
 1. Click **Exit** to close **Report Server Configuration Manager**.
 
 ```PowerShell
@@ -1882,6 +1886,7 @@ Dismount-DiskImage -ImagePath $imagePath
 1. On the **Installation location** page, ensure the default path is specified (**C:\\Program Files\\Microsoft System Center\\Virtual Machine Manager**), and then click **Next**.
 1. On the **Port configuration** page, ensure the default port number (**8100**) is specified for communication with the VMM management server, and click **Next**.
 1. On the **Installation summary** page, review your selections and do one of the following:
+
    - Click **Previous** to change any selections.
    - Click **Install** to install the VMM console.
 

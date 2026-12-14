@@ -327,11 +327,11 @@ The `EnableRegistryBoot` warning stated that the property was not applicable to 
 
 #### Name servers
 
-| Zone | Name servers | DNS responders |
-| --- | --- | --- |
-| _msdcs.corp.technologytoolbox.com | TT-DC12, TT-DC13 | TT-DC12, TT-DC13 |
-| corp.technologytoolbox.com | TT-DC12, TT-DC13 | TT-DC12, TT-DC13 |
-| extranet.technologytoolbox.com | EXT-DC12, EXT-DC13 | TT-DC12, TT-DC13 |
+| Zone                               | Name servers       | DNS responders   |
+| ---------------------------------- | ------------------ | ---------------- |
+| \_msdcs.corp.technologytoolbox.com | TT-DC12, TT-DC13   | TT-DC12, TT-DC13 |
+| corp.technologytoolbox.com         | TT-DC12, TT-DC13   | TT-DC12, TT-DC13 |
+| extranet.technologytoolbox.com     | EXT-DC12, EXT-DC13 | TT-DC12, TT-DC13 |
 
 #### Zone: \_msdcs.corp.technologytoolbox.com
 

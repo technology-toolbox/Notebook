@@ -530,10 +530,10 @@ Disable-NetFirewallRule -Name "DPM Remote Agent Install"
 
 #### Add server to Domain Controllers protection group in DPM
 
-| Selected Members                                           | Computer     |
-| ---------------------------------------------------------- | ------------ |
-| System Protection\System State (includes Active Directory) | TT-DC12      |
-| D:\                                                        | TT-DC12      |
+| Selected Members                                           | Computer |
+| ---------------------------------------------------------- | -------- |
+| System Protection\System State (includes Active Directory) | TT-DC12  |
+| D:\                                                        | TT-DC12  |
 
 ## Configure NTP
 

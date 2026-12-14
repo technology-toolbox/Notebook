@@ -441,9 +441,9 @@ From <[https://learn.microsoft.com/en-us/windows-server/administration/windows-s
    1. In the location box, type **D:\\WSUS**.
    1. Click **Next**.
 1. On the **Database Instance Selection** page:
-    1. In the **Specify an existing database server** box, type **TT-SQL01**.
-    1. Click **Check connection** and confirm the wizard is able to successfully connect to the server.
-    1. Click **Next**.
+   1. In the **Specify an existing database server** box, type **TT-SQL01**.
+   1. Click **Check connection** and confirm the wizard is able to successfully connect to the server.
+   1. Click **Next**.
 1. On the **Web Server Role (IIS)** page, review the information, and then click **Next**.
 1. On the **Select roles services** page, click **Next**.
 1. On the **Confirm installation selections** page, review the selected options, and click **Install**. The WSUS installation wizard runs. This might take several minutes to complete.
@@ -578,86 +578,89 @@ Set-ItemProperty `
    1. Click **Next**.
 1. After selecting the appropriate language options for your deployment, click **Next** to continue.
 1. On the **Choose Products** page:
-    1. Select the following products:
-       - [ ] **Microsoft**
-         - [x] **Azure File Sync**
-         - [ ] **Developer Tools, Runtimes, and Redistributables**
-           - [x] **.NET 5.0**
-           - [x] **.NET 6.0**
-           - [x] **.NET 7.0**
-           - [x] **.NET 8.0**
-           - [x] **.NET Core 2.1**
-           - [x] **.NET Core 3.1**
-           - [x] **Visual Studio 2017**
-           - [x] **Visual Studio 2019**
-           - [x] **Visual Studio 2022**
-         - [ ] **Expression**
-           - [x] **Expression Design 4**
-           - [x] **Expression Web 4**
-         - [ ] **Office**
-           - [x] **Microsoft 365 Apps/Office 2019/Office LTSC**
-           - [x] **SharePoint Server 2019/Office Online Server**
-           - [x] **SharePoint Server Subscription Edition**
-         - [ ] **PowerShell**
-           - [x] **PowerShell - x64**
-         - [x] **Silverlight**
-         - [ ] **SQL Server**
-           - [x] **Microsoft SQL Server 2016**
-           - [x] **Microsoft SQL Server 2017**
-           - [x] **Microsoft SQL Server 2019**
-           - [x] **Microsoft SQL Server 2022**
-           - [x] **Microsoft SQL Server Management Studio v18**
-           - [x] **Microsoft SQL Server Management Studio v20**
-         - [ ] **System Center**
-           - [x] **System Center 2019 - Operations Manager**
-           - [x] **System Center 2019 - Orchestrator**
-           - [x] **System Center 2019 - Virtual Machine Manager**
-           - [x] **System Center 2019 Data Protection Manager**
-           - [x] **System Center 2022 - Data Protection Manager**
-           - [x] **System Center 2022 - Operations Manager**
-           - [x] **System Center 2022 - Orchestrator**
-           - [x] **System Center 2022 - Virtual Machine Manager**
-         - [x] **Windows Admin Center**
-         - [x] **Windows Subsystem for Linux**
-         - [ ] **Windows**
-           - [x] **Microsoft Defender Antivirus**
-           - [x] **Microsoft Edge**
-           - [x] **Microsoft Server operating system-21H2**
-           - [x] **Microsoft Server Operating System-22H2**
-           - [x] **Microsoft Server Operating System-23H2**
-           - [x] **Microsoft Server Operating System-24H2**
-           - [x] **Windows 10, version 1903 and later**
-           - [x] **Windows 10**
-           - [x] **Windows 11**
-           - [x] **Windows Server 2012 R2**
-           - [x] **Windows Server 2016**
-           - [x] **Windows Server 2019**
-    1. Click **Next**.
+   1. Select the following products:
+      - [ ] **Microsoft**
+        - [x] **Azure File Sync**
+        - [ ] **Developer Tools, Runtimes, and Redistributables**
+          - [x] **.NET 5.0**
+          - [x] **.NET 6.0**
+          - [x] **.NET 7.0**
+          - [x] **.NET 8.0**
+          - [x] **.NET Core 2.1**
+          - [x] **.NET Core 3.1**
+          - [x] **Visual Studio 2017**
+          - [x] **Visual Studio 2019**
+          - [x] **Visual Studio 2022**
+        - [ ] **Expression**
+          - [x] **Expression Design 4**
+          - [x] **Expression Web 4**
+        - [ ] **Office**
+          - [x] **Microsoft 365 Apps/Office 2019/Office LTSC**
+          - [x] **SharePoint Server 2019/Office Online Server**
+          - [x] **SharePoint Server Subscription Edition**
+        - [ ] **PowerShell**
+          - [x] **PowerShell - x64**
+        - [x] **Silverlight**
+        - [ ] **SQL Server**
+          - [x] **Microsoft SQL Server 2016**
+          - [x] **Microsoft SQL Server 2017**
+          - [x] **Microsoft SQL Server 2019**
+          - [x] **Microsoft SQL Server 2022**
+          - [x] **Microsoft SQL Server Management Studio v18**
+          - [x] **Microsoft SQL Server Management Studio v20**
+        - [ ] **System Center**
+          - [x] **System Center 2019 - Operations Manager**
+          - [x] **System Center 2019 - Orchestrator**
+          - [x] **System Center 2019 - Virtual Machine Manager**
+          - [x] **System Center 2019 Data Protection Manager**
+          - [x] **System Center 2022 - Data Protection Manager**
+          - [x] **System Center 2022 - Operations Manager**
+          - [x] **System Center 2022 - Orchestrator**
+          - [x] **System Center 2022 - Virtual Machine Manager**
+        - [x] **Windows Admin Center**
+        - [x] **Windows Subsystem for Linux**
+        - [ ] **Windows**
+          - [x] **Microsoft Defender Antivirus**
+          - [x] **Microsoft Edge**
+          - [x] **Microsoft Server operating system-21H2**
+          - [x] **Microsoft Server Operating System-22H2**
+          - [x] **Microsoft Server Operating System-23H2**
+          - [x] **Microsoft Server Operating System-24H2**
+          - [x] **Windows 10, version 1903 and later**
+          - [x] **Windows 10**
+          - [x] **Windows 11**
+          - [x] **Windows Server 2012 R2**
+          - [x] **Windows Server 2016**
+          - [x] **Windows Server 2019**
+   1. Click **Next**.
 1. On the **Choose Classifications** page:
-    1. Select the following classifications:
-       - **Critical Updates**
-       - **Definition Updates**
-       - **Feature Packs**
-       - **Security Updates**
-       - **Service Packs**
-       - **Tools**
-       - **Update Rollups**
-       - **Updates**
-       - **Upgrades**
 
-       > **Important**
-       >
-       > Ensure the **Driver Sets** and **Drivers** classifications are _not_ selected. WSUS has a number of known issues when drivers are included.
+   1. Select the following classifications:
 
-    1. Click **Next**.
+      - **Critical Updates**
+      - **Definition Updates**
+      - **Feature Packs**
+      - **Security Updates**
+      - **Service Packs**
+      - **Tools**
+      - **Update Rollups**
+      - **Updates**
+      - **Upgrades**
+
+      > **Important**
+      >
+      > Ensure the **Driver Sets** and **Drivers** classifications are _not_ selected. WSUS has a number of known issues when drivers are included.
+
+   1. Click **Next**.
+
 1. On the **Set Sync Schedule** page:
-    1. Select the **Synchronize automatically** option.
-    1. In the **First synchronization** box, specify **11:10:00 PM**.
-    1. Click **Next**.
+   1. Select the **Synchronize automatically** option.
+   1. In the **First synchronization** box, specify **11:10:00 PM**.
+   1. Click **Next**.
 1. On the **Finished** page:
-    1. Select the **Begin initial synchronization** checkbox.
-    1. Click **Finish**. The WSUS Management Console appears.
-    1. ~~Wait for the initial synchronization to complete before proceeding.~~
+   1. Select the **Begin initial synchronization** checkbox.
+   1. Click **Finish**. The WSUS Management Console appears.
+   1. ~~Wait for the initial synchronization to complete before proceeding.~~
 
 > **Note**
 >
@@ -986,37 +989,38 @@ From <[https://docs.microsoft.com/en-us/windows-server/administration/windows-se
 1. Select the **Default Automatic Approval Rule** checkbox.
 1. Click **New Rule...**
 1. In the **Add Rule** window:
-    1. In the **Step 1: Select properties** section, select **When an update is in a specific classification**.
-    1. In the **Step 2: Edit the properties** section:
-       1. Click **any classification**.
-          1. In the **Choose Update Classifications** window:
-             1. Clear the **All Classifications** checkbox.
-             1. Select the following checkboxes:
-                - **Critical Updates**
-                - **Security Updates**
-                - **Update Rollups**
-          1. Click **OK**.
-       1. Click **all computers**
-          1. In the **Choose Computer Groups** window:
-             1. Clear the **All Computers** checkbox.
-             1. Select the following checkboxes:
-                - [ ] **Contoso - Critical**
-                  - [ ] **Contoso - Broad**
-                    - [x] **Contoso - Preview**
-                - [ ] **Fabrikam - Critical**
-                  - [ ] **Fabrikam - Broad**
-                    - [x] **Fabrikam - Preview**
-          1. Click **OK**.
-    1. In the **Step 3: Specify a name** box, type **Preview Approval Rule**.
-    1. Click **OK**.
+   1. In the **Step 1: Select properties** section, select **When an update is in a specific classification**.
+   1. In the **Step 2: Edit the properties** section:
+      1. Click **any classification**.
+         1. In the **Choose Update Classifications** window:
+            1. Clear the **All Classifications** checkbox.
+            1. Select the following checkboxes:
+               - **Critical Updates**
+               - **Security Updates**
+               - **Update Rollups**
+         1. Click **OK**.
+      1. Click **all computers**
+         1. In the **Choose Computer Groups** window:
+            1. Clear the **All Computers** checkbox.
+            1. Select the following checkboxes:
+               - [ ] **Contoso - Critical**
+                 - [ ] **Contoso - Broad**
+                   - [x] **Contoso - Preview**
+               - [ ] **Fabrikam - Critical**
+                 - [ ] **Fabrikam - Broad**
+                   - [x] **Fabrikam - Preview**
+         1. Click **OK**.
+   1. In the **Step 3: Specify a name** box, type **Preview Approval Rule**.
+   1. Click **OK**.
 1. In the **Automatic Approvals** window:
-    1. Confirm the **Rule properties** for the **Preview Approval Rule** are configured as follows:\
-       \
-       **When an update is in _Critical Updates, Security Updates, Update Rollups_**\
-       \
-       **Approve the update for _Contoso - Preview, Fabrikam - Preview_**
 
-    1. Click **OK**.
+   1. Confirm the **Rule properties** for the **Preview Approval Rule** are configured as follows:\
+      \
+      **When an update is in _Critical Updates, Security Updates, Update Rollups_**\
+      \
+      **Approve the update for _Contoso - Preview, Fabrikam - Preview_**
+
+   1. Click **OK**.
 
 ```PowerShell
 cls

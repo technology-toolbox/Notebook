@@ -913,6 +913,7 @@ GO
    1. Click **Apply**.
 1. In the navigation pane, click **Web Service URL**.
 1. In the **Web Service URL** pane:
+
    1. Confirm the following warning message appears:
 
       > Report Server Web Service is not configured. Default values have been provided to you. To accept these defaults simply press the Apply button, else change them and then press Apply.
@@ -925,37 +926,41 @@ GO
       > The specified url may have been reserved by another product.
 
    1. Click **OK**.
+
 1. In the navigation pane, click **Database**.
 1. In the **Report Server Database** pane, click **Change Database**.
 1. In the **Report Server Database Configuration Wizard** window:
-    1. In the **Action** pane, ensure **Choose an existing report server database** is selected, and then click **Next**.
-    1. In the **Database Server** pane, type the name of the database server (**TT-SQL01**) in the **Server Name** box, click **Test Connection** and confirm the test succeeded, and then click **Next**.
-    1. In the **Database** pane, in the **Report Server Database** list, select the reporting services database (**ReportServer_SCOM**) and then click **Next**.
-    1. In the **Credentials** pane, ensure **Authentication Type** is set to **Service Credentials** and then click **Next**.
-    1. On the **Summary** page, verify the information is correct, and then click **Next**.
-    1. Click **Finish** to close the wizard.
+   1. In the **Action** pane, ensure **Choose an existing report server database** is selected, and then click **Next**.
+   1. In the **Database Server** pane, type the name of the database server (**TT-SQL01**) in the **Server Name** box, click **Test Connection** and confirm the test succeeded, and then click **Next**.
+   1. In the **Database** pane, in the **Report Server Database** list, select the reporting services database (**ReportServer_SCOM**) and then click **Next**.
+   1. In the **Credentials** pane, ensure **Authentication Type** is set to **Service Credentials** and then click **Next**.
+   1. On the **Summary** page, verify the information is correct, and then click **Next**.
+   1. Click **Finish** to close the wizard.
 1. In the navigation pane, click **Web Portal URL**.
 1. In the **Web Portal URL** pane:
-    1. Confirm the following warning message appears:
 
-       > The Web Portal virtual directory name is not configured. To configure the directory, enter a name or use the default value that is provided, and then click Apply.
+   1. Confirm the following warning message appears:
 
-    1. Click **Apply**.
-    1. The following warning message appears:
+      > The Web Portal virtual directory name is not configured. To configure the directory, enter a name or use the default value that is provided, and then click Apply.
 
-       > The specified url was unexpectedly reserved. The previous reservation has been overridden.\
-       > The specified url may have been reserved by another product.
+   1. Click **Apply**.
+   1. The following warning message appears:
 
-    1. Click **OK**.
+      > The specified url was unexpectedly reserved. The previous reservation has been overridden.\
+      > The specified url may have been reserved by another product.
+
+   1. Click **OK**.
+
 1. In the navigation pane, click **Encryption Keys**.
 1. In the **Encryption Keys** pane, click **Restore**.
 1. In the **Restore Encryption Key** window:
-    1. In the **File Location** box, specify the location of the backup file for the encryption key.
 
-       **\\TT-FS01\Backups\Encryption Keys\Reporting Services - SCOM.snk**
+   1. In the **File Location** box, specify the location of the backup file for the encryption key.
 
-    1. In the **Password** box, type the password for the backup file.
-    1. Click **OK**.
+      **\\TT-FS01\Backups\Encryption Keys\Reporting Services - SCOM.snk**
+
+   1. In the **Password** box, type the password for the backup file.
+   1. Click **OK**.
 
 #### Remove previous server from Reporting Services
 

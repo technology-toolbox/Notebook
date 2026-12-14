@@ -751,9 +751,9 @@ regedit
 
 1. In **Registry Editor**, go to the following key:
 
-    ```Text
-    HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer\Shares
-    ```
+   ```Text
+   HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer\Shares
+   ```
 
 1. Edit the **MDT-Build$** value to change the path from **D:\Shares\MDT-Build$** to **E:\Shares\MDT-Build$**.
 

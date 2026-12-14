@@ -2052,15 +2052,15 @@ cls
 
 #### Create users for Securitas clients
 
-| **User**   | **E-mail**                       |
-| ---------- | -------------------------------- |
+| **User**   | **E-mail**                         |
+| ---------- | ---------------------------------- |
 | test-abc1  | <test-abc1@technologytoolbox.com>  |
 | test-lite1 | <test-lite1@technologytoolbox.com> |
 
 #### Create users for Securitas Branch Managers
 
-| **User** | **E-mail**                     |
-| -------- | ------------------------------ |
+| **User** | **E-mail**                       |
+| -------- | -------------------------------- |
 | test-bm1 | <test-bm1@technologytoolbox.com> |
 
 #### Associate client users to Branch Managers

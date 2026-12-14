@@ -3525,10 +3525,13 @@ Edit the task sequence to include the actions required to install SQL Server 201
 
 1. Open **Deployment Workbench**, expand **Deployment Shares / MDT Build Lab ([\\\\ICEMAN\\MDT-Build\$](\ICEMAN\MDT-Build$)) / Task Sequences / Windows Server 2012 R2**, right-click **SharePoint Server 2013 - Development** and click **Properties**.
 1. In the **SharePoint Server 2013 - Development Properties** window:
+
    1. On the **General** tab, configure the following settings:
       1. Comments: **Reference image - Windows Server 2012 R2, Toolbox content, Windows features for SharePoint 2013, PowerShell help files, SQL Server 2014, Visual Studio 2013 with Update 4, Office 2013, and SharePoint Server 2013**
    1. On the **Task Sequence** tab, configure the following settings:
+
       1. **State Restore**
+
          1. In the **Custom Tasks (Pre-Windows Update)** group, select **Install Microsoft .NET Framework 3.5** and modify the action with the following settings:
             1. Name: **Install Windows features for SharePoint 2013**
             1. Select the operating system for which roles are to be installed: **Windows Server 2012 R2**
@@ -3601,6 +3604,7 @@ Edit the task sequence to include the actions required to install SQL Server 201
             1. **Install a single application**
             1. Application to install: **SharePoint Server 2013 with Service Pack 1 - Prerequisites**
          1. After the **Install SharePoint Server 2013 with Service Pack 1 - Prerequisites** action, add a new **Run Command Line** action with the following settings:
+
             1. Name: **Remove SharePoint prerequisite files**
             1. Command line: **PowerShell.exe -Command "& { Remove-Item C:\\PrerequisiteInstallerFiles_SP1 -Recurse -Force }"**
 
@@ -3617,6 +3621,7 @@ Edit the task sequence to include the actions required to install SQL Server 201
             1. Application to install: **SharePoint Server 2013 with Service Pack 1**
          1. Disable the **Windows Update (Pre-Application Installation)** action.
          1. Disable the **Windows Update (Post-Application Installation)** action.
+
    1. Click **OK**.
 
 ---
