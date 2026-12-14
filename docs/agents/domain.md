@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:41:48-07:00
-modified: 2026-12-13T09:31:33-07:00
+modified: 2026-12-14T06:36:36-07:00
 ---
 
 # Domain Docs
@@ -50,6 +50,8 @@ When your output names a domain concept (in an issue title, a refactor proposal,
 For Active Directory servers, use `domain controller` (plural `domain controllers`) or `DC` (plural `DCs`) in agent-authored prose. Do not use `controller` or `controllers` as shorthand for a domain controller.
 
 For Active Directory, write `site link` (plural `site links`) as two words in agent-authored prose.
+
+For DNS, use `zone apex` as two words in agent-authored prose.
 
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 
