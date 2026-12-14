@@ -6,6 +6,7 @@
     "prettier": "3.4.2"
   },
   "scripts": {
+    "format:markdown": "prettier --write \"**/*.md\" \"!**/.*/**/*.md\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
