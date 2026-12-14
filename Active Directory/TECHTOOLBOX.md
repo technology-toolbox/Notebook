@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-14T06:46:09-07:00
+modified: 2026-12-14T12:46:47-07:00
 ---
 
 ## Forest profile
@@ -236,11 +236,11 @@ The trust target was confirmed as a relevant DNS namespace by successful SOA and
 
 #### DNS zones relevant to Active Directory
 
-| Zone | Comment |
-| --- | --- |
-| corp.technologytoolbox.com | AD domain zone |
-| \_msdcs.corp.technologytoolbox.com | Forest locator zone |
-| extranet.technologytoolbox.com | Trusted DNS namespace represented by an AD-integrated stub zone |
+| Zone                               | Purpose                                                                                      | Replication scope                               | Notes                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
+| \_msdcs.corp.technologytoolbox.com | Hosts SRV, CNAME, and A records required for domain controller location and replication      | **Forest-wide** (All DNS servers in the forest) | Must remain forest-wide so all domains can locate DCs and Global Catalogs |
+| corp.technologytoolbox.com         | Hosts internal domain-joined computers, domain-specific SRV records, and private app records | **Domain-wide** (All DNS servers in `corp.`)    | Forest root domain                                                        |
+| extranet.technologytoolbox.com     | Hosts records for partner-facing, DMZ, or remote-access services                             | N/A                                             | Trusted DNS namespace represented by an AD-integrated stub zone           |
 
 ### Domain controller DNS client configuration
 
