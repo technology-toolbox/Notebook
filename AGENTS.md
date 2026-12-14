@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-14T11:57:05-07:00
+modified: 2026-12-14T13:31:47-07:00
 ---
 
 ## Introduction
@@ -92,13 +92,14 @@ These rules override agent skills' default instructions to resolve, close, or up
 
 - Selecting, claiming, or completing an issue does not mean the user accepts the result or authorizes tracker resolution.
 - When work produces a local artifact, prepare and stage it under the commit checkpoints above. Keep the issue open and the map unchanged until the user explicitly accepts the artifact and authorizes tracker updates.
+- Before asking for acceptance or authorization, verify that the related commit is reachable on GitHub and that any artifact URL reaches the expected published artifact. A local commit or the user's push confirmation alone is not verification. If either check fails or cannot be completed, wait without asking.
 - Commit approval is not acceptance of the deliverable or approval to close the issue. One message may authorize both if it clearly says both.
 - Link to an artifact in GitHub only after it is committed, published, and the URL is verified to reach that artifact.
 - After authorization, post the resolution comment, close the issue if authorized, then update the map. Re-read the map immediately before editing it to preserve concurrent changes.
 
 ### Push confirmations
 
-- When the user clearly confirms that changes for the active issue are pushed, including a brief confirmation such as `pushed`, ask through the `question` tool whether they want the assistant to review the issue. If there is no unique issue in context, ask which issue they mean.
+- When the user clearly confirms that changes for the active issue are pushed, including a brief confirmation such as `pushed`, complete the verification above, then ask through the `question` tool whether they want the assistant to review the issue. If there is no unique issue in context, ask which issue they mean.
 - Use the following as the `question` tool's question text, substituting the issue number:
 
   > Changes for #N are pushed. Would you like me to review the issue and, if it meets its acceptance criteria, post a resolution comment, close it, and update the Wayfinder map if applicable?
