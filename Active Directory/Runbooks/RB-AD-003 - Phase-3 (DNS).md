@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-14T14:44:02-07:00
+modified: 2026-12-14T15:26:30-07:00
 ---
 
 ## Introduction
@@ -704,13 +704,6 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
 
 For the DNS client interface table, `For resolution of unqualified names` summarizes the global `UseSuffixSearchList` state and, when enabled, the `SuffixSearchList`; it is not an interface-specific property.
 
-For the DNS zone table, `Zone transfers` summarizes the transfer and notification settings returned by `Get-DnsServerZone`:
-
-- Map `SecureSecondaries` to the transfer policy: `NoTransfer` means transfers are disabled; `TransferAnyServer` means transfers are allowed to any server; `TransferToZoneNameServer` means transfers are allowed only to servers listed in the zone's NS records; and `TransferToSecureServers` means transfers are allowed only to the servers in `SecondaryServers`.
-- Include the `SecondaryServers` list when `SecureSecondaries` is `TransferToSecureServers`.
-- Report `Notify` separately within this row: `NoNotify` means no change notifications; `Notify` means notifications are sent to all secondary servers; and `NotifyServers` means notifications are sent to the servers in the `NotifyServers` property.
-- Include the `NotifyServers` list when `Notify` is `NotifyServers`. Preserve empty returned values as `(blank)`; do not infer transfer or notification settings from unrelated zone properties.
-
 - `Domain controllers, trusts, and DNS zones relevant to Active Directory`
   - `Domain controllers`
     - `{{NetBIOS domain name}} domain controllers:`
@@ -789,7 +782,8 @@ For the DNS zone table, `Zone transfers` summarizes the transfer and notificatio
   - `Zone: {{zone name}}`
     - Summary table
       - Columns: `Property`, `Value`
-      - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone from a specific DNS server using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
+      - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers - allow zone transfers`, `Zone transfers - secondary servers`, `Zone transfers - automatically notify`, `Zone transfers - notify servers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone from a specific DNS server using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS servers`; add DNS server short host name to `DNS servers` to indicate which DNS server(s) returned the record
+      - Populate `Zone transfers - allow zone transfers` from `SecureSecondaries`, `Zone transfers - secondary servers` from `SecondaryServers`, `Zone transfers - automatically notify` from `Notify`, and `Zone transfers - notify servers` from `NotifyServers`. `SecondaryServers` and `NotifyServers` are `string[]` properties, so use `(none)` when a returned list has no server entries. For stub zones, report these rows as `N/A (stub zone)`.
 - `AD locator records and domain controller address records`
   - `AD locator records`
     - Summary table
