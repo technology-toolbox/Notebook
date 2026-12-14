@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:16:24-07:00
-modified: 2026-12-13T09:33:29-07:00
+modified: 2026-12-14T14:48:41-07:00
 ---
 
 ## Introduction
@@ -40,6 +40,17 @@ Runbooks use sequential `RB-AD-###` identifiers followed by the phase and discov
 ## Terminology
 
 Use `domain controller` (plural `domain controllers`) or `DC` (plural `DCs`). Do not use `controller` or `controllers` as shorthand for a domain controller.
+
+## Trust enum documentation values
+
+When documenting trust relationships, use these human-friendly labels instead of the returned enum values:
+
+| Source property | Enum value      | Documentation value                     |
+| --------------- | --------------- | --------------------------------------- |
+| `TrustType`     | `Uplevel`       | Windows domain running Active Directory |
+| `Direction`     | `Inbound`       | Incoming                                |
+| `Direction`     | `Outbound`      | Outgoing                                |
+| `Direction`     | `Bidirectional` | Bidirectional                           |
 
 ## NETLOGON path wrapping
 

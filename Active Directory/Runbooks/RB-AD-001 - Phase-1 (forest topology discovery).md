@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-11T16:44:21-07:00
+modified: 2026-12-14T14:44:02-07:00
 ---
 
 ## Introduction
@@ -13,18 +13,14 @@ Collect forest and domain roles and modes, trusts, sites, domain controllers, AD
 
 ## Documentation conventions
 
-The cmdlets return enum values that are useful for collection but may be unclear in documentation. Use the human-friendly equivalent in documentation rather than copying raw enum names. This table includes known mappings and common trust directions; it is not exhaustive:
+The cmdlets return enum values that are useful for collection but may be unclear in documentation. Use the human-friendly equivalent in documentation rather than copying raw enum names. This table includes known functional-level mappings:
 
-| Property | Enum name | Documentation value |
-| --- | --- | --- |
+| Property                | Enum name             | Documentation value    |
+| ----------------------- | --------------------- | ---------------------- |
 | Forest functional level | `Windows2008R2Forest` | Windows Server 2008 R2 |
-| Domain functional level | `Windows2016Domain` | Windows Server 2016 |
-| Trust type | `Uplevel` | Windows domain running Active Directory |
-| Trust direction | `Inbound` | Incoming |
-| Trust direction | `Outbound` | Outgoing |
-| Trust direction | `Bidirectional` | Bidirectional |
+| Domain functional level | `Windows2016Domain`   | Windows Server 2016    |
 
-For any collected value not listed here, verify its human-friendly equivalent using the Microsoft references below; do not guess. Add verified mappings here so documentation generated later uses the same terminology. Preserve the collected value in reviewed session evidence when useful, but use the human-friendly equivalent in documentation.
+For any other collected value, verify its human-friendly equivalent using the Microsoft references below; do not guess. Add verified functional-level mappings here so documentation generated later uses the same terminology. For trust types and directions, use the shared mappings in [[Active Directory/AGENTS]]. Preserve the collected value in reviewed session evidence when useful, but use the human-friendly equivalent in documentation.
 
 ## Trigger
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-14T14:02:56-07:00
+modified: 2026-12-14T14:44:02-07:00
 ---
 
 ## Forest profile
@@ -222,13 +222,13 @@ TECHTOOLBOX domain controllers:
 
 TECHTOOLBOX has 1 trust relationship:
 
-| Property               | Value                          |
-| ---------------------- | ------------------------------ |
-| This domain            | corp.technologytoolbox.com     |
-| Other domain           | extranet.technologytoolbox.com |
-| Trust type             | Uplevel                        |
-| Direction              | Inbound                        |
-| Relevant DNS namespace | extranet.technologytoolbox.com |
+| Property               | Value                                   |
+| ---------------------- | --------------------------------------- |
+| This domain            | corp.technologytoolbox.com              |
+| Other domain           | extranet.technologytoolbox.com          |
+| Trust type             | Windows domain running Active Directory |
+| Direction              | Incoming                                |
+| Relevant DNS namespace | extranet.technologytoolbox.com          |
 
 #### DNS zones relevant to Active Directory
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-14T14:02:56-07:00
+modified: 2026-12-14T14:44:02-07:00
 ---
 
 ## Introduction
@@ -722,6 +722,7 @@ For the DNS zone table, `Zone transfers` summarizes the transfer and notificatio
       - Create a separate summary table for each trust
         - Columns: `Property`, `Value`
         - Rows: `This domain`, `Other domain`, `Trust type`, `Direction`, `Relevant DNS namespace`
+        - Use the shared trust type and direction mappings in [[Active Directory/AGENTS]] for the `Trust type` and `Direction` rows.
   - `DNS zones relevant to Active Directory`
     - Summary table
       - Columns: `Zone`, `Purpose`, `Replication scope`, `Notes`
