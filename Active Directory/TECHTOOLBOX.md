@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-14T14:44:02-07:00
+modified: 2026-12-14T15:00:45-07:00
 ---
 
 ## Forest profile
@@ -332,7 +332,10 @@ The DNS server settings query warned that `EnableRegistryBoot` was not applicabl
 | Directory partition | ForestDnsZones.corp.technologytoolbox.com |
 | Replication scope | Forest |
 | Dynamic updates | Secure |
-| Zone transfers | Allow zone transfers: No (NoTransfer); secondary servers: (blank); Notify: NoNotify; notify servers: (blank) |
+| Zone transfers - allow zone transfers | No |
+| Zone transfers - secondary servers | (none) |
+| Zone transfers - automatically notify | No |
+| Zone transfers - notify servers | (none) |
 | Aging | Disabled |
 | No-refresh interval | 7 days |
 | Refresh interval | 7 days |
@@ -353,7 +356,10 @@ The DNS server settings query warned that `EnableRegistryBoot` was not applicabl
 | Directory partition | MicrosoftDNS |
 | Replication scope | Legacy |
 | Dynamic updates | Secure |
-| Zone transfers | Allow zone transfers: No (NoTransfer); secondary servers: (blank); Notify: NoNotify; notify servers: (blank) |
+| Zone transfers - allow zone transfers | No |
+| Zone transfers - secondary servers | (none) |
+| Zone transfers - automatically notify | No |
+| Zone transfers - notify servers | (none) |
 | Aging | Disabled |
 | No-refresh interval | 7 days |
 | Refresh interval | 7 days |
@@ -374,7 +380,10 @@ The DNS server settings query warned that `EnableRegistryBoot` was not applicabl
 | Directory partition | DomainDnsZones.corp.technologytoolbox.com |
 | Replication scope | N/A |
 | Dynamic updates | (blank) |
-| Zone transfers | N/A (stub zone; returned settings: (blank)) |
+| Zone transfers - allow zone transfers | N/A (stub zone) |
+| Zone transfers - secondary servers | N/A (stub zone) |
+| Zone transfers - automatically notify | N/A (stub zone) |
+| Zone transfers - notify servers | N/A (stub zone) |
 | Aging | N/A (not a primary zone) |
 | No-refresh interval | N/A (not a primary zone) |
 | Refresh interval | N/A (not a primary zone) |
