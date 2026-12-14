@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-14T08:11:28-07:00
+modified: 2026-12-14T13:21:03-07:00
 ---
 
 ## Introduction
@@ -715,8 +715,21 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
         - Rows: `This domain`, `Other domain`, `Trust type`, `Direction`, `Relevant DNS namespace`
   - `DNS zones relevant to Active Directory`
     - Summary table
-      - Columns: `Zone`, `Comment`
-      - One row per DNS zone relevant to Active Directory
+      - Columns: `Zone`, `Purpose`, `Replication scope`, `Notes`
+      - One row per DNS zone relevant to Active Directory, sorted by zone name
+      - `Purpose`:
+        - When the zone name starts with `_msdcs`, use `Hosts SRV, CNAME, and A records required for domain controller location and replication`
+        - When the zone is the current forest root domain, use `Hosts internal domain-joined computers, domain-specific SRV records, and private app records`
+        - When the zone name is exactly `extranet.technologytoolbox.com`, use `Hosts records for partner-facing, DMZ, or remote-access services`. If this is also the current forest root domain, use the forest-root purpose instead.
+      - `Replication scope`:
+        - `Forest`: `**Forest-wide** (All DNS servers in the forest)`
+        - `Legacy` or `MicrosoftDNS`: `**Domain-wide** (All DNS servers in the domain)`
+        - When not applicable (for example, a DNS stub zone), use `N/A`
+        - For any other case, use `(unknown) (<returned result>)`
+      - `Notes`:
+        - When the zone name starts with `_msdcs`, use `Must remain forest-wide so all domains can locate DCs and Global Catalogs`
+        - When the zone is the current forest root domain, use `Forest root domain`
+        - For any other case, use a short description, such as `Trusted DNS namespace represented by an AD-integrated stub zone`
 - `Domain controller DNS client configuration`
   - `DNS client interface-specific configuration`
     - Summary table
