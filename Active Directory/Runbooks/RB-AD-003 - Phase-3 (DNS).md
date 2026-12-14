@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-13T10:16:23-07:00
+modified: 2026-12-14T08:11:28-07:00
 ---
 
 ## Introduction
@@ -728,10 +728,13 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
       - Columns: `Property` followed by one column for each domain controller
       - Rows: `Use suffix search list`, `Suffix search list`, `Use devolution`, `Devolution level`
 - `DNS server configuration`
+
   - Summary table
+
     - Columns: `Property` followed by one column for each verified DNS server
     - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Enable IPv6`, `Directory partitions enabled`, `Log file path`, `Maximum log file size`
     - Non-obvious mappings from row labels to Step 6 properties:
+
       - `Interfaces to listen on`: If the returned `ListeningIPAddress` and `AllIPAddress` values are identical, enter `All IP addresses`; otherwise, list the `ListeningIPAddress` values.
       - `Forwarders`: If `EnableReordering` is `true`, use `ReorderedIPAddress`; if it is `false`, use `IPAddress`. If reordering is enabled but `ReorderedIPAddress` is empty or unavailable, document that result instead of falling back to `IPAddress`.
       - `Enable netmask ordering`: `LocalNetPriority`
@@ -757,6 +760,9 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
 
 - `DNS zone configuration`
   - `Name servers ([zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) NS responses)`
+    - Summary table
+      - Columns: `Zone`, `Name servers` ("NS set"), `DNS responders`
+      - Use one row per zone and NS set. Sort rows by `Zone`; for repeated zones, sort by `Name servers`. Sort names in each NS set. Sort DNS responders. Source the name servers and DNS responders from the zone apex NS results. List only the DNS servers that returned that NS set. If responders return different NS sets for a zone, use a separate row for each set and its responders. Use `unknown` for unavailable details.
   - `Zone: {{zone name}}`
     - Summary table
       - Columns: `Property`, `Value`

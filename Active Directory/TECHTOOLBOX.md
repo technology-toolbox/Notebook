@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-13T17:41:22-07:00
+modified: 2026-12-14T06:46:09-07:00
 ---
 
 ## Forest profile
@@ -327,7 +327,11 @@ The `EnableRegistryBoot` warning stated that the property was not applicable to 
 
 #### Name servers
 
-The zone apex NS responses listed TT-DC12 and TT-DC13 for `corp.technologytoolbox.com` and `_msdcs.corp.technologytoolbox.com`. Responses for `extranet.technologytoolbox.com` listed EXT-DC12 and EXT-DC13.
+| Zone | Name servers | DNS responders |
+| --- | --- | --- |
+| _msdcs.corp.technologytoolbox.com | TT-DC12, TT-DC13 | TT-DC12, TT-DC13 |
+| corp.technologytoolbox.com | TT-DC12, TT-DC13 | TT-DC12, TT-DC13 |
+| extranet.technologytoolbox.com | EXT-DC12, EXT-DC13 | TT-DC12, TT-DC13 |
 
 #### Zone: \_msdcs.corp.technologytoolbox.com
 
