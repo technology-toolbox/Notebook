@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-14T13:31:47-07:00
+modified: 2026-12-15T03:55:11-07:00
 ---
 
 ## Introduction
@@ -27,6 +27,7 @@ There is no manifest, lockfile, build/test/lint config, CI, or application code;
 - In Markdown tables, write boolean values as `Yes` or `No`. Change only cells that express boolean values, not code, or other literal text.
 - When a table's row or column label is materially different from its source property name and the relationship is not obvious, document the mapping in the applicable runbook or source instructions. Do not document obvious mappings or append property names to canonical table labels.
 - Include explicit units when documenting numerical values for unit-bearing quantities. Keep dimensionless values as numbers, and do not infer units that cannot be verified; identify them as unknown instead.
+- When explicitly asked to sort without specifying direction, use ascending order by the relevant value's natural type: numbers numerically, dates chronologically, and text alphabetically without regard to case. Apply multiple sort keys in the order stated. If no sort key is stated, use an obvious primary label only when clear; otherwise clarify rather than inventing a key. Do not invent tie-breakers; preserve tied items' relative order where supported. Explicit ordering instructions and meaningful sequences in a note take precedence.
 
 ## Username handling
 
