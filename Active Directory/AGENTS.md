@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:16:24-07:00
-modified: 2026-12-15T04:32:30-07:00
+modified: 2026-12-15T04:39:03-07:00
 ---
 
 ## Introduction
@@ -9,14 +9,14 @@ This section documents Technology Toolbox's Active Directory forests through rea
 
 ## Forests
 
-Phase 1 is being completed across all forests before Phase 2 begins. Forests are listed in the agreed discovery order.
+Phase 3 is being completed across all forests before Phase 4 begins. Forests are listed in the agreed discovery order.
 
-| Forest root NetBIOS name | Forest root DNS domain | Phase 1 status | Documentation |
+| Forest root NetBIOS name | Forest root DNS domain | Discovery status | Documentation |
 | --- | --- | --- | --- |
-| TECHTOOLBOX | corp.technologytoolbox.com | Complete | [[TECHTOOLBOX]] |
-| FABRIKAM | corp.fabrikam.com | Complete | [[FABRIKAM]] |
-| EXTRANET | extranet.technologytoolbox.com | Complete | [[EXTRANET]] |
-| CONTOSO | corp.contoso.com | Complete | [[CONTOSO]] |
+| TECHTOOLBOX | corp.technologytoolbox.com | Phase 2 complete | [[TECHTOOLBOX]] |
+| FABRIKAM | corp.fabrikam.com | Phase 2 complete | [[FABRIKAM]] |
+| EXTRANET | extranet.technologytoolbox.com | Phase 2 complete | [[EXTRANET]] |
+| CONTOSO | corp.contoso.com | Phase 2 complete | [[CONTOSO]] |
 
 ## Runbooks
 
