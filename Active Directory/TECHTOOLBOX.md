@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-15T07:51:52-07:00
+modified: 2026-12-15T08:22:25-07:00
 ---
 
 ## Forest profile
@@ -442,28 +442,15 @@ For both domain controllers, the AAAA queries returned an SOA record in the Auth
 
 #### DNS endpoint name and address reconciliation
 
-| DNS endpoint FQDN | Candidate IP | Evidence source | Record type | Result | DNS responders | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| ext-dc12.extranet.technologytoolbox.com | 10.1.20.2 | Stub-zone master server address; PTR candidate | A | 10.1.20.2 | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Verified DNS record association |
-| ext-dc12.extranet.technologytoolbox.com | 10.1.20.2 | PTR lookup; forward-confirmed by A response | PTR | ext-dc12.extranet.technologytoolbox.com | 10.1.20.2, 10.1.20.3, ext-dc12, ext-dc13 | Verified DNS record association |
-| No PTR name returned | 10.1.20.2 | PTR lookup | PTR | DNS name does not exist | 10.1.30.2, 10.1.30.3, 192.168.10.1, TT-DC12, TT-DC13 | Unknown |
-| ext-dc12.extranet.technologytoolbox.com | 10.1.20.2 | Known endpoint FQDN | AAAA | No AAAA records returned | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Unknown |
-| ext-dc13.extranet.technologytoolbox.com | 10.1.20.3 | Stub-zone master server address; PTR candidate | A | 10.1.20.3 | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Verified DNS record association |
-| ext-dc13.extranet.technologytoolbox.com | 10.1.20.3 | PTR lookup; forward-confirmed by A response | PTR | ext-dc13.extranet.technologytoolbox.com | 10.1.20.2, 10.1.20.3, ext-dc12, ext-dc13 | Verified DNS record association |
-| No PTR name returned | 10.1.20.3 | PTR lookup | PTR | DNS name does not exist | 10.1.30.2, 10.1.30.3, 192.168.10.1, TT-DC12, TT-DC13 | Unknown |
-| ext-dc13.extranet.technologytoolbox.com | 10.1.20.3 | Known endpoint FQDN | AAAA | No AAAA records returned | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Unknown |
-| fw01.corp.technologytoolbox.com | 192.168.10.1 | DNS forwarder address; PTR candidate | A | 192.168.10.1 | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Discrepancy |
-| fw01.corp.technologytoolbox.com | 192.168.10.1 | PTR lookup | PTR | fw01.corp.technologytoolbox.com | 10.1.30.2, 10.1.30.3, TT-DC12, TT-DC13 | Discrepancy |
-| fw01.corp.technologytoolbox.com | 192.168.10.1 | Known endpoint FQDN | AAAA | No AAAA records returned | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Unknown |
-| fw01.corp.techtoolbox.us | 192.168.10.1 | DNS forwarder address; PTR candidate | A | 192.168.10.1 | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Discrepancy |
-| fw01.corp.techtoolbox.us | 192.168.10.1 | PTR lookup | PTR | fw01.corp.techtoolbox.us | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13 | Discrepancy |
-| fw01.corp.techtoolbox.us | 192.168.10.1 | Known endpoint FQDN | AAAA | No AAAA records returned | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Unknown |
+| DNS endpoint IP address | FQDN | Status |
+| --- | --- | --- |
+| 10.1.20.2 | ext-dc12.extranet.technologytoolbox.com | Verified |
+| 10.1.20.3 | ext-dc13.extranet.technologytoolbox.com | Verified |
+| 10.1.30.2 | tt-dc12.corp.technologytoolbox.com | Verified |
+| 10.1.30.3 | tt-dc13.corp.technologytoolbox.com | Verified |
+| 192.168.10.1 | fw01.corp.technologytoolbox.com, fw01.corp.techtoolbox.us | Discrepancy |
 
-The A records for `ext-dc12` and `ext-dc13` returned the matching stub-zone master IPs from all nine responders. PTR queries for `10.1.20.2` and `10.1.20.3` returned the corresponding EXTRANET names from `10.1.20.2`, `10.1.20.3`, `ext-dc12`, and `ext-dc13`; the other listed responders returned the DNS negative response `DNS name does not exist`. These negative responses did not invalidate the matching forward records.
-
-PTR queries for `192.168.10.1` returned two different names by responder: `fw01.corp.technologytoolbox.com` from `10.1.30.2`, `10.1.30.3`, `TT-DC12`, and `TT-DC13`; and `fw01.corp.techtoolbox.us` from `10.1.20.2`, `10.1.20.3`, `192.168.10.1`, `ext-dc12`, and `ext-dc13`. A queries for both candidate names returned `192.168.10.1` from all nine responders, but the conflicting PTR results leave the IP-to-FQDN mapping unverified. Both candidates are recorded as a discrepancy; neither is accepted as the verified name for this IP. No AAAA records were returned for these endpoint FQDNs. These DNS record associations do not verify host interface configuration or service health.
-
-The follow-up endpoint reconciliation used Step 9 of the working copy of [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]]. Its execution timestamp and committed runbook revision were not provided. The supplied results contained DNS negative PTR responses but no connectivity or access errors.
+PTR queries for `192.168.10.1` returned `fw01.corp.technologytoolbox.com` from `10.1.30.2`, `10.1.30.3`, `TT-DC12`, and `TT-DC13`, and `fw01.corp.techtoolbox.us` from `10.1.20.2`, `10.1.20.3`, `192.168.10.1`, `ext-dc12`, and `ext-dc13`. A queries for both candidates returned `192.168.10.1` from all nine responders. Because responders returned different FQDNs for this IP, neither candidate is accepted as the verified name.
 
 #### Phase 3 collection and verification
 
@@ -473,7 +460,9 @@ The follow-up endpoint reconciliation used Step 9 of the working copy of [[RB-AD
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
 - **PowerShell module versions:** ActiveDirectory `1.0.1.0`, DnsClient `1.0.0.0`, DnsServer `2.0.0.0`
-- **Required queries:** completed for this forest without reported errors
+- **Initial Phase 3 queries:** completed without connectivity or access errors
+- **Endpoint reconciliation runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], Step 9, revision `2895753`
+- **Endpoint reconciliation timestamp:** Not recorded
 
 The only warnings were the documented `EnableRegistryBoot` not-applicable warnings from `Get-DnsServerSetting`; they were ignored as instructed by the runbook. The operator confirmed that the PowerShell remoting path to both domain controllers was already approved.
 
@@ -483,4 +472,4 @@ The DNS query targets were `tt-dc12.corp.technologytoolbox.com`, `tt-dc13.corp.t
 
 The runbook's site-label assumption was used: the domain controller site value `Technology-Toolbox-HQ` was queried as the AD locator site label. That equivalence was not independently validated. DNS responses do not establish that the advertised services are reachable or healthy.
 
-SOA queries and direct zone queries reported different primary server names for the `_msdcs` and root-domain zones depending on which TECHTOOLBOX DNS server was queried; the respective serial numbers matched across responders. This records the observed answers without inferring a cause. No required query was reported failed or unrun in the initial collection. The follow-up endpoint reconciliation's DNS negative PTR responses are documented above; no connectivity or access errors were included in the supplied results.
+SOA queries and direct zone queries reported different primary server names for the `_msdcs` and root-domain zones depending on which TECHTOOLBOX DNS server was queried; the respective serial numbers matched across responders. This records the observed answers without inferring a cause. No required query was reported failed or unrun in the initial collection. Some PTR queries during the follow-up endpoint reconciliation returned DNS negative responses; no connectivity or access errors were included in the supplied results.

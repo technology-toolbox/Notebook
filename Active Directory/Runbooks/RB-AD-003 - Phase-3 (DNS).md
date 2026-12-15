@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-15T07:51:52-07:00
+modified: 2026-12-15T08:25:05-07:00
 ---
 
 ## Introduction
@@ -931,7 +931,7 @@ Review each candidate mapping across all successful responses for its FQDN and a
 
 ### 10. Review and document this forest before continuing
 
-Review the collected evidence with the operator. Share only reviewed results needed to confirm findings. Do not paste raw command output into the notebook. Record verified findings, provenance, caveats, and failed or unrun queries in the forest's note. Then repeat this procedure for the next forest in the agreed order.
+Review the collected evidence with the operator. Share only reviewed results needed to confirm findings. Do not paste raw command output into the notebook. Record verified findings, source evidence, per-responder details for discrepancies, caveats, and failed or unrun queries in the forest's note. Then repeat this procedure for the next forest in the agreed order.
 
 Document the results for this phase in a separate section with heading `Phase 3: DNS configuration and AD records` and include the following subsections:
 
@@ -1034,10 +1034,13 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
       - One row per distinct domain controller/CNAME target result, add DNS server short host name to `DNS responders` to indicate which responders returned the record
 - `DNS endpoint name and address reconciliation`
   - Summary table
-    - Columns: `DNS endpoint FQDN`, `Candidate IP`, `Evidence source`, `Record type`, `Result`, `DNS responders`, `Status`
-    - Record direct name/address pairings and PTR candidates; mark them verified only when forward-confirmed
-    - Use one row per distinct result and list only the responders that returned that result; record successful empty responses and query failures separately
-    - `Status` is `Verified DNS record association`, `Unknown`, or `Discrepancy`; do not imply that DNS records verify host interface configuration or service health
+    - Columns: `DNS endpoint IP address`, `FQDN`, `Status`
+    - Use one row per candidate IP, sorted by IP address; list multiple candidate FQDNs in the same cell, separated by commas. Use `(unknown)` when no candidate FQDN is known.
+    - `Verified`: one unique, forward-confirmed FQDN with no conflicting successful DNS results
+    - `Discrepancy`: multiple candidate FQDNs for one IP or other conflicting successful DNS results
+    - `Unverified`: available evidence does not establish a candidate mapping
+    - Put per-responder details in prose immediately below the summary table for `Discrepancy` rows only. Identify which responders returned each conflicting result. Do not list per-responder details for `Verified` or `Unverified` rows.
+    - DNS record associations do not verify host interface configuration or service health
 - `Phase 3 collection and verification`
   - Unordered list
     - `**Collection timestamp recorded at start:**` `{{timestamp}}`
@@ -1058,8 +1061,8 @@ Phase 3 discovery for a forest is complete when its reviewed forest note records
 - DNS server listening settings, recursion, forwarders, root hints (name servers, addresses, and record types), cache pollution protection, and server scavenging settings.
 - Relevant AD domain and forest `_msdcs` zones, including zone type, AD integration and replication scope where applicable, dynamic updates, relevant transfer properties, aging settings, and SOA/NS apex data (SOA refresh, retry, expiration, and minimum-TTL).
 - Relevant conditional forwarders, stub zones, and delegations used for AD or trusted namespaces.
-- Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, DSA GUID CNAME, and DNS endpoint A/AAAA/PTR responses, with the DNS server queried and any discrepancies or unavailable records noted.
-- DNS endpoint FQDN/IP candidates from the specified configuration sources, forward-confirmed mappings, per-responder results, and any unknown mappings or discrepancies.
+- Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME responses, with the DNS server queried and any discrepancies or unavailable records noted.
+- DNS endpoint mapping summary for IPs from the specified configuration sources, with each candidate FQDN, its `Verified`, `Discrepancy`, or `Unverified` status, and per-responder details in prose for discrepancies only.
 - Every failed or unrun query. Distinguish a successful empty response from a failure or an unrun query; do not infer missing facts.
 
 As soon as a forest meets these criteria, update `Discovery status` in the forest profile and [[Active Directory/AGENTS|AGENTS]] to `Phase 3 complete`.
