@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-15T04:57:18-07:00
+modified: 2026-12-15T06:28:41-07:00
 ---
 
 ## Forest profile
@@ -340,9 +340,9 @@ Both TECHTOOLBOX DNS responders returned the same apex NS set for each zone.
 | Directory partition | ForestDnsZones.corp.technologytoolbox.com |
 | Replication scope | Forest |
 | Dynamic updates | Secure |
-| Zone transfers - allow zone transfers | NoTransfer |
+| Zone transfers - allow zone transfers | No |
 | Zone transfers - secondary servers | (none) |
-| Zone transfers - automatically notify | NoNotify |
+| Zone transfers - automatically notify | No |
 | Zone transfers - notify servers | (none) |
 | Aging | No |
 | No-refresh interval | 7 days |
@@ -366,9 +366,9 @@ Both responders returned serial number `5382`. Each server's direct zone query r
 | Directory partition | MicrosoftDNS |
 | Replication scope | Legacy |
 | Dynamic updates | Secure |
-| Zone transfers - allow zone transfers | NoTransfer |
+| Zone transfers - allow zone transfers | No |
 | Zone transfers - secondary servers | (none) |
-| Zone transfers - automatically notify | NoNotify |
+| Zone transfers - automatically notify | No |
 | Zone transfers - notify servers | (none) |
 | Aging | No |
 | No-refresh interval | 7 days |

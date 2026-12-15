@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-15T04:07:32-07:00
+modified: 2026-12-15T06:28:41-07:00
 ---
 
 ## Introduction
@@ -789,7 +789,7 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
     - Summary table
       - Columns: `Property`, `Value`
       - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers - allow zone transfers`, `Zone transfers - secondary servers`, `Zone transfers - automatically notify`, `Zone transfers - notify servers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone from a specific DNS server using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS responders`; add DNS server short host name to `DNS responders` to indicate which responders returned the record
-      - Populate `Zone transfers - allow zone transfers` from `SecureSecondaries`, `Zone transfers - secondary servers` from `SecondaryServers`, `Zone transfers - automatically notify` from `Notify`, and `Zone transfers - notify servers` from `NotifyServers`. `SecondaryServers` and `NotifyServers` are `string[]` properties, so use `(none)` when a returned list has no server entries. For stub zones, report these rows as `N/A (stub zone)`.
+      - Populate `Zone transfers - allow zone transfers` from `SecureSecondaries` and `Zone transfers - automatically notify` from `Notify`. For `SecureSecondaries`, map `NoTransfer` to `No` and `TransferAnyServer`, `TransferToZoneNameServer`, and `TransferToSecureServers` to `Yes`. For `Notify`, map `NoNotify` to `No` and `Notify` and `NotifyServers` to `Yes`. Populate `Zone transfers - secondary servers` from `SecondaryServers` and `Zone transfers - notify servers` from `NotifyServers`; both are `string[]` properties, so use `(none)` when a returned list has no server entries. For stub zones, report these rows as `N/A (stub zone)`.
 - `AD locator records and domain controller address records`
   - `AD locator records`
     - Summary table
