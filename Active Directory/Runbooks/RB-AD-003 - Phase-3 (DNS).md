@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-14T17:10:39-07:00
+modified: 2026-12-14T17:41:07-07:00
 ---
 
 ## Introduction
@@ -379,6 +379,8 @@ Run the following read-only queries only for DNS servers that are also domain co
 If no domain controller DNS servers are specified, skip these queries and record configuration coverage as incomplete.
 
 `Get-DnsServerZone` settings include zone type, AD integration and replication information where applicable, dynamic updates, and other returned zone-level properties. Conditional forwarders are represented as DNS zones; include those relevant to the trusted namespaces identified above.
+
+`Get-DnsServerSetting -All` may warn that `EnableRegistryBoot` is not applicable. When settings are returned, ignore this specific warning and do not record it as a caveat or failure. Leave other warnings visible and assess them.
 
 ```powershell
 # READ-ONLY
