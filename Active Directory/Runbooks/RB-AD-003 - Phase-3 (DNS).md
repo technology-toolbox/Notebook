@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-15T07:02:20-07:00
+modified: 2026-12-15T07:51:52-07:00
 ---
 
 ## Introduction
@@ -927,7 +927,7 @@ $DnsEndpointQueryResults |
 
 The responder list includes the verified DNS query targets from Step 5 and each non-loopback candidate endpoint IP itself. The output records the query name, record type, responder, returned address or PTR name, and query error. A query that returns no requested-type answer is distinct from a query error. If `Resolve-DnsName` reports a DNS negative response, record it as such; distinguish it from connectivity, access, or other query errors. Record failed queries as coverage limitations.
 
-Review each candidate mapping across all successful responses for its FQDN and address family. A mapping is verified when at least one A or AAAA answer contains the candidate IP and no other successful, non-empty response for that FQDN and record type excludes it. A successful response with no matching answer from another responder does not invalidate the matching answer. Missing PTR data alone does not invalidate a forward-confirmed mapping. Record conflicting successful answers as discrepancies; leave other mappings unknown rather than infer them. DNS record associations do not verify a host's actual interface configuration or service health.
+Review each candidate mapping across all successful responses for its FQDN and address family. A forward mapping is verified when at least one A or AAAA answer contains the candidate IP and no other successful, non-empty response for that FQDN and record type excludes it. A successful response with no matching answer from another responder does not invalidate the matching answer. Also compare candidate FQDNs for each endpoint IP: if successful PTR responses for the same IP return different FQDNs, the IP-to-FQDN mapping is unverified and is a discrepancy, even when each candidate FQDN forward-confirms to that IP. Do not select a canonical name or present either candidate as the verified IP-to-name mapping. Missing PTR data alone does not invalidate a forward-confirmed mapping when there are no conflicting PTR candidates. Leave other mappings unknown rather than infer them. DNS record associations do not verify a host's actual interface configuration or service health.
 
 ### 10. Review and document this forest before continuing
 

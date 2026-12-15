@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-15T07:02:50-07:00
+modified: 2026-12-15T07:51:52-07:00
 ---
 
 ## Forest profile
@@ -452,16 +452,16 @@ For both domain controllers, the AAAA queries returned an SOA record in the Auth
 | ext-dc13.extranet.technologytoolbox.com | 10.1.20.3 | PTR lookup; forward-confirmed by A response | PTR | ext-dc13.extranet.technologytoolbox.com | 10.1.20.2, 10.1.20.3, ext-dc12, ext-dc13 | Verified DNS record association |
 | No PTR name returned | 10.1.20.3 | PTR lookup | PTR | DNS name does not exist | 10.1.30.2, 10.1.30.3, 192.168.10.1, TT-DC12, TT-DC13 | Unknown |
 | ext-dc13.extranet.technologytoolbox.com | 10.1.20.3 | Known endpoint FQDN | AAAA | No AAAA records returned | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Unknown |
-| fw01.corp.technologytoolbox.com | 192.168.10.1 | DNS forwarder address; PTR candidate | A | 192.168.10.1 | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Verified DNS record association |
+| fw01.corp.technologytoolbox.com | 192.168.10.1 | DNS forwarder address; PTR candidate | A | 192.168.10.1 | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Discrepancy |
 | fw01.corp.technologytoolbox.com | 192.168.10.1 | PTR lookup | PTR | fw01.corp.technologytoolbox.com | 10.1.30.2, 10.1.30.3, TT-DC12, TT-DC13 | Discrepancy |
 | fw01.corp.technologytoolbox.com | 192.168.10.1 | Known endpoint FQDN | AAAA | No AAAA records returned | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Unknown |
-| fw01.corp.techtoolbox.us | 192.168.10.1 | DNS forwarder address; PTR candidate | A | 192.168.10.1 | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Verified DNS record association |
+| fw01.corp.techtoolbox.us | 192.168.10.1 | DNS forwarder address; PTR candidate | A | 192.168.10.1 | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Discrepancy |
 | fw01.corp.techtoolbox.us | 192.168.10.1 | PTR lookup | PTR | fw01.corp.techtoolbox.us | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13 | Discrepancy |
 | fw01.corp.techtoolbox.us | 192.168.10.1 | Known endpoint FQDN | AAAA | No AAAA records returned | 10.1.20.2, 10.1.20.3, 10.1.30.2, 10.1.30.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 | Unknown |
 
 The A records for `ext-dc12` and `ext-dc13` returned the matching stub-zone master IPs from all nine responders. PTR queries for `10.1.20.2` and `10.1.20.3` returned the corresponding EXTRANET names from `10.1.20.2`, `10.1.20.3`, `ext-dc12`, and `ext-dc13`; the other listed responders returned the DNS negative response `DNS name does not exist`. These negative responses did not invalidate the matching forward records.
 
-PTR queries for `192.168.10.1` returned two different names by responder: `fw01.corp.technologytoolbox.com` from `10.1.30.2`, `10.1.30.3`, `TT-DC12`, and `TT-DC13`; and `fw01.corp.techtoolbox.us` from `10.1.20.2`, `10.1.20.3`, `192.168.10.1`, `ext-dc12`, and `ext-dc13`. A queries for both candidate names returned `192.168.10.1` from all nine responders. The forward DNS associations are verified, but the inconsistent PTR results are recorded as a discrepancy; no canonical name is inferred. No AAAA records were returned for these endpoint FQDNs. These DNS record associations do not verify host interface configuration or service health.
+PTR queries for `192.168.10.1` returned two different names by responder: `fw01.corp.technologytoolbox.com` from `10.1.30.2`, `10.1.30.3`, `TT-DC12`, and `TT-DC13`; and `fw01.corp.techtoolbox.us` from `10.1.20.2`, `10.1.20.3`, `192.168.10.1`, `ext-dc12`, and `ext-dc13`. A queries for both candidate names returned `192.168.10.1` from all nine responders, but the conflicting PTR results leave the IP-to-FQDN mapping unverified. Both candidates are recorded as a discrepancy; neither is accepted as the verified name for this IP. No AAAA records were returned for these endpoint FQDNs. These DNS record associations do not verify host interface configuration or service health.
 
 The follow-up endpoint reconciliation used Step 9 of the working copy of [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]]. Its execution timestamp and committed runbook revision were not provided. The supplied results contained DNS negative PTR responses but no connectivity or access errors.
 
