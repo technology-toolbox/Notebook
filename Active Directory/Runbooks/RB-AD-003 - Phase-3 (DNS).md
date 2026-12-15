@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-15T06:28:41-07:00
+modified: 2026-12-15T06:44:55-07:00
 ---
 
 ## Introduction
@@ -825,6 +825,8 @@ Phase 3 discovery for a forest is complete when its reviewed forest note records
 - Relevant conditional forwarders, stub zones, and delegations used for AD or trusted namespaces.
 - Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME responses, with the DNS server queried and any discrepancies or unavailable records noted.
 - Every failed or unrun query. Distinguish a successful empty response from a failure or an unrun query; do not infer missing facts.
+
+As soon as a forest meets these criteria, update `Discovery status` in the forest profile and [[Active Directory/AGENTS|AGENTS]] to `Phase 3 complete`.
 
 Do not begin Phase 3 until Phase 2 is complete for all four forests. Do not begin Phase 4 until Phase 3 is complete for all four forests.
 

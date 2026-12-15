@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:16:24-07:00
-modified: 2026-12-15T04:39:03-07:00
+modified: 2026-12-15T06:33:11-07:00
 ---
 
 ## Introduction
@@ -9,11 +9,13 @@ This section documents Technology Toolbox's Active Directory forests through rea
 
 ## Forests
 
-Phase 3 is being completed across all forests before Phase 4 begins. Forests are listed in the agreed discovery order.
+Discovery status is evaluated and updated independently for each forest. When a forest's reviewed note meets the current runbook's validation criteria and no required query remains failed or unrun, update its status here and in its forest profile to the latest completed phase, even if other forests are still working on that phase. Phase-wide progression is separate: do not begin the next phase until all four forest notes meet the current phase's validation criteria.
+
+Forests are listed in the agreed discovery order.
 
 | Forest root NetBIOS name | Forest root DNS domain | Discovery status | Documentation |
 | --- | --- | --- | --- |
-| TECHTOOLBOX | corp.technologytoolbox.com | Phase 2 complete | [[TECHTOOLBOX]] |
+| TECHTOOLBOX | corp.technologytoolbox.com | Phase 3 complete | [[TECHTOOLBOX]] |
 | FABRIKAM | corp.fabrikam.com | Phase 2 complete | [[FABRIKAM]] |
 | EXTRANET | extranet.technologytoolbox.com | Phase 2 complete | [[EXTRANET]] |
 | CONTOSO | corp.contoso.com | Phase 2 complete | [[CONTOSO]] |
@@ -30,7 +32,7 @@ Runbooks use sequential `RB-AD-###` identifiers followed by the phase and discov
 
 ## Discovery workflow
 
-- Each phase is run for every forest in the order above before discovery advances to the next phase.
+- Complete each phase for every forest in the order above before discovery advances to the next phase. Update a forest's completion status as soon as its own reviewed note meets that phase's validation criteria; another forest's unfinished work does not delay the status update.
 - This phase order does not require copying information between runbooks: each runbook must collect its required inputs during its own phase and must not require operators to copy values from earlier-phase notes into commands.
 - Earlier-phase findings may provide context or a cross-check.
 - If a needed value cannot be verified during the current phase, record it as unknown and mark affected coverage incomplete.

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-15T06:28:41-07:00
+modified: 2026-12-15T06:33:11-07:00
 ---
 
 ## Forest profile
@@ -10,7 +10,7 @@ modified: 2026-12-15T06:28:41-07:00
 | Forest root NetBIOS name | TECHTOOLBOX                |
 | Forest root DNS domain   | corp.technologytoolbox.com |
 | Forest functional level  | Windows Server 2012        |
-| Discovery status         | Phase 2 complete           |
+| Discovery status         | Phase 3 complete           |
 
 ## Phase 1: Forest topology and creation date
 
