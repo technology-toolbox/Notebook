@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-15T08:22:25-07:00
+modified: 2026-12-15T08:40:03-07:00
 ---
 
 ## Forest profile
@@ -409,6 +409,18 @@ Both responders returned serial number `112175`. Each server's direct zone query
 
 Both responders returned serial number `31876`. The SOA primary server was `ext-dc13.extranet.technologytoolbox.com.`. Delegation queries were not applicable to this stub zone.
 
+### DNS endpoint name and address reconciliation
+
+| DNS endpoint IP address | FQDN | Status |
+| --- | --- | --- |
+| 10.1.20.2 | ext-dc12.extranet.technologytoolbox.com | Verified |
+| 10.1.20.3 | ext-dc13.extranet.technologytoolbox.com | Verified |
+| 10.1.30.2 | tt-dc12.corp.technologytoolbox.com | Verified |
+| 10.1.30.3 | tt-dc13.corp.technologytoolbox.com | Verified |
+| 192.168.10.1 | fw01.corp.technologytoolbox.com, fw01.corp.techtoolbox.us | Discrepancy |
+
+PTR queries for `192.168.10.1` returned `fw01.corp.technologytoolbox.com` from `10.1.30.2`, `10.1.30.3`, `TT-DC12`, and `TT-DC13`, and `fw01.corp.techtoolbox.us` from `10.1.20.2`, `10.1.20.3`, `192.168.10.1`, `ext-dc12`, and `ext-dc13`. A queries for both candidates returned `192.168.10.1` from all nine responders. Because responders returned different FQDNs for this IP, neither candidate is accepted as the verified name.
+
 ### AD locator records and domain controller address records
 
 #### AD locator records
@@ -440,18 +452,6 @@ For both domain controllers, the AAAA queries returned an SOA record in the Auth
 | TT-DC12 | `9cf57757-9870-4b73-8566-3768ac15a701` | tt-dc12.corp.technologytoolbox.com. | 10.1.20.2, 10.1.20.3, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
 | TT-DC13 | `120bd2b2-018d-4519-94ca-cea037ea450e` | tt-dc13.corp.technologytoolbox.com. | 10.1.20.2, 10.1.20.3, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
 
-#### DNS endpoint name and address reconciliation
-
-| DNS endpoint IP address | FQDN | Status |
-| --- | --- | --- |
-| 10.1.20.2 | ext-dc12.extranet.technologytoolbox.com | Verified |
-| 10.1.20.3 | ext-dc13.extranet.technologytoolbox.com | Verified |
-| 10.1.30.2 | tt-dc12.corp.technologytoolbox.com | Verified |
-| 10.1.30.3 | tt-dc13.corp.technologytoolbox.com | Verified |
-| 192.168.10.1 | fw01.corp.technologytoolbox.com, fw01.corp.techtoolbox.us | Discrepancy |
-
-PTR queries for `192.168.10.1` returned `fw01.corp.technologytoolbox.com` from `10.1.30.2`, `10.1.30.3`, `TT-DC12`, and `TT-DC13`, and `fw01.corp.techtoolbox.us` from `10.1.20.2`, `10.1.20.3`, `192.168.10.1`, `ext-dc12`, and `ext-dc13`. A queries for both candidates returned `192.168.10.1` from all nine responders. Because responders returned different FQDNs for this IP, neither candidate is accepted as the verified name.
-
 #### Phase 3 collection and verification
 
 - **Collection timestamp recorded at start:** `2026-12-15T04:48:45-07:00`
@@ -468,7 +468,7 @@ The only warnings were the documented `EnableRegistryBoot` not-applicable warnin
 
 The current-phase trust target and dotted DNS namespace candidate were both `extranet.technologytoolbox.com`. No unresolved or single-label trust targets were returned.
 
-The DNS query targets were `tt-dc12.corp.technologytoolbox.com`, `tt-dc13.corp.technologytoolbox.com`, `ext-dc12.extranet.technologytoolbox.com`, `ext-dc13.extranet.technologytoolbox.com`, `10.1.20.2`, and `10.1.20.3`. Evidence included domain-controller DNS client resolver settings, domain and zone-apex NS responses, and the stub zone's configured master servers. The relationship between `10.1.20.2` / `10.1.20.3` and the two EXTRANET hostnames had not been independently verified during the initial collection; the follow-up endpoint reconciliation below verifies these as DNS record associations only.
+The DNS query targets were `tt-dc12.corp.technologytoolbox.com`, `tt-dc13.corp.technologytoolbox.com`, `ext-dc12.extranet.technologytoolbox.com`, `ext-dc13.extranet.technologytoolbox.com`, `10.1.20.2`, and `10.1.20.3`. Evidence included domain-controller DNS client resolver settings, domain and zone-apex NS responses, and the stub zone's configured master servers. The relationship between `10.1.20.2` / `10.1.20.3` and the two EXTRANET hostnames had not been independently verified during the initial collection; the follow-up endpoint reconciliation above verifies these as DNS record associations only.
 
 The runbook's site-label assumption was used: the domain controller site value `Technology-Toolbox-HQ` was queried as the AD locator site label. That equivalence was not independently validated. DNS responses do not establish that the advertised services are reachable or healthy.
 

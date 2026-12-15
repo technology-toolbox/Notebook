@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-15T08:25:05-07:00
+modified: 2026-12-15T08:39:22-07:00
 ---
 
 ## Introduction
@@ -587,120 +587,7 @@ For any relevant conditional forwarder or stub zone whose name differs from the 
 
 Before Step 8, review the verified zone, conditional-forwarder, and delegation findings from this step. If they identify additional DNS servers relevant to response queries, including zone master servers or delegation targets, add them to `$DnsServerTargets` if they are not already listed.
 
-### 8. Get AD locator records
-
-Query the following locator record names against each DNS server. These names are constructed from the forest's actual domains, root domain, and site DNS labels.
-
-> **Note:**
->
-> This runbook assumes AD site names reported for domain controllers match the corresponding site labels in AD locator SRV records. If this assumption is false for any domain in the forest, set `$SiteDnsLabels` explicitly while executing the runbook. Validating this assumption is outside the runbook's scope.
-
-```powershell
-# READ-ONLY
-Write-Output ""
-Write-Output "## AD locator records"
-Write-Output ""
-
-$SiteDnsLabels = @(
-    $DomainControllerTargets |
-        Where-Object { -not [string]::IsNullOrWhiteSpace($_.Site) } |
-        Select-Object -ExpandProperty Site -Unique |
-        Sort-Object
-)
-
-if ($SiteDnsLabels.Count -eq 0) {
-    Write-Warning "Site-specific locator coverage is incomplete because no site DNS labels were found in the domain controller inventory."
-}
-
-$LocatorNames = @()
-
-foreach ($DomainName in $Forest.Domains) {
-    $LocatorNames += "_ldap._tcp.$DomainName"
-    $LocatorNames += "_ldap._tcp.dc._msdcs.$DomainName"
-    $LocatorNames += "_ldap._tcp.pdc._msdcs.$DomainName"
-    $LocatorNames += "_kerberos._tcp.$DomainName"
-    $LocatorNames += "_kerberos._tcp.dc._msdcs.$DomainName"
-
-    foreach ($SiteLabel in $SiteDnsLabels) {
-        $LocatorNames += "_ldap._tcp.$SiteLabel._sites.$DomainName"
-        $LocatorNames += "_ldap._tcp.$SiteLabel._sites.dc._msdcs.$DomainName"
-        $LocatorNames += "_kerberos._tcp.$SiteLabel._sites.$DomainName"
-    }
-}
-
-$ForestRoot = $Forest.RootDomain
-$LocatorNames += "_gc._tcp.$ForestRoot"
-$LocatorNames += "_ldap._tcp.gc._msdcs.$ForestRoot"
-
-foreach ($SiteLabel in $SiteDnsLabels) {
-    $LocatorNames += "_gc._tcp.$SiteLabel._sites.$ForestRoot"
-    $LocatorNames += "_ldap._tcp.$SiteLabel._sites.gc._msdcs.$ForestRoot"
-}
-
-$LocatorNames = $LocatorNames | Sort-Object -Unique
-
-foreach ($DnsServer in $DnsServerTargets) {
-    Write-Output "DNS server: $DnsServer"
-    Write-Output ("=" * 80)
-
-    foreach ($RecordName in $LocatorNames) {
-        Write-Output "SRV query: $RecordName from $DnsServer"
-        Resolve-DnsName -Name $RecordName -Type SRV -Server $DnsServer `
-            -DnsOnly -NoHostsFile |
-            Format-List
-    }
-}
-```
-
-Review SRV targets, ports, priorities, weights, and TTLs. Use the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current domain controller inventory.
-
-Query A and AAAA records only for the domain controllers identified in Step 3, against the same DNS servers. The queries must not enumerate all A or AAAA records in a zone.
-
-```powershell
-# READ-ONLY
-foreach ($DnsServer in $DnsServerTargets) {
-    Write-Output "DNS server: $DnsServer"
-    Write-Output ("=" * 80)
-
-    foreach ($DC in $DomainControllerTargets) {
-        if ([string]::IsNullOrWhiteSpace($DC.HostName)) {
-            Write-Output "Unknown DNS host name for domain controller in $($DC.Domain)"
-            continue
-        }
-
-        Write-Output "IPv4 address (A) query: $($DC.HostName)"
-        Resolve-DnsName -Name $DC.HostName -Type A `
-            -Server $DnsServer -DnsOnly -NoHostsFile |
-            Select-Object Name, Type, Section, IPAddress, TTL |
-            Format-List
-
-        # When querying AAAA records, `SOA` records may actually be returned
-        # (in `Authority` section)
-        Write-Output "IPv6 address (AAAA) query: $($DC.HostName)"
-        Resolve-DnsName -Name $DC.HostName -Type AAAA `
-            -Server $DnsServer -DnsOnly -NoHostsFile |
-            Select-Object Name, Type, Section, IP6Address, TTL, PrimaryServer,
-                NameAdministrator, SerialNumber  |
-            Format-List
-
-        if (-not [string]::IsNullOrWhiteSpace($DC.DsaGuid)) {
-            $DsaCname = "$($DC.DsaGuid)._msdcs.$ForestRoot"
-            Write-Output "DSA GUID CNAME query: $DsaCname from $DnsServer"
-            Resolve-DnsName -Name $DsaCname -Type CNAME -Server $DnsServer `
-                -DnsOnly -NoHostsFile |
-                Format-List
-        }
-    }
-}
-```
-
-> Note:
->
-> An `SOA` record in `Authority` section with no `AAAA` record in `Answer` section means no AAAA records were returned successfully. When a query returns unrelated answer records alone, do not consider the address result verified.
-
-Record the returned DC host addresses and DSA GUID CNAME targets where present. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
-
-### 9. Reconcile DNS endpoint addresses and names
+### 8. Reconcile DNS endpoint addresses and names
 
 Use the reviewed results from Steps 3 through 7 to list DNS endpoints. Include:
 
@@ -929,6 +816,119 @@ The responder list includes the verified DNS query targets from Step 5 and each 
 
 Review each candidate mapping across all successful responses for its FQDN and address family. A forward mapping is verified when at least one A or AAAA answer contains the candidate IP and no other successful, non-empty response for that FQDN and record type excludes it. A successful response with no matching answer from another responder does not invalidate the matching answer. Also compare candidate FQDNs for each endpoint IP: if successful PTR responses for the same IP return different FQDNs, the IP-to-FQDN mapping is unverified and is a discrepancy, even when each candidate FQDN forward-confirms to that IP. Do not select a canonical name or present either candidate as the verified IP-to-name mapping. Missing PTR data alone does not invalidate a forward-confirmed mapping when there are no conflicting PTR candidates. Leave other mappings unknown rather than infer them. DNS record associations do not verify a host's actual interface configuration or service health.
 
+### 9. Get AD locator records
+
+Query the following locator record names against each DNS server. These names are constructed from the forest's actual domains, root domain, and site DNS labels.
+
+> **Note:**
+>
+> This runbook assumes AD site names reported for domain controllers match the corresponding site labels in AD locator SRV records. If this assumption is false for any domain in the forest, set `$SiteDnsLabels` explicitly while executing the runbook. Validating this assumption is outside the runbook's scope.
+
+```powershell
+# READ-ONLY
+Write-Output ""
+Write-Output "## AD locator records"
+Write-Output ""
+
+$SiteDnsLabels = @(
+    $DomainControllerTargets |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_.Site) } |
+        Select-Object -ExpandProperty Site -Unique |
+        Sort-Object
+)
+
+if ($SiteDnsLabels.Count -eq 0) {
+    Write-Warning "Site-specific locator coverage is incomplete because no site DNS labels were found in the domain controller inventory."
+}
+
+$LocatorNames = @()
+
+foreach ($DomainName in $Forest.Domains) {
+    $LocatorNames += "_ldap._tcp.$DomainName"
+    $LocatorNames += "_ldap._tcp.dc._msdcs.$DomainName"
+    $LocatorNames += "_ldap._tcp.pdc._msdcs.$DomainName"
+    $LocatorNames += "_kerberos._tcp.$DomainName"
+    $LocatorNames += "_kerberos._tcp.dc._msdcs.$DomainName"
+
+    foreach ($SiteLabel in $SiteDnsLabels) {
+        $LocatorNames += "_ldap._tcp.$SiteLabel._sites.$DomainName"
+        $LocatorNames += "_ldap._tcp.$SiteLabel._sites.dc._msdcs.$DomainName"
+        $LocatorNames += "_kerberos._tcp.$SiteLabel._sites.$DomainName"
+    }
+}
+
+$ForestRoot = $Forest.RootDomain
+$LocatorNames += "_gc._tcp.$ForestRoot"
+$LocatorNames += "_ldap._tcp.gc._msdcs.$ForestRoot"
+
+foreach ($SiteLabel in $SiteDnsLabels) {
+    $LocatorNames += "_gc._tcp.$SiteLabel._sites.$ForestRoot"
+    $LocatorNames += "_ldap._tcp.$SiteLabel._sites.gc._msdcs.$ForestRoot"
+}
+
+$LocatorNames = $LocatorNames | Sort-Object -Unique
+
+foreach ($DnsServer in $DnsServerTargets) {
+    Write-Output "DNS server: $DnsServer"
+    Write-Output ("=" * 80)
+
+    foreach ($RecordName in $LocatorNames) {
+        Write-Output "SRV query: $RecordName from $DnsServer"
+        Resolve-DnsName -Name $RecordName -Type SRV -Server $DnsServer `
+            -DnsOnly -NoHostsFile |
+            Format-List
+    }
+}
+```
+
+Review SRV targets, ports, priorities, weights, and TTLs. Use the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current domain controller inventory.
+
+Query A and AAAA records only for the domain controllers identified in Step 3, against the same DNS servers. The queries must not enumerate all A or AAAA records in a zone.
+
+```powershell
+# READ-ONLY
+foreach ($DnsServer in $DnsServerTargets) {
+    Write-Output "DNS server: $DnsServer"
+    Write-Output ("=" * 80)
+
+    foreach ($DC in $DomainControllerTargets) {
+        if ([string]::IsNullOrWhiteSpace($DC.HostName)) {
+            Write-Output "Unknown DNS host name for domain controller in $($DC.Domain)"
+            continue
+        }
+
+        Write-Output "IPv4 address (A) query: $($DC.HostName)"
+        Resolve-DnsName -Name $DC.HostName -Type A `
+            -Server $DnsServer -DnsOnly -NoHostsFile |
+            Select-Object Name, Type, Section, IPAddress, TTL |
+            Format-List
+
+        # When querying AAAA records, `SOA` records may actually be returned
+        # (in `Authority` section)
+        Write-Output "IPv6 address (AAAA) query: $($DC.HostName)"
+        Resolve-DnsName -Name $DC.HostName -Type AAAA `
+            -Server $DnsServer -DnsOnly -NoHostsFile |
+            Select-Object Name, Type, Section, IP6Address, TTL, PrimaryServer,
+                NameAdministrator, SerialNumber  |
+            Format-List
+
+        if (-not [string]::IsNullOrWhiteSpace($DC.DsaGuid)) {
+            $DsaCname = "$($DC.DsaGuid)._msdcs.$ForestRoot"
+            Write-Output "DSA GUID CNAME query: $DsaCname from $DnsServer"
+            Resolve-DnsName -Name $DsaCname -Type CNAME -Server $DnsServer `
+                -DnsOnly -NoHostsFile |
+                Format-List
+        }
+    }
+}
+```
+
+> Note:
+>
+> An `SOA` record in `Authority` section with no `AAAA` record in `Answer` section means no AAAA records were returned successfully. When a query returns unrelated answer records alone, do not consider the address result verified.
+
+Record the returned DC host addresses and DSA GUID CNAME targets where present. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
+
 ### 10. Review and document this forest before continuing
 
 Review the collected evidence with the operator. Share only reviewed results needed to confirm findings. Do not paste raw command output into the notebook. Record verified findings, source evidence, per-responder details for discrepancies, caveats, and failed or unrun queries in the forest's note. Then repeat this procedure for the next forest in the agreed order.
@@ -1019,6 +1019,15 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
       - Columns: `Property`, `Value`
       - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers - allow zone transfers`, `Zone transfers - secondary servers`, `Zone transfers - automatically notify`, `Zone transfers - notify servers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone from a specific DNS server using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS responders`; add DNS server short host name to `DNS responders` to indicate which responders returned the record
       - Populate `Zone transfers - allow zone transfers` from `SecureSecondaries` and `Zone transfers - automatically notify` from `Notify`. For `SecureSecondaries`, map `NoTransfer` to `No` and `TransferAnyServer`, `TransferToZoneNameServer`, and `TransferToSecureServers` to `Yes`. For `Notify`, map `NoNotify` to `No` and `Notify` and `NotifyServers` to `Yes`. Populate `Zone transfers - secondary servers` from `SecondaryServers` and `Zone transfers - notify servers` from `NotifyServers`; both are `string[]` properties, so use `(none)` when a returned list has no server entries. For stub zones, report these rows as `N/A (stub zone)`.
+- `DNS endpoint name and address reconciliation`
+  - Summary table
+    - Columns: `DNS endpoint IP address`, `FQDN`, `Status`
+    - Use one row per candidate IP, sorted by IP address; list multiple candidate FQDNs in the same cell, separated by commas. Use `(unknown)` when no candidate FQDN is known.
+    - `Verified`: one unique, forward-confirmed FQDN with no conflicting successful DNS results
+    - `Discrepancy`: multiple candidate FQDNs for one IP or other conflicting successful DNS results
+    - `Unverified`: available evidence does not establish a candidate mapping
+    - Put per-responder details in prose immediately below the summary table for `Discrepancy` rows only. Identify which responders returned each conflicting result. Do not list per-responder details for `Verified` or `Unverified` rows.
+    - DNS record associations do not verify host interface configuration or service health
 - `AD locator records and domain controller address records`
   - `AD locator records`
     - Summary table
@@ -1032,15 +1041,6 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
     - Summary table
       - Columns: `Domain controller`, `DSA GUID`, `CNAME target`, `DNS responders`
       - One row per distinct domain controller/CNAME target result, add DNS server short host name to `DNS responders` to indicate which responders returned the record
-- `DNS endpoint name and address reconciliation`
-  - Summary table
-    - Columns: `DNS endpoint IP address`, `FQDN`, `Status`
-    - Use one row per candidate IP, sorted by IP address; list multiple candidate FQDNs in the same cell, separated by commas. Use `(unknown)` when no candidate FQDN is known.
-    - `Verified`: one unique, forward-confirmed FQDN with no conflicting successful DNS results
-    - `Discrepancy`: multiple candidate FQDNs for one IP or other conflicting successful DNS results
-    - `Unverified`: available evidence does not establish a candidate mapping
-    - Put per-responder details in prose immediately below the summary table for `Discrepancy` rows only. Identify which responders returned each conflicting result. Do not list per-responder details for `Verified` or `Unverified` rows.
-    - DNS record associations do not verify host interface configuration or service health
 - `Phase 3 collection and verification`
   - Unordered list
     - `**Collection timestamp recorded at start:**` `{{timestamp}}`
