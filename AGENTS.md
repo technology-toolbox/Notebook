@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-15T04:18:45-07:00
+modified: 2026-12-15T04:34:54-07:00
 ---
 
 ## Introduction
@@ -120,6 +120,7 @@ These rules override agent skills' default instructions to resolve, close, or up
 - During interactive runbook execution, present at most one executable code block per prompt. Preserve the runbook order and safety requirements. After the operator runs a block, wait for their response and review its output and errors before providing the next block.
 - PowerShell in runbooks must format results with `Format-List`, not `Format-Table`. Auto-sized tables render poorly without a fixed-width font, and `Format-List` avoids readability issues with very wide tables.
 - Use bare `Format-List` rather than specifying `*` to avoid potential issues when displaying all properties.
+- Status fields should contain only the status or phase result; do not append dates or other metadata.
 
 ## Active Directory DN formatting
 

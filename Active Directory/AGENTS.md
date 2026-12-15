@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:16:24-07:00
-modified: 2026-12-14T14:48:41-07:00
+modified: 2026-12-15T04:32:30-07:00
 ---
 
 ## Introduction
@@ -13,10 +13,10 @@ Phase 1 is being completed across all forests before Phase 2 begins. Forests are
 
 | Forest root NetBIOS name | Forest root DNS domain | Phase 1 status | Documentation |
 | --- | --- | --- | --- |
-| TECHTOOLBOX | corp.technologytoolbox.com | Complete (2026-12-07) | [[TECHTOOLBOX]] |
-| FABRIKAM | corp.fabrikam.com | Complete (2026-12-07) | [[FABRIKAM]] |
-| EXTRANET | extranet.technologytoolbox.com | Complete (2026-12-07) | [[EXTRANET]] |
-| CONTOSO | corp.contoso.com | Complete (2026-12-07) | [[CONTOSO]] |
+| TECHTOOLBOX | corp.technologytoolbox.com | Complete | [[TECHTOOLBOX]] |
+| FABRIKAM | corp.fabrikam.com | Complete | [[FABRIKAM]] |
+| EXTRANET | extranet.technologytoolbox.com | Complete | [[EXTRANET]] |
+| CONTOSO | corp.contoso.com | Complete | [[CONTOSO]] |
 
 ## Runbooks
 
