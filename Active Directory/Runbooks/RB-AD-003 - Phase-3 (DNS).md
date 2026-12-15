@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-15T06:44:55-07:00
+modified: 2026-12-15T07:02:20-07:00
 ---
 
 ## Introduction
@@ -700,7 +700,236 @@ foreach ($DnsServer in $DnsServerTargets) {
 
 Record the returned DC host addresses and DSA GUID CNAME targets where present. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
 
-### 9. Review and document this forest before continuing
+### 9. Reconcile DNS endpoint addresses and names
+
+Use the reviewed results from Steps 3 through 7 to list DNS endpoints. Include:
+
+- FQDNs that identify DNS endpoints, such as verified DNS domain controllers, zone-apex NS targets, and relevant delegation targets.
+- IP addresses returned by domain controller DNS client resolver settings, DNS forwarder settings, zone master-server settings, and relevant NS or delegation targets.
+- Any name/address pairings directly returned by these DNS configuration queries.
+
+Do not infer a pairing from list order. Exclude loopback addresses and arbitrary host A/AAAA records. Do not add root-hint addresses or unrelated host records as endpoint candidates. Enter each known name, address, or direct pairing below with its evidence source. Use a separate row for each source when useful.
+
+```powershell
+# READ-ONLY
+$DnsEndpointReferences = @(
+    # Add only reviewed DNS endpoint references from this forest's discovery.
+    # A name-only reference:
+    # [pscustomobject]@{
+    #     Fqdn = 'dns.example.com'
+    #     IPAddress = $null
+    #     Source = 'Zone-apex NS response from DNS server name'
+    # }
+    #
+    # An address-only reference:
+    # [pscustomobject]@{
+    #     Fqdn = $null
+    #     IPAddress = '192.0.2.53'
+    #     Source = 'DNS forwarder setting on DNS server name'
+    # }
+    #
+    # A directly reported name/address pairing:
+    # [pscustomobject]@{
+    #     Fqdn = 'dns.example.com'
+    #     IPAddress = '192.0.2.53'
+    #     Source = 'Name/address pairing returned by relevant DNS configuration query'
+    # }
+)
+
+$DnsEndpointReferences |
+    Select-Object Fqdn, IPAddress, Source |
+    Format-List
+
+$DnsEndpointFqdns = @(
+    $DnsEndpointReferences |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_.Fqdn) } |
+        ForEach-Object { $_.Fqdn.Trim().TrimEnd('.') }
+) | Sort-Object -Unique
+
+$DnsEndpointAddresses = @(
+    foreach ($Reference in $DnsEndpointReferences) {
+        if ([string]::IsNullOrWhiteSpace($Reference.IPAddress)) {
+            continue
+        }
+
+        $ParsedAddress = $null
+        if (-not [System.Net.IPAddress]::TryParse(
+            $Reference.IPAddress.Trim(),
+            [ref]$ParsedAddress
+        )) {
+            Write-Warning "Skipping invalid endpoint address '$($Reference.IPAddress)'"
+            continue
+        }
+
+        if ([System.Net.IPAddress]::IsLoopback($ParsedAddress)) {
+            Write-Warning "Excluded loopback endpoint address: $($ParsedAddress.IPAddressToString)"
+            continue
+        }
+
+        $ParsedAddress.IPAddressToString
+    }
+) | Sort-Object -Unique
+
+$DnsEndpointResponders = @(
+    @($DnsServerTargets) + $DnsEndpointAddresses
+) |
+    Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+    Sort-Object -Unique
+
+if ($DnsEndpointReferences.Count -eq 0) {
+    Write-Warning "No DNS endpoint references were supplied; endpoint reconciliation is incomplete."
+}
+
+if ($DnsEndpointResponders.Count -eq 0) {
+    Write-Warning "No verified DNS responders or candidate endpoint IPs are available for queries."
+}
+
+function Invoke-DnsEndpointQuery {
+    param(
+        [Parameter(Mandatory)]
+        [string]$QueryName,
+
+        [Parameter(Mandatory)]
+        [ValidateSet('A', 'AAAA', 'PTR')]
+        [string]$QueryType,
+
+        [Parameter(Mandatory)]
+        [string]$DnsResponder
+    )
+
+    try {
+        $Records = @(
+            Resolve-DnsName -Name $QueryName -Type $QueryType `
+                -Server $DnsResponder -DnsOnly -NoHostsFile -ErrorAction Stop
+        )
+
+        $AnswerRecords = @(
+            $Records |
+                Where-Object {
+                    $_.Section -eq 'Answer' -and $_.Type -eq $QueryType
+                }
+        )
+
+        $AnswerValues = @(
+            foreach ($Record in $AnswerRecords) {
+                if ($QueryType -eq 'A' -and $Record.IPAddress) {
+                    $Record.IPAddress
+                }
+                elseif ($QueryType -eq 'AAAA' -and $Record.IP6Address) {
+                    $Record.IP6Address
+                }
+                elseif ($QueryType -eq 'PTR' -and $Record.NameHost) {
+                    $Record.NameHost.TrimEnd('.')
+                }
+            }
+        ) | Sort-Object -Unique
+
+        [pscustomobject]@{
+            QueryName = $QueryName
+            QueryType = $QueryType
+            DNSResponder = $DnsResponder
+            Outcome = if ($AnswerValues.Count -gt 0) {
+                'Answer returned'
+            }
+            else {
+                'No matching answer returned'
+            }
+            AnswerValues = $AnswerValues
+            Error = $null
+        }
+    }
+    catch {
+        [pscustomobject]@{
+            QueryName = $QueryName
+            QueryType = $QueryType
+            DNSResponder = $DnsResponder
+            Outcome = 'Error returned; classify DNS negative response or query failure'
+            AnswerValues = @()
+            Error = $_.Exception.Message
+        }
+    }
+}
+
+$DnsEndpointQueryResults = @()
+
+# Query known endpoint names for both address families.
+foreach ($EndpointFqdn in $DnsEndpointFqdns) {
+    foreach ($RecordType in @('A', 'AAAA')) {
+        foreach ($DnsResponder in $DnsEndpointResponders) {
+            $DnsEndpointQueryResults += Invoke-DnsEndpointQuery `
+                -QueryName $EndpointFqdn -QueryType $RecordType `
+                -DnsResponder $DnsResponder
+        }
+    }
+}
+
+# Discover names for endpoint addresses that do not already have a known name.
+$KnownEndpointAddresses = @(
+    $DnsEndpointReferences |
+        Where-Object {
+            -not [string]::IsNullOrWhiteSpace($_.Fqdn) -and
+            -not [string]::IsNullOrWhiteSpace($_.IPAddress)
+        } |
+        ForEach-Object {
+            $ParsedAddress = $null
+            if ([System.Net.IPAddress]::TryParse(
+                $_.IPAddress.Trim(),
+                [ref]$ParsedAddress
+            )) {
+                $ParsedAddress.IPAddressToString
+            }
+        }
+)
+
+$UnmatchedEndpointAddresses = @(
+    $DnsEndpointAddresses |
+        Where-Object { $_ -notin $KnownEndpointAddresses }
+)
+
+$PtrQueryResults = @(
+    foreach ($EndpointAddress in $UnmatchedEndpointAddresses) {
+        foreach ($DnsResponder in $DnsEndpointResponders) {
+            Invoke-DnsEndpointQuery -QueryName $EndpointAddress `
+                -QueryType PTR -DnsResponder $DnsResponder
+        }
+    }
+)
+$DnsEndpointQueryResults += $PtrQueryResults
+
+$PtrCandidateFqdns = @(
+    $PtrQueryResults |
+        Where-Object {
+            $_.Outcome -eq 'Answer returned' -and $_.AnswerValues.Count -gt 0
+        } |
+        ForEach-Object { $_.AnswerValues }
+) | Sort-Object -Unique
+
+# Forward-confirm PTR candidates that were not already queried as known names.
+$UnqueriedPtrCandidateFqdns = @(
+    $PtrCandidateFqdns |
+        Where-Object { $_ -notin $DnsEndpointFqdns }
+)
+
+foreach ($EndpointFqdn in $UnqueriedPtrCandidateFqdns) {
+    foreach ($RecordType in @('A', 'AAAA')) {
+        foreach ($DnsResponder in $DnsEndpointResponders) {
+            $DnsEndpointQueryResults += Invoke-DnsEndpointQuery `
+                -QueryName $EndpointFqdn -QueryType $RecordType `
+                -DnsResponder $DnsResponder
+        }
+    }
+}
+
+$DnsEndpointQueryResults |
+    Sort-Object QueryName, QueryType, DNSResponder |
+    Format-List
+```
+
+The responder list includes the verified DNS query targets from Step 5 and each non-loopback candidate endpoint IP itself. The output records the query name, record type, responder, returned address or PTR name, and query error. A query that returns no requested-type answer is distinct from a query error. If `Resolve-DnsName` reports a DNS negative response, record it as such; distinguish it from connectivity, access, or other query errors. Record failed queries as coverage limitations.
+
+Review each candidate mapping across all successful responses for its FQDN and address family. A mapping is verified when at least one A or AAAA answer contains the candidate IP and no other successful, non-empty response for that FQDN and record type excludes it. A successful response with no matching answer from another responder does not invalidate the matching answer. Missing PTR data alone does not invalidate a forward-confirmed mapping. Record conflicting successful answers as discrepancies; leave other mappings unknown rather than infer them. DNS record associations do not verify a host's actual interface configuration or service health.
+
+### 10. Review and document this forest before continuing
 
 Review the collected evidence with the operator. Share only reviewed results needed to confirm findings. Do not paste raw command output into the notebook. Record verified findings, provenance, caveats, and failed or unrun queries in the forest's note. Then repeat this procedure for the next forest in the agreed order.
 
@@ -803,6 +1032,12 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
     - Summary table
       - Columns: `Domain controller`, `DSA GUID`, `CNAME target`, `DNS responders`
       - One row per distinct domain controller/CNAME target result, add DNS server short host name to `DNS responders` to indicate which responders returned the record
+- `DNS endpoint name and address reconciliation`
+  - Summary table
+    - Columns: `DNS endpoint FQDN`, `Candidate IP`, `Evidence source`, `Record type`, `Result`, `DNS responders`, `Status`
+    - Record direct name/address pairings and PTR candidates; mark them verified only when forward-confirmed
+    - Use one row per distinct result and list only the responders that returned that result; record successful empty responses and query failures separately
+    - `Status` is `Verified DNS record association`, `Unknown`, or `Discrepancy`; do not imply that DNS records verify host interface configuration or service health
 - `Phase 3 collection and verification`
   - Unordered list
     - `**Collection timestamp recorded at start:**` `{{timestamp}}`
@@ -823,7 +1058,8 @@ Phase 3 discovery for a forest is complete when its reviewed forest note records
 - DNS server listening settings, recursion, forwarders, root hints (name servers, addresses, and record types), cache pollution protection, and server scavenging settings.
 - Relevant AD domain and forest `_msdcs` zones, including zone type, AD integration and replication scope where applicable, dynamic updates, relevant transfer properties, aging settings, and SOA/NS apex data (SOA refresh, retry, expiration, and minimum-TTL).
 - Relevant conditional forwarders, stub zones, and delegations used for AD or trusted namespaces.
-- Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME responses, with the DNS server queried and any discrepancies or unavailable records noted.
+- Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, DSA GUID CNAME, and DNS endpoint A/AAAA/PTR responses, with the DNS server queried and any discrepancies or unavailable records noted.
+- DNS endpoint FQDN/IP candidates from the specified configuration sources, forward-confirmed mappings, per-responder results, and any unknown mappings or discrepancies.
 - Every failed or unrun query. Distinguish a successful empty response from a failure or an unrun query; do not infer missing facts.
 
 As soon as a forest meets these criteria, update `Discovery status` in the forest profile and [[Active Directory/AGENTS|AGENTS]] to `Phase 3 complete`.
