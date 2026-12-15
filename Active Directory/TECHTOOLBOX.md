@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-14T17:00:10-07:00
+modified: 2026-12-15T03:58:04-07:00
 ---
 
 ## Forest profile
@@ -407,10 +407,10 @@ No delegation objects were returned for either primary zone on either DNS server
 
 | Locator records | Targets and ports | DNS responders |
 | --- | --- | --- |
-| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12:389, TT-DC13:389 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
-| PDC LDAP | TT-DC12:389 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
-| General, DC-specific, and site-specific Kerberos | TT-DC12:88, TT-DC13:88 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
-| General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12:3268, TT-DC13:3268 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
+| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12:389, TT-DC13:389 | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| PDC LDAP | TT-DC12:389 | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| General, DC-specific, and site-specific Kerberos | TT-DC12:88, TT-DC13:88 | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12:3268, TT-DC13:3268 | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 
 All queried DNS targets returned the same locator targets and ports. The PDC locator target, TT-DC12, matches the PDC emulator recorded in Phase 1. Both domain controllers are global catalogs in the current-phase inventory.
 
@@ -418,10 +418,10 @@ All queried DNS targets returned the same locator targets and ports. The PDC loc
 
 | Domain controller | Record type | Addresses returned | DNS responders |
 | --- | --- | --- | --- |
-| TT-DC12 | A | 10.1.30.2 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
-| TT-DC12 | AAAA | No records returned | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
-| TT-DC13 | A | 10.1.30.3 | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
-| TT-DC13 | AAAA | No records returned | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
+| TT-DC12 | A | 10.1.30.2 | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| TT-DC12 | AAAA | No records returned | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| TT-DC13 | A | 10.1.30.3 | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| TT-DC13 | AAAA | No records returned | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 
 Each AAAA query returned an SOA record in the Authority section and no AAAA record in the Answer section.
 
@@ -429,8 +429,8 @@ Each AAAA query returned an SOA record in the Authority section and no AAAA reco
 
 | Domain controller | DSA GUID | CNAME target | DNS responders |
 | --- | --- | --- | --- |
-| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
-| TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | TT-DC12, TT-DC13, EXT-DC12, EXT-DC13, 10.1.20.2, 10.1.20.3 |
+| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | 10.1.20.2, 10.1.20.3, EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 
 #### Phase 3 collection and verification
 

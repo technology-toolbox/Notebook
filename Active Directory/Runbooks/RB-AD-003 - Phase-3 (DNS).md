@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-14T17:41:07-07:00
+modified: 2026-12-15T04:07:32-07:00
 ---
 
 ## Introduction
@@ -708,6 +708,8 @@ Document the results for this phase in a separate section with heading `Phase 3:
 
 Use only the rows specified for each summary table below. Do not add rows ad hoc to capture a collected property. If relevant information cannot be represented in the specified rows, record it in prose after the table.
 
+Sort values in cells identified by `DNS responders` (as a column heading or row label).
+
 - `Domain controllers, trusts, and DNS zones relevant to Active Directory`
   - `Domain controllers`
     - `{{NetBIOS domain name}} domain controllers:`
@@ -782,7 +784,7 @@ Use only the rows specified for each summary table below. Do not add rows ad hoc
   - `Name servers ([zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) NS responses)`
     - Summary table
       - Columns: `Zone`, `Name servers` ("NS set"), `DNS responders`
-      - Use one row per zone and NS set. Sort rows by `Zone`; for repeated zones, sort by `Name servers`. Sort names in each NS set. Sort DNS responders. Source the name servers and DNS responders from the zone apex NS results. List only the DNS servers that returned that NS set. If responders return different NS sets for a zone, use a separate row for each set and its responders. Use `unknown` for unavailable details.
+      - Use one row per zone and NS set. Sort rows by `Zone`; for repeated zones, sort by `Name servers`. Sort names in each NS set. Source the name servers and DNS responders from the zone apex NS results. List only the DNS servers that returned that NS set. If responders return different NS sets for a zone, use a separate row for each set and its responders. Use `unknown` for unavailable details.
   - `Zone: {{zone name}}`
     - Summary table
       - Columns: `Property`, `Value`
