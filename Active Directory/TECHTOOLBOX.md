@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-14T15:59:53-07:00
+modified: 2026-12-14T17:00:10-07:00
 ---
 
 ## Forest profile
@@ -247,19 +247,21 @@ TECHTOOLBOX has 1 trust relationship:
 | Interface name | Management | Management |
 | IPv4 DNS server addresses, in order | 10.1.30.3, 127.0.0.1 | 10.1.30.2, 127.0.0.1 |
 | IPv6 DNS server addresses | ::1 | ::1 |
-| For resolution of unqualified names | Global suffix search list enabled (see below) | Global suffix search list enabled (see below) |
 | DNS suffix for this connection | (blank) | (blank) |
 | Register this connection's addresses in DNS | Yes | Yes |
 | Use this connection's DNS suffix in DNS registration | No | No |
 
-The `For resolution of unqualified names` row summarizes the global suffix search settings below; it is not an interface-specific property. The initial local query output was not attributable to a domain controller and is not used here; the subsequent approved remote query collected labeled results from both domain controllers.
+The initial local query output was not attributable to a domain controller and is not used here; the subsequent approved remote query collected labeled results from both domain controllers.
 
 #### DNS client global configuration
 
 | Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
+| Append primary and connection specific DNS suffixes | Yes | Yes |
+| DNS suffixes to append | corp.technologytoolbox.com | corp.technologytoolbox.com |
 | Use suffix search list | Yes | Yes |
 | Suffix search list | corp.technologytoolbox.com | corp.technologytoolbox.com |
+| Append parent suffixes of the primary DNS suffix | Yes | Yes |
 | Use devolution | Yes | Yes |
 | Devolution level | 0 | 0 |
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-14T15:26:30-07:00
+modified: 2026-12-14T17:10:39-07:00
 ---
 
 ## Introduction
@@ -270,7 +270,7 @@ Add any verified parent-zone, conditional-forwarder, or stub-zone names that pro
 
 ### 4. Get domain controller DNS client configuration
 
-This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search settings. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface` from both interface-specific details and configured DNS server addresses. This step does not change client configuration.
+This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search and devolution settings. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface` from both interface-specific details and configured DNS server addresses. This step does not change client configuration.
 
 Run remotely only over an already-approved PowerShell remoting path. If that path is unavailable, skip the remote query and have an authorized operator run the same read-only commands locally on the affected domain controller. Do not enable remoting.
 
@@ -297,7 +297,11 @@ $DnsClientConfigurationQuery = {
         Format-List
 
     Write-Output "DNS client global configuration:"
-    Get-DnsClientGlobalSetting | Format-List
+    Get-DnsClientGlobalSetting |
+        Select-Object AppendPrimarySuffixes, DNSSuffixesToAppend,
+            UseSuffixSearchList, SuffixSearchList, AppendParentSuffixes,
+            UseDevolution, DevolutionLevel |
+        Format-List
 }
 
 $DomainControllerTargets |
@@ -311,7 +315,7 @@ $DomainControllerTargets |
     }
 ```
 
-Record each domain controller's real network interfaces, configured resolver addresses and order, connection-specific suffix, address-registration settings, global suffix search list, and whether the query succeeded. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface`; retain legitimate virtual adapters. Treat loopback addresses as local to the domain controller that reported them; do not query a loopback address from the workstation as if it identified that domain controller.
+Record each domain controller's real network interfaces, configured resolver addresses and order, connection-specific suffix, address-registration settings, global suffix-search and devolution settings, and whether the query succeeded. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface`; retain legitimate virtual adapters. Treat loopback addresses as local to the domain controller that reported them; do not query a loopback address from the workstation as if it identified that domain controller.
 
 ### 5. Get DNS records and verify configuration
 
@@ -702,8 +706,6 @@ Document the results for this phase in a separate section with heading `Phase 3:
 
 Use only the rows specified for each summary table below. Do not add rows ad hoc to capture a collected property. If relevant information cannot be represented in the specified rows, record it in prose after the table.
 
-For the DNS client interface table, `For resolution of unqualified names` summarizes the global `UseSuffixSearchList` state and, when enabled, the `SuffixSearchList`; it is not an interface-specific property.
-
 - `Domain controllers, trusts, and DNS zones relevant to Active Directory`
   - `Domain controllers`
     - `{{NetBIOS domain name}} domain controllers:`
@@ -738,11 +740,11 @@ For the DNS client interface table, `For resolution of unqualified names` summar
     - Summary table
       - Columns: `Property` followed by one column for each domain controller network interface; label each interface column with the domain controller's short host name only
       - If a domain controller has multiple interfaces, repeat its short host name for each interface column; the `Interface name` row distinguishes them
-      - Rows: `Interface name`, `IPv4 DNS server addresses, in order`, `IPv6 DNS server addresses`, `For resolution of unqualified names`, `DNS suffix for this connection`, `Register this connection's addresses in DNS`, `Use this connection's DNS suffix in DNS registration`
+      - Rows: `Interface name`, `IPv4 DNS server addresses, in order`, `IPv6 DNS server addresses`, `DNS suffix for this connection`, `Register this connection's addresses in DNS`, `Use this connection's DNS suffix in DNS registration`
   - `DNS client global configuration`
     - Summary table
       - Columns: `Property` followed by one column for each domain controller
-      - Rows: `Use suffix search list`, `Suffix search list`, `Use devolution`, `Devolution level`
+      - Rows: `Append primary and connection specific DNS suffixes`, `DNS suffixes to append`, `Use suffix search list`, `Suffix search list`, `Append parent suffixes of the primary DNS suffix`, `Use devolution`, `Devolution level`
 - `DNS server configuration`
 
   - Summary table
