@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-15T03:55:11-07:00
+modified: 2026-12-15T04:18:45-07:00
 ---
 
 ## Introduction
@@ -64,6 +64,7 @@ For Markdown notes outside `.agents/` and `.obsidian/`, apply these rules when c
 
 - Keep commits scoped to the notes/files you changed. Use short, descriptive commit subjects in sentence case; omit conventional-commit prefixes like `docs:` by default. Put the issue number at the end as a parenthesized suffix in the form `<short, descriptive subject> (#N)` (for example, `Map DNS event logging values (#54)`). Do not use forms such as `... for #N`.
 - Never commit automatically. Stage the intended changes, propose a commit message, show the author name/email, and wait for explicit user confirmation before running `git commit`.
+- Approval to commit authorizes only that specific commit; it does not authorize pushing. Push only after a separate, explicit user instruction to push, and never push automatically after a commit.
 - **AI co-authorship.** For every commit containing AI-generated or AI-assisted changes, append a `Co-authored-by` trailer that identifies the coding agent, its co-author email, and the LLM model, following the repository's established trailer format (for example: `Co-authored-by: <agent name> <agent email> using <model>`). Resolve these values from active-session/runtime metadata or verified repository commit metadata; do not hard-code a specific agent, email, or model in this file, and do not guess. If any value cannot be verified, ask the user before proposing the commit.
 
 ## Commit signing
@@ -98,9 +99,9 @@ These rules override agent skills' default instructions to resolve, close, or up
 - Link to an artifact in GitHub only after it is committed, published, and the URL is verified to reach that artifact.
 - After authorization, post the resolution comment, close the issue if authorized, then update the map. Re-read the map immediately before editing it to preserve concurrent changes.
 
-### Push confirmations
+### Push verification and review prompts
 
-- When the user clearly confirms that changes for the active issue are pushed, including a brief confirmation such as `pushed`, complete the verification above, then ask through the `question` tool whether they want the assistant to review the issue. If there is no unique issue in context, ask which issue they mean.
+- After an explicitly requested push for the active issue succeeds, or when the user confirms that its changes are pushed (including a brief confirmation such as `pushed`), complete the verification above, then ask through the `question` tool whether they want the assistant to review the issue. If there is no unique issue in context, ask which issue they mean.
 - Use the following as the `question` tool's question text, substituting the issue number:
 
   > Changes for #N are pushed. Would you like me to review the issue and, if it meets its acceptance criteria, post a resolution comment, close it, and update the Wayfinder map if applicable?
