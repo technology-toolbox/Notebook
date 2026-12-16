@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-15T08:39:22-07:00
+modified: 2026-12-15T09:54:09-07:00
 ---
 
 ## Introduction
@@ -14,6 +14,16 @@ Collect the DNS zones and zone-level settings needed to understand Active Direct
 Review only AD locator records and the DNS records at the zone apex that identify SOA and name-server data. Do not inventory all records in a zone or unrelated application records. Include relevant trusted DNS namespaces and the forwarding, stub-zone, or delegation path used to resolve them. Reverse lookup zones and other DNS data are out of scope unless the operator confirms they are necessary to explain AD name resolution.
 
 This is a configuration and name-resolution inventory, not a DNS health check or troubleshooting procedure. DNS query responses do not prove that a target service is running or that a DNS server is authoritative for a zone. Do not change DNS, AD, or domain controller settings.
+
+## Terminology
+
+- A **configured DNS resolver address** is an address reported by a domain controller's DNS client settings. It identifies the address configured for name resolution; it does not by itself verify that a DNS server role or service is present at that address.
+- [RFC 9499](https://www.rfc-editor.org/rfc/rfc9499.html) notes that "DNS server" has no formal definition, although RFCs generally assume a system that listens for DNS queries and sends responses. Here, the term alone does not identify whether a server provides authoritative service, recursive service, or both; support the claimed role with evidence.
+- A **DNS query target** is the name or address supplied to `Resolve-DnsName -Server`; when `-Server` is omitted, it is the resolver selected by the operating system's DNS client configuration. It is the destination attempted by a query, not evidence that the target returned a response.
+- A **DNS responder** is a DNS query target from which a DNS response was received. A response can contain the requested record, contain no requested-type answer, or be a DNS negative response. A query failure or an unrun query does not establish a responder. A response does not by itself prove zone authority or service health.
+- A **candidate DNS endpoint name or address** is a name or address found in the configuration and DNS evidence collected here. It can be used as a query target, but DNS record associations alone do not verify a host identity, interface configuration, DNS service availability, or zone authority.
+- A domain controller whose name appears in a domain's NS response is **listed as an NS target**. This is evidence for selecting a query or configuration-inspection candidate, not independent verification that the DNS Server role is installed or that the controller hosts every queried zone.
+- A successful response with no requested-type answer (including a DNS negative response), a query failure, and an unrun query are distinct outcomes. Record each according to the evidence; do not treat failures or unrun queries as empty results.
 
 ## Trigger
 
@@ -36,7 +46,7 @@ Run once for each forest as part of Phase 3 discovery. Complete the phase for al
 - Network and DNS connectivity to the forest being documented, plus directory read access to each domain.
 - An account authorized to read the relevant DNS server configuration. Do not request elevated access solely for this inventory.
 - For remote DNS client queries, an already-approved PowerShell remoting path and permissions. If remoting is not approved, an authorized operator can run the read-only client queries locally on each domain controller.
-- DNS server names or addresses from verified sources collected during this phase, such as domain controller DNS client configuration, authoritative NS records, or confirmation from the DNS operator. Do not assume every domain controller runs DNS.
+- DNS query targets supported by evidence collected during this phase, such as configured DNS resolver addresses, names listed in NS responses, or DNS server names or addresses confirmed by the DNS operator. Treat configured resolver addresses and NS-listed names as query candidates, not as independent verification of a DNS Server role. Do not assume every domain controller runs DNS.
 - Access to the Notebook repository's commit history through Git or GitHub to identify the runbook revision used.
 
 ## Decision flow
@@ -45,7 +55,7 @@ Run once for each forest as part of Phase 3 discovery. Complete the phase for al
 - If the forest name or root domain does not match the expected forest, stop.
 - If a query succeeds, review and record the finding with its source and caveats.
 - If a query fails because of connectivity or permissions, record the target, query, and sanitized error. Mark affected coverage incomplete; do not infer an empty result or missing DNS role.
-- If the DNS server target list cannot be established from verified sources, record that limitation and keep the forest's DNS server coverage incomplete.
+- If the DNS query-target list cannot be established from available evidence, record that limitation and keep the affected DNS query coverage incomplete.
 - After Phase 3 is complete for each forest in the agreed order, proceed to Phase 4.
 
 ## Procedure
@@ -158,7 +168,7 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
         ForEach-Object {
             $DC = $_
             $DsaGuid = $null
-            $IsDnsServer = $null
+            $ListedInDomainNsResponse = $null
 
             if (-not [string]::IsNullOrWhiteSpace($DC.NTDSSettingsObjectDN)) {
                 $NtdsSettings = Get-ADObject -Identity $DC.NTDSSettingsObjectDN `
@@ -167,7 +177,7 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
             }
 
             if ($NameServerQuerySucceeded) {
-                $IsDnsServer = $false
+                $ListedInDomainNsResponse = $false
 
                 foreach ($NameHost in $NameHosts) {
                     if ([string]::Equals(
@@ -175,7 +185,7 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
                         $DC.HostName.TrimEnd('.'),
                         [StringComparison]::OrdinalIgnoreCase
                     )) {
-                        $IsDnsServer = $true
+                        $ListedInDomainNsResponse = $true
                         break
                     }
                 }
@@ -186,7 +196,7 @@ $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
                 HostName = $DC.HostName
                 Site = $DC.Site
                 IsGlobalCatalog = $DC.IsGlobalCatalog
-                IsDnsServer = $IsDnsServer
+                ListedInDomainNsResponse = $ListedInDomainNsResponse
                 DsaGuid = $DsaGuid
             }
         }
@@ -200,17 +210,17 @@ $DomainControllerTargets |
     Sort-Object Domain, HostName |
     Format-List
 
-$DomainControllersWithUnknownDnsStatus = @(
+$DomainControllersWithUnknownNsListingStatus = @(
     $DomainControllerTargets |
-        Where-Object { $null -eq $_.IsDnsServer }
+        Where-Object { $null -eq $_.ListedInDomainNsResponse }
 )
 
-if ($DomainControllersWithUnknownDnsStatus.Count -gt 0) {
-    Write-Warning "DNS server status is unverified for one or more domain controller(s). DNS discovery is incomplete."
+if ($DomainControllersWithUnknownNsListingStatus.Count -gt 0) {
+    Write-Warning "Whether one or more domain controllers are listed in their domain's NS response is unknown. DNS query-target discovery is incomplete."
 }
 ```
 
-Note that a domain controller with a corresponding NS record for its domain is assumed to be a DNS server for queries in this runbook. This does not verify the DNS Server role is installed or that the DC hosts every queried zone. `False` means the query succeeded but did not list the DC; `$null` means the query failed or was not run.
+`ListedInDomainNsResponse` records only whether the successful domain NS response listed the domain controller's hostname. `True` makes it an NS-listed candidate for later queries; it does not verify the DNS Server role or that the domain controller hosts every queried zone. `False` means the NS query succeeded but did not list the domain controller; `$null` means the query failed or was not run. Do not describe this inference as a verified DNS server role.
 
 Query trust objects from each domain in the current forest. Dotted trust target values are candidates for the later SOA and NS queries, not verified DNS namespaces. Do not derive a DNS namespace from a single-label trust target. Use the current-phase DNS evidence to confirm candidates; if a target cannot be confirmed as a relevant DNS namespace, record it as unknown and mark the affected coverage incomplete. Record a successful empty trust query separately from a failed or unrun query.
 
@@ -270,7 +280,7 @@ Add any verified parent-zone, conditional-forwarder, or stub-zone names that pro
 
 ### 4. Get domain controller DNS client configuration
 
-This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search and devolution settings. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface` from both interface-specific details and configured DNS server addresses. This step does not change client configuration.
+This step reads the configured DNS resolver addresses for each domain controller, interface-specific suffix and registration settings, and global suffix-search and devolution settings. Omit pseudo-interface entries whose aliases contain `Pseudo-Interface` from both interface-specific details and configured resolver addresses. The returned resolver addresses are configuration values, not verified DNS server roles or proof of service availability. This step does not change client configuration.
 
 Run remotely only over an already-approved PowerShell remoting path. If that path is unavailable, skip the remote query and have an authorized operator run the same read-only commands locally on the affected domain controller. Do not enable remoting.
 
@@ -319,7 +329,7 @@ Record each domain controller's real network interfaces, configured resolver add
 
 ### 5. Get DNS records and verify configuration
 
-Use resolver addresses from Step 4 as initial DNS query targets. Add verified DNS server names or addresses confirmed during this phase by the DNS operator. Query the SOA/NS data for the relevant namespaces against these known targets:
+Use resolver addresses from Step 4 as initial DNS query targets; they are configured addresses, not necessarily verified DNS servers. Add names or addresses confirmed by the DNS operator as DNS servers. Query the SOA/NS data for the relevant namespaces against these targets:
 
 ```powershell
 # READ-ONLY
@@ -327,29 +337,29 @@ Write-Output ""
 Write-Output "## DNS records and verification"
 Write-Output ""
 
-$DnsSeedServers = @(
-    # Add verified resolver IP addresses or DNS server names from Step 4
-    # or confirmed by the DNS operator during this phase. Map loopback
+$DnsSeedQueryTargets = @(
+    # Add configured resolver addresses from Step 4 and DNS server names or
+    # addresses confirmed by the DNS operator during this phase. Map loopback
     # addresses to the domain controller that reported them.
 )
 
-foreach ($DnsServer in $DnsSeedServers) {
-    Write-Output "DNS server: $DnsServer"
+foreach ($DnsQueryTarget in $DnsSeedQueryTargets) {
+    Write-Output "DNS query target: $DnsQueryTarget"
     Write-Output ("=" * 80)
 
     foreach ($ZoneName in $RelevantZoneNames) {
         Write-Output "Zone: $ZoneName"
         Write-Output ("-" * 80)
 
-        Write-Output "NS response for $ZoneName from ${DnsServer}:"
-        Resolve-DnsName -Name $ZoneName -Type NS -Server $DnsServer `
+        Write-Output "NS query for $ZoneName using ${DnsQueryTarget}:"
+        Resolve-DnsName -Name $ZoneName -Type NS -Server $DnsQueryTarget `
             -DnsOnly -NoHostsFile |
             Where-Object { $_.Section -eq 'Answer' } |
             Select-Object NameHost, TTL |
             Format-List
 
-        Write-Output "SOA response for $ZoneName from ${DnsServer}:"
-        Resolve-DnsName -Name $ZoneName -Type SOA -Server $DnsServer `
+        Write-Output "SOA query for $ZoneName using ${DnsQueryTarget}:"
+        Resolve-DnsName -Name $ZoneName -Type SOA -Server $DnsQueryTarget `
             -DnsOnly -NoHostsFile |
             Where-Object { $_.Section -eq 'Answer' } |
             Select-Object Administrator, PrimaryServer, NameAdministrator,
@@ -360,23 +370,25 @@ foreach ($DnsServer in $DnsSeedServers) {
 }
 ```
 
-Use the returned name-server targets, the domain controller resolver settings, and verified DNS inventory to construct the complete target list for this forest:
+Use the returned name-server targets, configured resolver addresses, and verified DNS inventory to construct the query-target list for this forest:
 
 ```powershell
-# READ-ONLY (set this list from reviewed, verified sources before running later steps)
-$DnsServerTargets = @(
-    # Add every known DNS server that hosts relevant AD zones or is
-    # configured as a resolver for a domain controller.
+# READ-ONLY (set this list from reviewed evidence before running later steps)
+$DnsQueryTargets = @(
+    # Add configured resolver addresses and names or addresses of known DNS
+    # servers. These values are query targets; they may not all return a response.
 )
 ```
 
-Do not assume every domain controller runs DNS or that the seed resolver list is complete. A DNS response does not by itself prove that the responding server hosts the zone. If the list of DNS servers cannot be established or a target cannot be queried, record the source and limitation; keep the affected server coverage incomplete.
+Do not assume every domain controller runs DNS or that the seed query-target list is complete. A DNS response does not by itself prove that the responding server hosts the zone. Record the evidence for each target; if the target list cannot be established or a target cannot be queried, record the limitation and keep affected coverage incomplete.
+
+For each query, record its query target separately from any DNS responder. A successful DNS response with no requested-type answer (including a negative response) is not a query failure. Record connectivity, access, and other query failures as failures, and record queries not run as unrun; do not report either as an empty response.
 
 ### 6. Get DNS server configuration
 
-Run the following read-only queries only for DNS servers that are also domain controllers for the forest currently being documented. External trusted-forest DNS servers are intentionally excluded from the inventory. Those are documented when executing this runbook for the corresponding forest.
+Run the following read-only DNS Server configuration queries only against domain controllers listed in the successful NS response for their domain. This NS match selects candidates; it does not verify the DNS Server role. External trusted-forest DNS servers are intentionally excluded from this configuration inventory. Those are documented when executing this runbook for the corresponding forest.
 
-If no domain controller DNS servers are specified, skip these queries and record configuration coverage as incomplete.
+If no domain controllers are listed in their domain's NS response, skip these queries and record configuration coverage as incomplete. If a DNS Server configuration query fails, record the failure; do not infer from the NS match alone that the role is installed or absent.
 
 `Get-DnsServerZone` settings include zone type, AD integration and replication information where applicable, dynamic updates, and other returned zone-level properties. Conditional forwarders are represented as DNS zones; include those relevant to the trusted namespaces identified above.
 
@@ -388,23 +400,23 @@ Write-Output ""
 Write-Output "## DNS server configuration"
 Write-Output ""
 
-$DomainControllerDnsServers = @(
+$DomainControllersListedInNsResponse = @(
     $DomainControllerTargets |
-        Where-Object { $_.IsDnsServer -eq $true } |
+        Where-Object { $_.ListedInDomainNsResponse -eq $true } |
         Select-Object -ExpandProperty HostName -Unique |
         Sort-Object
 )
 
-if ($DomainControllersWithUnknownDnsStatus.Count -gt 0) {
-    Write-Warning "DNS server configuration is incomplete."
+if ($DomainControllersWithUnknownNsListingStatus.Count -gt 0) {
+    Write-Warning "DNS Server configuration discovery is incomplete because NS-listing status is unknown for one or more domain controllers."
 }
 
-if ($DomainControllerDnsServers.Count -eq 0) {
-    Write-Warning "DNS server configuration discovery cannot be completed because no domain controller DNS servers are specified."
+if ($DomainControllersListedInNsResponse.Count -eq 0) {
+    Write-Warning "DNS Server configuration discovery cannot be completed because no domain controllers are listed in their domain's NS response."
 }
 
-foreach ($DnsServer in $DomainControllerDnsServers) {
-    Write-Output "DNS server: $DnsServer"
+foreach ($DnsServer in $DomainControllersListedInNsResponse) {
+    Write-Output "Domain controller listed in domain NS response: $DnsServer"
     Write-Output ("=" * 80)
 
     Write-Output "DNS server settings: $DnsServer"
@@ -488,7 +500,7 @@ Record the listening addresses, relevant server and cache settings, recursion co
 
 ### 7. Get zone configuration and apex records
 
-For each domain controller DNS server in the current forest, inspect only the AD domain zones, the forest `_msdcs` zone, and verified zones or forwarders needed for the relevant trust namespaces. Use `Format-List` so returned DNS details remain readable.
+For each domain controller listed in its domain's NS response, attempt to inspect only the AD domain zones, the forest `_msdcs` zone, and verified zones or forwarders needed for the relevant trust namespaces. The NS listing is candidate evidence only; record which DNS Server configuration queries return data and which fail. Use `Format-List` so returned DNS details remain readable.
 
 ```powershell
 # READ-ONLY
@@ -496,16 +508,16 @@ Write-Output ""
 Write-Output "## Zone configuration and apex records"
 Write-Output ""
 
-if ($DomainControllerDnsServers.Count -eq 0) {
-    Write-Warning "Zone configuration and apex records discovery cannot be completed because no domain controller DNS servers are specified."
+if ($DomainControllersListedInNsResponse.Count -eq 0) {
+    Write-Warning "Zone configuration and apex records discovery cannot be completed because no domain controllers are listed in their domain's NS response."
 }
 
-if ($DomainControllersWithUnknownDnsStatus.Count -gt 0) {
-    Write-Warning "Zone configuration and apex records discovery is incomplete."
+if ($DomainControllersWithUnknownNsListingStatus.Count -gt 0) {
+    Write-Warning "Zone configuration and apex records discovery is incomplete because NS-listing status is unknown for one or more domain controllers."
 }
 
-foreach ($DnsServer in $DomainControllerDnsServers) {
-    Write-Output "DNS server: $DnsServer"
+foreach ($DnsServer in $DomainControllersListedInNsResponse) {
+    Write-Output "Domain controller listed in domain NS response: $DnsServer"
     Write-Output ("=" * 80)
 
     foreach ($ZoneName in $RelevantZoneNames) {
@@ -581,31 +593,31 @@ foreach ($DnsServer in $DomainControllerDnsServers) {
 }
 ```
 
-Record zone type, whether it is AD-integrated, its replication scope or directory partition when returned, dynamic update setting, relevant zone-transfer properties when returned, aging settings for primary zones, and any relevant delegation. Record the [zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) SOA and NS values. Delegation queries run only for verified primary or secondary zones. A successful query returning no delegation is distinct from a failed query; if zone type cannot be verified, record the delegation query as not run. For other verified zone types, including stub zones, record delegation as not applicable. `Get-DnsServerZoneAging` applies to primary zones; do not treat it as a failure when the zone is not primary.
+Record zone type, whether it is AD-integrated, its replication scope or directory partition when returned, dynamic update setting, relevant zone-transfer properties when returned, aging settings for primary zones, and any relevant delegation. Record the [zone apex](https://www.rfc-editor.org/rfc/rfc9499.html) SOA and NS values. Delegation queries run only for verified primary or secondary zones. A successful query returning no delegation is distinct from a failed query; if zone type cannot be verified, record the delegation query as not run. For other verified zone types, including stub zones, record delegation as not applicable. `Get-DnsServerZoneAging` applies to primary zones; do not treat it as a failure when the zone is not primary.
 
 For any relevant conditional forwarder or stub zone whose name differs from the AD domain or `_msdcs` zone names, add its verified name to `$RelevantZoneNames` before running this step. Do not enumerate unrelated zone records.
 
-Before Step 8, review the verified zone, conditional-forwarder, and delegation findings from this step. If they identify additional DNS servers relevant to response queries, including zone master servers or delegation targets, add them to `$DnsServerTargets` if they are not already listed.
+Before Step 8, review the verified zone, conditional-forwarder, and delegation findings from this step. If they identify additional DNS query targets, including zone master-server names or delegation targets, add them to `$DnsQueryTargets` if they are not already listed. These names are candidates; do not infer that they returned a response.
 
 ### 8. Reconcile DNS endpoint addresses and names
 
-Use the reviewed results from Steps 3 through 7 to list DNS endpoints. Include:
+Use the reviewed results from Steps 3 through 7 to list candidate DNS endpoint names and addresses. These candidates are references to reconcile, not verified hosts or running DNS services. Include:
 
-- FQDNs that identify DNS endpoints, such as verified DNS domain controllers, zone-apex NS targets, and relevant delegation targets.
+- FQDNs from reviewed evidence, such as domain controllers listed as NS targets, zone-apex NS targets, and relevant delegation targets.
 - IP addresses returned by domain controller DNS client resolver settings, DNS forwarder settings, zone master-server settings, and relevant NS or delegation targets.
 - Any name/address pairings directly returned by these DNS configuration queries.
 
-Do not infer a pairing from list order. Exclude loopback addresses and arbitrary host A/AAAA records. Do not add root-hint addresses or unrelated host records as endpoint candidates. Enter each known name, address, or direct pairing below with its evidence source. Use a separate row for each source when useful.
+Do not infer a pairing from list order. Exclude loopback addresses and arbitrary host A/AAAA records. Do not add root-hint addresses or unrelated host records as endpoint candidates. Enter each candidate name, address, or direct pairing below with its evidence source. Use a separate row for each source when useful.
 
 ```powershell
 # READ-ONLY
-$DnsEndpointReferences = @(
-    # Add only reviewed DNS endpoint references from this forest's discovery.
-    # A name-only reference:
+$DnsEndpointCandidates = @(
+    # Add only reviewed DNS endpoint candidates from this forest's discovery.
+    # A name-only candidate:
     # [pscustomobject]@{
     #     Fqdn = 'dns.example.com'
     #     IPAddress = $null
-    #     Source = 'Zone-apex NS response from DNS server name'
+    #     Source = 'Zone-apex NS response from DNS responder name'
     # }
     #
     # An address-only reference:
@@ -623,18 +635,18 @@ $DnsEndpointReferences = @(
     # }
 )
 
-$DnsEndpointReferences |
+$DnsEndpointCandidates |
     Select-Object Fqdn, IPAddress, Source |
     Format-List
 
-$DnsEndpointFqdns = @(
-    $DnsEndpointReferences |
+$DnsEndpointCandidateFqdns = @(
+    $DnsEndpointCandidates |
         Where-Object { -not [string]::IsNullOrWhiteSpace($_.Fqdn) } |
         ForEach-Object { $_.Fqdn.Trim().TrimEnd('.') }
 ) | Sort-Object -Unique
 
-$DnsEndpointAddresses = @(
-    foreach ($Reference in $DnsEndpointReferences) {
+$DnsEndpointCandidateAddresses = @(
+    foreach ($Reference in $DnsEndpointCandidates) {
         if ([string]::IsNullOrWhiteSpace($Reference.IPAddress)) {
             continue
         }
@@ -657,18 +669,18 @@ $DnsEndpointAddresses = @(
     }
 ) | Sort-Object -Unique
 
-$DnsEndpointResponders = @(
-    @($DnsServerTargets) + $DnsEndpointAddresses
+$DnsEndpointQueryTargets = @(
+    @($DnsQueryTargets) + $DnsEndpointCandidateAddresses
 ) |
     Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
     Sort-Object -Unique
 
-if ($DnsEndpointReferences.Count -eq 0) {
-    Write-Warning "No DNS endpoint references were supplied; endpoint reconciliation is incomplete."
+if ($DnsEndpointCandidates.Count -eq 0) {
+    Write-Warning "No DNS endpoint candidates were supplied; endpoint reconciliation is incomplete."
 }
 
-if ($DnsEndpointResponders.Count -eq 0) {
-    Write-Warning "No verified DNS responders or candidate endpoint IPs are available for queries."
+if ($DnsEndpointQueryTargets.Count -eq 0) {
+    Write-Warning "No DNS query targets or candidate endpoint IP addresses are available for endpoint queries."
 }
 
 function Invoke-DnsEndpointQuery {
@@ -681,13 +693,13 @@ function Invoke-DnsEndpointQuery {
         [string]$QueryType,
 
         [Parameter(Mandatory)]
-        [string]$DnsResponder
+        [string]$DnsQueryTarget
     )
 
     try {
         $Records = @(
             Resolve-DnsName -Name $QueryName -Type $QueryType `
-                -Server $DnsResponder -DnsOnly -NoHostsFile -ErrorAction Stop
+                -Server $DnsQueryTarget -DnsOnly -NoHostsFile -ErrorAction Stop
         )
 
         $AnswerRecords = @(
@@ -714,12 +726,12 @@ function Invoke-DnsEndpointQuery {
         [pscustomobject]@{
             QueryName = $QueryName
             QueryType = $QueryType
-            DNSResponder = $DnsResponder
+            DNSQueryTarget = $DnsQueryTarget
             Outcome = if ($AnswerValues.Count -gt 0) {
-                'Answer returned'
+                'DNS response; requested-type answer returned'
             }
             else {
-                'No matching answer returned'
+                'DNS response; no requested-type answer returned'
             }
             AnswerValues = $AnswerValues
             Error = $null
@@ -729,8 +741,8 @@ function Invoke-DnsEndpointQuery {
         [pscustomobject]@{
             QueryName = $QueryName
             QueryType = $QueryType
-            DNSResponder = $DnsResponder
-            Outcome = 'Error returned; classify DNS negative response or query failure'
+            DNSQueryTarget = $DnsQueryTarget
+            Outcome = 'Error returned; classify as DNS negative response or query failure'
             AnswerValues = @()
             Error = $_.Exception.Message
         }
@@ -740,19 +752,19 @@ function Invoke-DnsEndpointQuery {
 $DnsEndpointQueryResults = @()
 
 # Query known endpoint names for both address families.
-foreach ($EndpointFqdn in $DnsEndpointFqdns) {
+foreach ($EndpointFqdn in $DnsEndpointCandidateFqdns) {
     foreach ($RecordType in @('A', 'AAAA')) {
-        foreach ($DnsResponder in $DnsEndpointResponders) {
+        foreach ($DnsQueryTarget in $DnsEndpointQueryTargets) {
             $DnsEndpointQueryResults += Invoke-DnsEndpointQuery `
                 -QueryName $EndpointFqdn -QueryType $RecordType `
-                -DnsResponder $DnsResponder
+                -DnsQueryTarget $DnsQueryTarget
         }
     }
 }
 
 # Discover names for endpoint addresses that do not already have a known name.
-$KnownEndpointAddresses = @(
-    $DnsEndpointReferences |
+$KnownEndpointCandidateAddresses = @(
+    $DnsEndpointCandidates |
         Where-Object {
             -not [string]::IsNullOrWhiteSpace($_.Fqdn) -and
             -not [string]::IsNullOrWhiteSpace($_.IPAddress)
@@ -768,16 +780,16 @@ $KnownEndpointAddresses = @(
         }
 )
 
-$UnmatchedEndpointAddresses = @(
-    $DnsEndpointAddresses |
-        Where-Object { $_ -notin $KnownEndpointAddresses }
+$UnmatchedEndpointCandidateAddresses = @(
+    $DnsEndpointCandidateAddresses |
+        Where-Object { $_ -notin $KnownEndpointCandidateAddresses }
 )
 
 $PtrQueryResults = @(
-    foreach ($EndpointAddress in $UnmatchedEndpointAddresses) {
-        foreach ($DnsResponder in $DnsEndpointResponders) {
+    foreach ($EndpointAddress in $UnmatchedEndpointCandidateAddresses) {
+        foreach ($DnsQueryTarget in $DnsEndpointQueryTargets) {
             Invoke-DnsEndpointQuery -QueryName $EndpointAddress `
-                -QueryType PTR -DnsResponder $DnsResponder
+                -QueryType PTR -DnsQueryTarget $DnsQueryTarget
         }
     }
 )
@@ -786,7 +798,8 @@ $DnsEndpointQueryResults += $PtrQueryResults
 $PtrCandidateFqdns = @(
     $PtrQueryResults |
         Where-Object {
-            $_.Outcome -eq 'Answer returned' -and $_.AnswerValues.Count -gt 0
+            $_.Outcome -eq 'DNS response; requested-type answer returned' -and
+            $_.AnswerValues.Count -gt 0
         } |
         ForEach-Object { $_.AnswerValues }
 ) | Sort-Object -Unique
@@ -794,31 +807,31 @@ $PtrCandidateFqdns = @(
 # Forward-confirm PTR candidates that were not already queried as known names.
 $UnqueriedPtrCandidateFqdns = @(
     $PtrCandidateFqdns |
-        Where-Object { $_ -notin $DnsEndpointFqdns }
+        Where-Object { $_ -notin $DnsEndpointCandidateFqdns }
 )
 
 foreach ($EndpointFqdn in $UnqueriedPtrCandidateFqdns) {
     foreach ($RecordType in @('A', 'AAAA')) {
-        foreach ($DnsResponder in $DnsEndpointResponders) {
+        foreach ($DnsQueryTarget in $DnsEndpointQueryTargets) {
             $DnsEndpointQueryResults += Invoke-DnsEndpointQuery `
                 -QueryName $EndpointFqdn -QueryType $RecordType `
-                -DnsResponder $DnsResponder
+                -DnsQueryTarget $DnsQueryTarget
         }
     }
 }
 
 $DnsEndpointQueryResults |
-    Sort-Object QueryName, QueryType, DNSResponder |
+    Sort-Object QueryName, QueryType, DNSQueryTarget |
     Format-List
 ```
 
-The responder list includes the verified DNS query targets from Step 5 and each non-loopback candidate endpoint IP itself. The output records the query name, record type, responder, returned address or PTR name, and query error. A query that returns no requested-type answer is distinct from a query error. If `Resolve-DnsName` reports a DNS negative response, record it as such; distinguish it from connectivity, access, or other query errors. Record failed queries as coverage limitations.
+The query-target list includes the DNS query targets from Step 5 and each non-loopback candidate endpoint IP itself. `DNSQueryTarget` always identifies the attempted destination; it is not a responder label. `DNS response; requested-type answer returned` and `DNS response; no requested-type answer returned` indicate that `Resolve-DnsName` completed without an error. For `Error returned`, inspect the error and record whether it represents a DNS negative response or a query failure; classify it as a responder only when a DNS response was received. Record query failures as coverage limitations. Queries not run are not responders and must be recorded separately.
 
-Review each candidate mapping across all successful responses for its FQDN and address family. A forward mapping is verified when at least one A or AAAA answer contains the candidate IP and no other successful, non-empty response for that FQDN and record type excludes it. A successful response with no matching answer from another responder does not invalidate the matching answer. Also compare candidate FQDNs for each endpoint IP: if successful PTR responses for the same IP return different FQDNs, the IP-to-FQDN mapping is unverified and is a discrepancy, even when each candidate FQDN forward-confirms to that IP. Do not select a canonical name or present either candidate as the verified IP-to-name mapping. Missing PTR data alone does not invalidate a forward-confirmed mapping when there are no conflicting PTR candidates. Leave other mappings unknown rather than infer them. DNS record associations do not verify a host's actual interface configuration or service health.
+Review each candidate mapping across DNS responses for its FQDN and address family. A forward mapping is verified when at least one A or AAAA answer contains the candidate IP and no other successful, non-empty response for that FQDN and record type excludes it. A DNS response with no requested-type answer from another responder does not invalidate the matching answer. Also compare candidate FQDNs for each endpoint IP: if successful PTR responses for the same IP return different FQDNs, the IP-to-FQDN mapping is unverified and is a discrepancy, even when each candidate FQDN forward-confirms to that IP. Do not select a canonical name or present either candidate as the verified IP-to-name mapping. Missing PTR data alone does not invalidate a forward-confirmed mapping when there are no conflicting PTR candidates. Leave other mappings unknown rather than infer them. DNS record associations do not verify a host's actual interface configuration or service health.
 
 ### 9. Get AD locator records
 
-Query the following locator record names against each DNS server. These names are constructed from the forest's actual domains, root domain, and site DNS labels.
+Query the following locator record names using each DNS query target. These names are constructed from the forest's actual domains, root domain, and site DNS labels.
 
 > **Note:**
 >
@@ -868,27 +881,27 @@ foreach ($SiteLabel in $SiteDnsLabels) {
 
 $LocatorNames = $LocatorNames | Sort-Object -Unique
 
-foreach ($DnsServer in $DnsServerTargets) {
-    Write-Output "DNS server: $DnsServer"
+foreach ($DnsQueryTarget in $DnsQueryTargets) {
+    Write-Output "DNS query target: $DnsQueryTarget"
     Write-Output ("=" * 80)
 
     foreach ($RecordName in $LocatorNames) {
-        Write-Output "SRV query: $RecordName from $DnsServer"
-        Resolve-DnsName -Name $RecordName -Type SRV -Server $DnsServer `
+        Write-Output "SRV query: $RecordName using $DnsQueryTarget"
+        Resolve-DnsName -Name $RecordName -Type SRV -Server $DnsQueryTarget `
             -DnsOnly -NoHostsFile |
             Format-List
     }
 }
 ```
 
-Review SRV targets, ports, priorities, weights, and TTLs. Use the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current domain controller inventory.
+Review SRV targets, ports, priorities, weights, and TTLs. Use the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current domain controller inventory. Record the DNS query target separately from the DNS responder, and identify a responder only when a DNS response was received. Distinguish a successful response with no requested-type answer, a DNS negative response, a query failure, and a query that was not run.
 
-Query A and AAAA records only for the domain controllers identified in Step 3, against the same DNS servers. The queries must not enumerate all A or AAAA records in a zone.
+Query A and AAAA records only for the domain controllers identified in Step 3, using the same DNS query targets. The queries must not enumerate all A or AAAA records in a zone.
 
 ```powershell
 # READ-ONLY
-foreach ($DnsServer in $DnsServerTargets) {
-    Write-Output "DNS server: $DnsServer"
+foreach ($DnsQueryTarget in $DnsQueryTargets) {
+    Write-Output "DNS query target: $DnsQueryTarget"
     Write-Output ("=" * 80)
 
     foreach ($DC in $DomainControllerTargets) {
@@ -897,25 +910,25 @@ foreach ($DnsServer in $DnsServerTargets) {
             continue
         }
 
-        Write-Output "IPv4 address (A) query: $($DC.HostName)"
+        Write-Output "IPv4 address (A) query using ${DnsQueryTarget}: $($DC.HostName)"
         Resolve-DnsName -Name $DC.HostName -Type A `
-            -Server $DnsServer -DnsOnly -NoHostsFile |
+            -Server $DnsQueryTarget -DnsOnly -NoHostsFile |
             Select-Object Name, Type, Section, IPAddress, TTL |
             Format-List
 
         # When querying AAAA records, `SOA` records may actually be returned
         # (in `Authority` section)
-        Write-Output "IPv6 address (AAAA) query: $($DC.HostName)"
+        Write-Output "IPv6 address (AAAA) query using ${DnsQueryTarget}: $($DC.HostName)"
         Resolve-DnsName -Name $DC.HostName -Type AAAA `
-            -Server $DnsServer -DnsOnly -NoHostsFile |
+            -Server $DnsQueryTarget -DnsOnly -NoHostsFile |
             Select-Object Name, Type, Section, IP6Address, TTL, PrimaryServer,
                 NameAdministrator, SerialNumber  |
             Format-List
 
         if (-not [string]::IsNullOrWhiteSpace($DC.DsaGuid)) {
             $DsaCname = "$($DC.DsaGuid)._msdcs.$ForestRoot"
-            Write-Output "DSA GUID CNAME query: $DsaCname from $DnsServer"
-            Resolve-DnsName -Name $DsaCname -Type CNAME -Server $DnsServer `
+            Write-Output "DSA GUID CNAME query using ${DnsQueryTarget}: $DsaCname"
+            Resolve-DnsName -Name $DsaCname -Type CNAME -Server $DnsQueryTarget `
                 -DnsOnly -NoHostsFile |
                 Format-List
         }
@@ -927,7 +940,7 @@ foreach ($DnsServer in $DnsServerTargets) {
 >
 > An `SOA` record in `Authority` section with no `AAAA` record in `Answer` section means no AAAA records were returned successfully. When a query returns unrelated answer records alone, do not consider the address result verified.
 
-Record the returned DC host addresses and DSA GUID CNAME targets where present. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
+Record returned DC host addresses and DSA GUID CNAME targets where present. For each result, identify a DNS responder only when the query returned a DNS response; keep the DNS query target distinct from a responder when the query failed or was not run. A successful response with no A, AAAA, or CNAME answer is distinct from a query failure or an unrun query. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
 
 ### 10. Review and document this forest before continuing
 
@@ -937,14 +950,15 @@ Document the results for this phase in a separate section with heading `Phase 3:
 
 Use only the rows specified for each summary table below. Do not add rows ad hoc to capture a collected property. If relevant information cannot be represented in the specified rows, record it in prose after the table.
 
-Sort values in cells identified by `DNS responders` (as a column heading or row label).
+Sort values in cells identified by `DNS responders` (as a column heading or row label). A DNS query target is a responder only when a DNS response was received; do not identify failed or unrun query targets as responders.
 
 - `Domain controllers, trusts, and DNS zones relevant to Active Directory`
   - `Domain controllers`
     - `{{NetBIOS domain name}} domain controllers:`
       - Summary table
-        - Columns: `Host`, `Site`, `Global catalog`, `DNS server`
+        - Columns: `Host`, `Site`, `Global catalog`, `Listed in domain NS response`
         - One row per domain controller; use its short host name in `Host`
+        - Populate `Listed in domain NS response` from `ListedInDomainNsResponse`: `Yes` means the hostname appeared in that domain's NS response, `No` means a successful query did not list it, and `(unknown)` means the query failed or was not run. `Yes` does not independently verify the DNS Server role or hosted zones.
   - `Trusts`
     - `{{NetBIOS domain name}} has {{number}} trust relationship(s):`
       - Create a separate summary table for each trust
@@ -982,7 +996,8 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
 
   - Summary table
 
-    - Columns: `Property` followed by one column for each verified DNS server
+    - Columns: `Property` followed by one column for each target whose DNS Server configuration query returned settings
+    - A successful DNS Server configuration query supports identifying that target as a DNS server; an NS-response match alone does not
     - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Enable IPv6`, `Directory partitions enabled`, `Log file path`, `Maximum log file size`
     - Non-obvious mappings from row labels to Step 6 properties:
 
@@ -1006,23 +1021,23 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
 
   - `Root hints`
     - Summary table
-      - Columns: `Root server`, `Address returned`, `Record type`, `DNS responders`
-      - One row per root server; add DNS server short host name to `DNS responders` to indicate which responders returned the record
+      - Columns: `Root server`, `Address returned`, `Record type`, `DNS server configuration sources`
+      - One row per root server; list the short host names of DNS servers whose `Get-DnsServerRootHint` configuration query returned that root hint
 
 - `DNS zone configuration`
-  - `Name servers ([zone apex](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/) NS responses)`
+  - `Name servers ([zone apex](https://www.rfc-editor.org/rfc/rfc9499.html) NS records)`
     - Summary table
-      - Columns: `Zone`, `Name servers` ("NS set"), `DNS responders`
-      - Use one row per zone and NS set. Sort rows by `Zone`; for repeated zones, sort by `Name servers`. Sort names in each NS set. Source the name servers and DNS responders from the zone apex NS results. List only the DNS servers that returned that NS set. If responders return different NS sets for a zone, use a separate row for each set and its responders. Use `unknown` for unavailable details.
+      - Columns: `Zone`, `Name servers` ("NS set"), `DNS server configuration sources`
+      - Use one row per zone and NS set. Sort rows by `Zone`; for repeated zones, sort by `Name servers`. Sort names in each NS set. Source the name servers and configuration sources from zone apex NS records returned by `Get-DnsServerResourceRecord`. List only the domain controllers whose configuration query returned that NS set. If the returned NS sets differ by source, use a separate row for each set and its sources. Use `unknown` for unavailable details.
   - `Zone: {{zone name}}`
     - Summary table
       - Columns: `Property`, `Value`
-      - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers - allow zone transfers`, `Zone transfers - secondary servers`, `Zone transfers - automatically notify`, `Zone transfers - notify servers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone from a specific DNS server using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS responders`; add DNS server short host name to `DNS responders` to indicate which responders returned the record
+      - Rows: `Type`, `AD-integrated`, `Directory partition`, `Replication scope`, `Dynamic updates`, `Zone transfers - allow zone transfers`, `Zone transfers - secondary servers`, `Zone transfers - automatically notify`, `Zone transfers - notify servers`, `Aging`, `No-refresh interval`, `Refresh interval`, `Master servers` (notably, for "stub" zones), `Primary nameservers` (the primary name server returned for this zone by `Get-DnsServerResourceRecord` on a specific DNS server, using the format "{{DNS server}}: {{primary nameserver}}"), `SOA - refresh interval`, `SOA - retry delay`, `SOA - expiration`, `SOA - minimum TTL`, `DNS server configuration sources`; list the DNS server short host names whose configuration queries returned the specified record
       - Populate `Zone transfers - allow zone transfers` from `SecureSecondaries` and `Zone transfers - automatically notify` from `Notify`. For `SecureSecondaries`, map `NoTransfer` to `No` and `TransferAnyServer`, `TransferToZoneNameServer`, and `TransferToSecureServers` to `Yes`. For `Notify`, map `NoNotify` to `No` and `Notify` and `NotifyServers` to `Yes`. Populate `Zone transfers - secondary servers` from `SecondaryServers` and `Zone transfers - notify servers` from `NotifyServers`; both are `string[]` properties, so use `(none)` when a returned list has no server entries. For stub zones, report these rows as `N/A (stub zone)`.
 - `DNS endpoint name and address reconciliation`
   - Summary table
     - Columns: `DNS endpoint IP address`, `FQDN`, `Status`
-    - Use one row per candidate IP, sorted by IP address; list multiple candidate FQDNs in the same cell, separated by commas. Use `(unknown)` when no candidate FQDN is known.
+    - Use one row per candidate IP, sorted by IP address; list multiple candidate FQDNs in the same cell, separated by commas. Use `(unknown)` when no candidate FQDN is known. These are DNS-record-based candidates, not verified hosts or running DNS services.
     - `Verified`: one unique, forward-confirmed FQDN with no conflicting successful DNS results
     - `Discrepancy`: multiple candidate FQDNs for one IP or other conflicting successful DNS results
     - `Unverified`: available evidence does not establish a candidate mapping
@@ -1036,7 +1051,7 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
   - `Domain controller address records`
     - Summary table
       - Columns: `Domain controller`, `Record type`, `Addresses returned`, `DNS responders`
-      - One row per domain controller/record type/addresses returned result; add DNS server short host name to `DNS responders` to indicate which responders returned the record; if a DNS query returns an empty response, substitute "No records returned" for the addresses returned
+      - One row per domain controller/record type/addresses returned result; add DNS server short host name to `DNS responders` only for query targets that returned the record; if a DNS query succeeds with no requested-type answer, substitute "No records returned" for the addresses returned. Record a DNS negative response, query failure, or unrun query distinctly; do not report a failure or unrun query as an empty response.
   - `Directory System Agent (DSA) records`
     - Summary table
       - Columns: `Domain controller`, `DSA GUID`, `CNAME target`, `DNS responders`
@@ -1056,12 +1071,12 @@ Phase 3 discovery for a forest is complete when its reviewed forest note records
 
 - Collection timestamp, runbook revision, executing account, workstation, module versions, and the forest/domain covered.
 - Current-phase AD trust target values, dotted trust namespace candidates, and any unresolved or unverified targets.
-- The relevant DNS server target list and the evidence used to identify those targets; distinguish a verified list from an incomplete list.
+- The DNS query-target list and the evidence for each target; distinguish configured resolver addresses and NS-listed candidates from DNS servers verified by other evidence, and distinguish a complete list from an incomplete one.
 - DNS client resolver addresses and order, per-interface suffix and registration settings, and global suffix-search settings for each domain controller, or a clear account of each failed or unrun query.
 - DNS server listening settings, recursion, forwarders, root hints (name servers, addresses, and record types), cache pollution protection, and server scavenging settings.
 - Relevant AD domain and forest `_msdcs` zones, including zone type, AD integration and replication scope where applicable, dynamic updates, relevant transfer properties, aging settings, and SOA/NS apex data (SOA refresh, retry, expiration, and minimum-TTL).
 - Relevant conditional forwarders, stub zones, and delegations used for AD or trusted namespaces.
-- Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME responses, with the DNS server queried and any discrepancies or unavailable records noted.
+- Selected LDAP, Kerberos, PDC, global-catalog, site-specific, DC-host A/AAAA, and DSA GUID CNAME query outcomes, with the DNS query target, actual responders where a DNS response was received, and any discrepancies or unavailable records noted.
 - DNS endpoint mapping summary for IPs from the specified configuration sources, with each candidate FQDN, its `Verified`, `Discrepancy`, or `Unverified` status, and per-responder details in prose for discrepancies only.
 - Every failed or unrun query. Distinguish a successful empty response from a failure or an unrun query; do not infer missing facts.
 
@@ -1075,12 +1090,12 @@ Not applicable. This procedure reads directory, DNS server, DNS client, and DNS 
 
 ## Escalation
 
-If a query is blocked by connectivity, permissions, or another error, record the forest/domain, DNS server or domain controller, query, sanitized error, and timestamp. Use the organization's normal support path. Do not request new privileges or enable remote services for this collection. Keep affected coverage incomplete until an authorized operator or approved method resolves the blocker. If a result contains unexpected personal or unapproved data, stop and discuss handling before sharing it.
+If a query is blocked by connectivity, permissions, or another error, record the forest/domain, DNS query target or domain controller, query, sanitized error, and timestamp. Use the organization's normal support path. Do not request new privileges or enable remote services for this collection. Keep affected coverage incomplete until an authorized operator or approved method resolves the blocker. If a result contains unexpected personal or unapproved data, stop and discuss handling before sharing it.
 
 ## Evidence to retain
 
 - Reviewed forest findings with collection timestamp, runbook revision, source, and caveats.
-- Verified DNS server target list and the evidence used to identify it.
+- DNS query-target list and the evidence used to identify each target; distinguish query candidates from DNS servers supported by separate evidence.
 - Query failures or incomplete coverage, including the forest/domain, server or domain controller, query, sanitized error, and timestamp.
 - Do not retain raw output in the public repository, or collect unrelated zone records, secrets, credentials, or unredacted personal data.
 
@@ -1111,6 +1126,6 @@ If a query is blocked by connectivity, permissions, or another error, record the
 - [Verify that SRV DNS records have been created](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/verify-srv-dns-records-have-been-created)
 - [Locating Active Directory Domain Controllers](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator)
 - [MS-ADTS: DNSRegistrationSettings](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/76bc11f0-8bc2-4d6c-a643-328f479aae1b)
-- [DNS Terminology](https://datatracker.ietf.org/doc/draft-ietf-dnsop-dns-terminology/03/)
+- [DNS Terminology (RFC 9499)](https://www.rfc-editor.org/rfc/rfc9499.html)
 - [[RB-AD-001 - Phase-1 (forest topology discovery)]]
 - [[RB-AD-002 - Phase-2 (sites, subnets, and domain controllers)]]
