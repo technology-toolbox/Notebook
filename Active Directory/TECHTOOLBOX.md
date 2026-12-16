@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-16T11:50:29-07:00
+modified: 2026-12-16T12:03:08-07:00
 ---
 
 ## Forest profile
@@ -218,8 +218,6 @@ TECHTOOLBOX domain controllers:
 | TT-DC12 | Technology-Toolbox-HQ | Yes | Yes |
 | TT-DC13 | Technology-Toolbox-HQ | Yes | Yes |
 
-Both domain controllers appeared in the successful NS response for `corp.technologytoolbox.com`. This NS listing is candidate evidence and does not by itself establish the DNS Server role.
-
 #### Trusts
 
 TECHTOOLBOX has 1 trust relationship:
@@ -231,8 +229,6 @@ TECHTOOLBOX has 1 trust relationship:
 | Trust type             | Windows domain running Active Directory |
 | Direction              | Incoming                                |
 | Relevant DNS namespace | extranet.technologytoolbox.com          |
-
-The trust target is a dotted DNS namespace candidate. Current-phase evidence confirmed an AD-integrated stub zone for that namespace.
 
 #### DNS zones relevant to Active Directory
 
@@ -268,8 +264,6 @@ The trust target is a dotted DNS namespace candidate. Current-phase evidence con
 | Devolution level | 0 | 0 |
 
 ### DNS server configuration
-
-The DNS Server configuration queries returned settings for both domain controllers, supporting their identification as DNS servers. The server settings reported `ListeningIPAddress` and `AllIPAddress` as identical on each server; the table uses `All IP addresses` as specified by the runbook.
 
 | Property | TT-DC12 | TT-DC13 |
 | --- | --- | --- |
@@ -316,8 +310,6 @@ The returned root hints were identical on both domain controllers:
 | k.root-servers.net. | 193.0.14.129 | A | TT-DC12, TT-DC13 |
 | l.root-servers.net. | 199.7.83.42 | A | TT-DC12, TT-DC13 |
 | m.root-servers.net. | 202.12.27.33 | A | TT-DC12, TT-DC13 |
-
-Root hints are configured fallback data; this collection does not establish that they are used for any particular query. Packet and query diagnostic flags were all `False`; file logging was enabled, with no log file path returned.
 
 ### DNS zone configuration
 
@@ -401,8 +393,6 @@ Root hints are configured fallback data; this collection does not establish that
 | SOA - minimum TTL | 1 hour |
 | DNS server configuration sources | TT-DC12, TT-DC13 |
 
-Both primary zones returned successful delegation queries with no delegation objects. Delegation is not applicable to the stub zone. SOA serials were `5403` for `_msdcs.corp.technologytoolbox.com`, `112201` for `corp.technologytoolbox.com`, and `31890` for `extranet.technologytoolbox.com` on both domain controllers. The SOA primary nameserver values returned by each domain controller are recorded separately above.
-
 ### DNS endpoint name and address reconciliation
 
 | DNS endpoint IP address | FQDN                                    | Status   |
@@ -412,8 +402,6 @@ Both primary zones returned successful delegation queries with no delegation obj
 | 10.1.30.2               | tt-dc12.corp.technologytoolbox.com      | Verified |
 | 10.1.30.3               | tt-dc13.corp.technologytoolbox.com      | Verified |
 | 192.168.10.1            | fw01.corp.techtoolbox.us                | Verified |
-
-These are DNS-record-based candidate mappings; they do not verify host identity, interface configuration, or service health.
 
 ### AD locator records and domain controller address records
 
@@ -425,8 +413,6 @@ These are DNS-record-based candidate mappings; they do not verify host identity,
 | PDC LDAP | TT-DC12: 389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 | General, DC-specific, and site-specific Kerberos | TT-DC12: 88; TT-DC13: 88 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 | General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12: 3268; TT-DC13: 3268 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-
-All returned SRV records had priority `0`, weight `100`, and observed TTLs of 599-600 seconds. Site-specific records were returned using `Technology-Toolbox-HQ` as the site DNS label. The PDC LDAP record targeted TT-DC12, and both domain controllers were listed for global catalog records, consistent with the current domain controller inventory.
 
 #### Domain controller address records
 
@@ -453,7 +439,3 @@ The AAAA queries returned SOA records in the Authority section and no AAAA recor
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
 - **PowerShell module versions:** ActiveDirectory `1.0.1.0`, DnsClient `1.0.0.0`, DnsServer `2.0.0.0`
-- **Forest and domain covered:** TECHTOOLBOX, `corp.technologytoolbox.com`
-- **Trust and namespace evidence:** `Get-ADTrust` returned one inbound trust target, `extranet.technologytoolbox.com`. It was confirmed as an AD-integrated stub zone on both corp domain controllers. No unresolved trust target was returned.
-- **DNS query targets:** The Step 5 and Step 9 targets were `10.1.30.2`, `10.1.30.3`, `tt-dc12.corp.technologytoolbox.com`, `tt-dc13.corp.technologytoolbox.com`, `ext-dc12.extranet.technologytoolbox.com`, and `ext-dc13.extranet.technologytoolbox.com`. The resolver addresses were reported by domain controller DNS client settings; the corp domain controller targets were listed in NS responses and returned DNS Server configuration; the extranet targets appeared in NS responses and the stub-zone apex NS records. Endpoint reconciliation also queried `10.1.20.2`, `10.1.20.3`, and `192.168.10.1`, identified respectively as stub-zone master servers and configured forwarder. The query-target list is evidence-based and scoped to this collection, not an exhaustive inventory of all DNS services. DNS Server configuration for external trusted-forest targets was intentionally out of scope.
-- **Query outcomes and caveats:** Required queries completed without reported query failures or unrun steps. Some PTR queries returned DNS negative responses (`DNS name does not exist`); successful PTR responses returned no conflicting candidate names, and the endpoint mappings were forward-confirmed. AAAA queries returned no AAAA answer records, with SOA records in the Authority section. The `EnableRegistryBoot` applicability warning was returned for each DNS server settings query and was ignored as directed by the runbook. DNS responses do not establish service health.
