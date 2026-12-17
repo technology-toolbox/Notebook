@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-17T11:38:08-07:00
+modified: 2026-12-17T11:49:33-07:00
 ---
 
 ## Introduction
@@ -117,7 +117,7 @@ Import-Module ActiveDirectory
 Import-Module DnsServer
 Import-Module DnsClient
 
-Get-Module ActiveDirectory, DnsServer, DnsClient |
+Get-Module ActiveDirectory, DnsClient, DnsServer |
     Select-Object Name, Version |
     Format-List
 
@@ -1112,7 +1112,7 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
     - `**Runbook:** [[{{runbook title}}|{{runbook ID}}]], revision` `{{commit hash}}`
     - `**Executing account:**` `{{username or UPN}}`
     - `**Collection workstation:**` `{{workstation FQDN}}`
-    - `**PowerShell module versions:**` `{{module names and versions}}`
+    - `**PowerShell module versions:**` `{{module names and versions, sorted by module name}}`
     - Record only failed or unrun queries, sanitized errors, unresolved trust targets, discrepancies, and coverage limitations when present
 
 ## Validation

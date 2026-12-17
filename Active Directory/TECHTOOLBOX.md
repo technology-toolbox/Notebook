@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-17T10:16:36-07:00
+modified: 2026-12-17T11:49:33-07:00
 ---
 
 ## Forest profile
@@ -459,4 +459,4 @@ The local zone record query on TT-DC12 reported `ext-dc12.extranet.technologytoo
 - **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `125883a`
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
-- **PowerShell module versions:** ActiveDirectory `1.0.1.0`, DnsServer `2.0.0.0`, DnsClient `1.0.0.0`
+- **PowerShell module versions:** ActiveDirectory `1.0.1.0`, DnsClient `1.0.0.0`, DnsServer `2.0.0.0`
