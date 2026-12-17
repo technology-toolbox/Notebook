@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-17T11:49:33-07:00
+modified: 2026-12-17T12:18:48-07:00
 ---
 
 ## Introduction
@@ -147,20 +147,43 @@ Write-Output ""
 
 $DomainControllerTargets = foreach ($DomainName in $Forest.Domains) {
     $NameServerQuerySucceeded = $false
+    $NameServerResponse = @()
     $NameHosts = @()
 
     try {
-        $NameHosts = @(
+        # Intentionally omit -Server and use the workstation-selected resolver
+        # to bootstrap discovery of DNS query targets for this forest.
+        $NameServerResponse = @(
             Resolve-DnsName -Name $DomainName -Type NS -DnsOnly -NoHostsFile `
-                -ErrorAction Stop |
-                Where-Object Section -eq 'Answer' |
+                -ErrorAction Stop
+        )
+        $NameServerQuerySucceeded = $true
+
+        $NameHosts = @(
+            $NameServerResponse |
+                Where-Object { $_.Section -eq 'Answer' -and $_.Type -eq 'NS' } |
                 Sort-Object NameHost |
                 Select-Object -ExpandProperty NameHost
         )
-        $NameServerQuerySucceeded = $true
+
+        if ($NameHosts.Count -eq 0) {
+            $NameServerAuthoritySoa = @(
+                $NameServerResponse |
+                    Where-Object {
+                        $_.Section -eq 'Authority' -and $_.Type -eq 'SOA'
+                    }
+            )
+
+            if ($NameServerAuthoritySoa.Count -gt 0) {
+                Write-Warning "DNS negative response for the NS query for $DomainName."
+            }
+            else {
+                Write-Warning "DNS response without an NS answer for $DomainName."
+            }
+        }
     }
     catch {
-        Write-Warning "Unable to query NS records for $DomainName"
+        Write-Warning "Error returned for the NS query for $DomainName; inspect the error to classify it as a DNS negative response or query failure."
         Write-Warning $_.Exception.Message
     }
 
@@ -351,19 +374,60 @@ foreach ($DnsQueryTarget in $DnsSeedQueryTargets) {
         Write-Output "Zone: $ZoneName"
         Write-Output ("-" * 80)
 
-        Write-Output "NS query for $ZoneName using ${DnsQueryTarget}:"
-        Resolve-DnsName -Name $ZoneName -Type NS -Server $DnsQueryTarget `
-            -DnsOnly -NoHostsFile |
-            Where-Object { $_.Section -eq 'Answer' } |
-            Select-Object NameHost |
-            Format-List
+        foreach ($QueryType in @('NS', 'SOA')) {
+            Write-Output "$QueryType query for $ZoneName using ${DnsQueryTarget}:"
+            $DnsResponse = @()
+            $FailureDetails = $null
+            $QueryFailed = $false
 
-        Write-Output "SOA query for $ZoneName using ${DnsQueryTarget}:"
-        Resolve-DnsName -Name $ZoneName -Type SOA -Server $DnsQueryTarget `
-            -DnsOnly -NoHostsFile |
-            Where-Object { $_.Section -eq 'Answer' } |
-            Select-Object PrimaryServer, SerialNumber |
-            Format-List
+            try {
+                $DnsResponse = @(
+                    Resolve-DnsName -Name $ZoneName -Type $QueryType `
+                        -Server $DnsQueryTarget -DnsOnly -NoHostsFile `
+                        -ErrorAction Stop
+                )
+            }
+            catch {
+                $QueryFailed = $true
+                $FailureDetails = $_.Exception.Message
+            }
+
+            $AnswerRecords = @(
+                $DnsResponse |
+                    Where-Object {
+                        $_.Section -eq 'Answer' -and $_.Type -eq $QueryType
+                    }
+            )
+            $AuthoritySoa = @(
+                $DnsResponse |
+                    Where-Object {
+                        $_.Section -eq 'Authority' -and $_.Type -eq 'SOA'
+                    }
+            )
+
+            if ($QueryFailed) {
+                Write-Output "Query error; inspect the error details to distinguish a DNS negative response from a query failure."
+                Write-Output $FailureDetails
+            }
+            elseif ($AnswerRecords.Count -gt 0) {
+                Write-Output "Requested-type answer returned:"
+
+                if ($QueryType -eq 'NS') {
+                    $AnswerRecords | Select-Object NameHost | Format-List
+                }
+                else {
+                    $AnswerRecords |
+                        Select-Object PrimaryServer, SerialNumber |
+                        Format-List
+                }
+            }
+            elseif ($AuthoritySoa.Count -gt 0) {
+                Write-Output "DNS negative response; no $QueryType answer returned."
+            }
+            else {
+                Write-Output "DNS response; no $QueryType answer returned."
+            }
+        }
     }
 }
 ```
@@ -682,86 +746,6 @@ if ($DnsEndpointQueryTargets.Count -eq 0) {
     Write-Warning "No DNS query targets or candidate endpoint IP addresses are available for endpoint queries."
 }
 
-function Invoke-DnsEndpointQuery {
-    param(
-        [Parameter(Mandatory)]
-        [string]$QueryName,
-
-        [Parameter(Mandatory)]
-        [ValidateSet('A', 'AAAA', 'PTR')]
-        [string]$QueryType,
-
-        [Parameter(Mandatory)]
-        [string]$DnsQueryTarget
-    )
-
-    try {
-        $Records = @(
-            Resolve-DnsName -Name $QueryName -Type $QueryType `
-                -Server $DnsQueryTarget -DnsOnly -NoHostsFile -ErrorAction Stop
-        )
-
-        $AnswerRecords = @(
-            $Records |
-                Where-Object {
-                    $_.Section -eq 'Answer' -and $_.Type -eq $QueryType
-                }
-        )
-
-        $AnswerValues = @(
-            foreach ($Record in $AnswerRecords) {
-                if ($QueryType -eq 'A' -and $Record.IPAddress) {
-                    $Record.IPAddress
-                }
-                elseif ($QueryType -eq 'AAAA' -and $Record.IP6Address) {
-                    $Record.IP6Address
-                }
-                elseif ($QueryType -eq 'PTR' -and $Record.NameHost) {
-                    $Record.NameHost.TrimEnd('.')
-                }
-            }
-        ) | Sort-Object -Unique
-
-        [pscustomobject]@{
-            QueryName = $QueryName
-            QueryType = $QueryType
-            DNSQueryTarget = $DnsQueryTarget
-            Outcome = if ($AnswerValues.Count -gt 0) {
-                'DNS response; requested-type answer returned'
-            }
-            else {
-                'DNS response; no requested-type answer returned'
-            }
-            AnswerValues = $AnswerValues
-            Error = $null
-        }
-    }
-    catch {
-        [pscustomobject]@{
-            QueryName = $QueryName
-            QueryType = $QueryType
-            DNSQueryTarget = $DnsQueryTarget
-            Outcome = 'Error returned; classify as DNS negative response or query failure'
-            AnswerValues = @()
-            Error = $_.Exception.Message
-        }
-    }
-}
-
-$DnsEndpointQueryResults = @()
-
-# Query known endpoint names for both address families.
-foreach ($EndpointFqdn in $DnsEndpointCandidateFqdns) {
-    foreach ($RecordType in @('A', 'AAAA')) {
-        foreach ($DnsQueryTarget in $DnsEndpointQueryTargets) {
-            $DnsEndpointQueryResults += Invoke-DnsEndpointQuery `
-                -QueryName $EndpointFqdn -QueryType $RecordType `
-                -DnsQueryTarget $DnsQueryTarget
-        }
-    }
-}
-
-# Discover names for endpoint addresses that do not already have a known name.
 $KnownEndpointCandidateAddresses = @(
     $DnsEndpointCandidates |
         Where-Object {
@@ -784,38 +768,139 @@ $UnmatchedEndpointCandidateAddresses = @(
         Where-Object { $_ -notin $KnownEndpointCandidateAddresses }
 )
 
-$PtrQueryResults = @(
+$DnsEndpointQueryBatch = @(
+    foreach ($EndpointFqdn in $DnsEndpointCandidateFqdns) {
+        foreach ($RecordType in @('A', 'AAAA')) {
+            foreach ($DnsQueryTarget in $DnsEndpointQueryTargets) {
+                [pscustomobject]@{
+                    QueryName = $EndpointFqdn
+                    QueryType = $RecordType
+                    DNSQueryTarget = $DnsQueryTarget
+                }
+            }
+        }
+    }
+
     foreach ($EndpointAddress in $UnmatchedEndpointCandidateAddresses) {
         foreach ($DnsQueryTarget in $DnsEndpointQueryTargets) {
-            Invoke-DnsEndpointQuery -QueryName $EndpointAddress `
-                -QueryType PTR -DnsQueryTarget $DnsQueryTarget
+            [pscustomobject]@{
+                QueryName = $EndpointAddress
+                QueryType = 'PTR'
+                DNSQueryTarget = $DnsQueryTarget
+            }
         }
     }
 )
-$DnsEndpointQueryResults += $PtrQueryResults
+$DnsEndpointQueryResults = @()
+$PtrCandidatesAdded = $false
 
-$PtrCandidateFqdns = @(
-    $PtrQueryResults |
-        Where-Object {
-            $_.Outcome -eq 'DNS response; requested-type answer returned' -and
-            $_.AnswerValues.Count -gt 0
-        } |
-        ForEach-Object { $_.AnswerValues }
-) | Sort-Object -Unique
+while ($DnsEndpointQueryBatch.Count -gt 0) {
+    $CurrentQueryBatch = @($DnsEndpointQueryBatch)
+    $DnsEndpointQueryBatch = @()
 
-# Forward-confirm PTR candidates that were not already queried as known names.
-$UnqueriedPtrCandidateFqdns = @(
-    $PtrCandidateFqdns |
-        Where-Object { $_ -notin $DnsEndpointCandidateFqdns }
-)
+    foreach ($Query in $CurrentQueryBatch) {
+        $DnsResponse = @()
+        $FailureDetails = $null
+        $QueryFailed = $false
 
-foreach ($EndpointFqdn in $UnqueriedPtrCandidateFqdns) {
-    foreach ($RecordType in @('A', 'AAAA')) {
-        foreach ($DnsQueryTarget in $DnsEndpointQueryTargets) {
-            $DnsEndpointQueryResults += Invoke-DnsEndpointQuery `
-                -QueryName $EndpointFqdn -QueryType $RecordType `
-                -DnsQueryTarget $DnsQueryTarget
+        try {
+            $DnsResponse = @(
+                Resolve-DnsName -Name $Query.QueryName -Type $Query.QueryType `
+                    -Server $Query.DNSQueryTarget -DnsOnly -NoHostsFile `
+                    -ErrorAction Stop
+            )
         }
+        catch {
+            $QueryFailed = $true
+            $FailureDetails = $_.Exception.Message
+        }
+
+        $AnswerRecords = @(
+            $DnsResponse |
+                Where-Object {
+                    $_.Section -eq 'Answer' -and $_.Type -eq $Query.QueryType
+                }
+        )
+        $AnswerValues = @(
+            foreach ($Record in $AnswerRecords) {
+                switch ($Query.QueryType) {
+                    'A' {
+                        if ($Record.IPAddress) {
+                            $Record.IPAddress
+                        }
+                    }
+                    'AAAA' {
+                        if ($Record.IP6Address) {
+                            $Record.IP6Address
+                        }
+                    }
+                    'PTR' {
+                        if ($Record.NameHost) {
+                            $Record.NameHost.TrimEnd('.')
+                        }
+                    }
+                }
+            }
+        ) | Sort-Object -Unique
+        $AuthoritySoa = @(
+            $DnsResponse |
+                Where-Object {
+                    $_.Section -eq 'Authority' -and $_.Type -eq 'SOA'
+                }
+        )
+
+        $Outcome = if ($QueryFailed) {
+            'Error returned; inspect FailureDetails to classify as DNS negative response or query failure'
+        }
+        elseif ($AnswerValues.Count -gt 0) {
+            'Requested-type answer returned'
+        }
+        elseif ($AuthoritySoa.Count -gt 0) {
+            'DNS negative response; no requested-type answer returned'
+        }
+        else {
+            'DNS response; no requested-type answer returned'
+        }
+
+        $DnsEndpointQueryResults += [pscustomobject]@{
+            QueryName = $Query.QueryName
+            QueryType = $Query.QueryType
+            DNSQueryTarget = $Query.DNSQueryTarget
+            Outcome = $Outcome
+            AnswerValues = $AnswerValues
+            FailureDetails = $FailureDetails
+        }
+    }
+
+    if (-not $PtrCandidatesAdded) {
+        $PtrCandidatesAdded = $true
+        $PtrCandidateFqdns = @(
+            $DnsEndpointQueryResults |
+                Where-Object {
+                    $_.QueryType -eq 'PTR' -and
+                    $_.Outcome -eq 'Requested-type answer returned'
+                } |
+                ForEach-Object { $_.AnswerValues }
+        ) | Sort-Object -Unique
+
+        $UnqueriedPtrCandidateFqdns = @(
+            $PtrCandidateFqdns |
+                Where-Object { $_ -notin $DnsEndpointCandidateFqdns }
+        )
+
+        $DnsEndpointQueryBatch = @(
+            foreach ($EndpointFqdn in $UnqueriedPtrCandidateFqdns) {
+                foreach ($RecordType in @('A', 'AAAA')) {
+                    foreach ($DnsQueryTarget in $DnsEndpointQueryTargets) {
+                        [pscustomobject]@{
+                            QueryName = $EndpointFqdn
+                            QueryType = $RecordType
+                            DNSQueryTarget = $DnsQueryTarget
+                        }
+                    }
+                }
+            }
+        )
     }
 }
 
@@ -824,7 +909,7 @@ $DnsEndpointQueryResults |
     Format-List
 ```
 
-The query-target list includes the DNS query targets from Step 5 and each non-loopback candidate endpoint IP itself. `DNSQueryTarget` always identifies the attempted destination; it is not a responder label. `DNS response; requested-type answer returned` and `DNS response; no requested-type answer returned` indicate that `Resolve-DnsName` completed without an error. For `Error returned`, inspect the error and record whether it represents a DNS negative response or a query failure; classify it as a responder only when a DNS response was received. Record query failures as coverage limitations. Queries not run are not responders and must be recorded separately.
+The query-target list includes the DNS query targets from Step 5 and each non-loopback candidate endpoint IP itself. Each result retains the query name, type, target, requested-type answer values, and any failure details needed for Step 8 reconciliation. `DNSQueryTarget` always identifies the attempted destination; it is not a responder label. Only records in the `Answer` section with the requested type contribute to `AnswerValues`. An Authority-section SOA identifies a DNS negative response when `Resolve-DnsName` returns that response; when the command returns an error, inspect `FailureDetails` and record whether the error represents a DNS negative response or a query failure. Record query failures as coverage limitations. Queries not run are not responders and must be recorded separately.
 
 Review each candidate mapping across DNS responses for its FQDN and address family. A forward mapping is verified when at least one A or AAAA answer contains the candidate IP and no other successful, non-empty response for that FQDN and record type excludes it. A DNS response with no requested-type answer from another responder does not invalidate the matching answer. Also compare candidate FQDNs for each endpoint IP: if successful PTR responses for the same IP return different FQDNs, the IP-to-FQDN mapping is unverified and is a discrepancy, even when each candidate FQDN forward-confirms to that IP. Do not select a canonical name or present either candidate as the verified IP-to-name mapping. Missing PTR data alone does not invalidate a forward-confirmed mapping when there are no conflicting PTR candidates. Leave other mappings unknown rather than infer them. DNS record associations do not verify a host's actual interface configuration or service health.
 
@@ -880,109 +965,146 @@ foreach ($SiteLabel in $SiteDnsLabels) {
 
 $LocatorNames = $LocatorNames | Sort-Object -Unique
 
-function Invoke-DnsRecordQuery {
-    param(
-        [Parameter(Mandatory)]
-        [string]$Name,
-
-        [Parameter(Mandatory)]
-        [ValidateSet('SRV', 'A', 'AAAA', 'CNAME')]
-        [string]$Type,
-
-        [Parameter(Mandatory)]
-        [string]$DnsQueryTarget
-    )
-
-    try {
-        $Records = @(
-            Resolve-DnsName -Name $Name -Type $Type -Server $DnsQueryTarget `
-                -DnsOnly -NoHostsFile -ErrorAction Stop
-        )
-    }
-    catch {
-        Write-Warning "Error returned for $Type query $Name using $DnsQueryTarget. Classify as a DNS negative response or query failure. $($_.Exception.Message)"
-        return
-    }
-
-    $AnswerRecords = @(
-        $Records |
-            Where-Object { $_.Section -eq 'Answer' -and $_.Type -eq $Type }
-    )
-
-    if ($AnswerRecords.Count -gt 0) {
-        $AnswerProperties = @{
-            SRV = @('NameTarget', 'Priority', 'Weight', 'Port')
-            A = @('IPAddress')
-            AAAA = @('IP6Address')
-            CNAME = @('NameHost')
+$DnsRecordQueries = @(
+    foreach ($DnsQueryTarget in $DnsQueryTargets) {
+        foreach ($RecordName in $LocatorNames) {
+            [pscustomobject]@{
+                QueryName = $RecordName
+                QueryType = 'SRV'
+                DNSQueryTarget = $DnsQueryTarget
+                NotRunReason = $null
+            }
         }
 
-        $AnswerRecords |
-            Select-Object -Property $AnswerProperties[$Type] |
-            Format-List
-        return
+        foreach ($DC in $DomainControllerTargets) {
+            if ([string]::IsNullOrWhiteSpace($DC.HostName)) {
+                foreach ($RecordType in @('A', 'AAAA')) {
+                    [pscustomobject]@{
+                        QueryName = $null
+                        QueryType = $RecordType
+                        DNSQueryTarget = $DnsQueryTarget
+                        NotRunReason = "Unknown DNS host name for domain controller in $($DC.Domain)"
+                    }
+                }
+                continue
+            }
+
+            foreach ($RecordType in @('A', 'AAAA')) {
+                [pscustomobject]@{
+                    QueryName = $DC.HostName
+                    QueryType = $RecordType
+                    DNSQueryTarget = $DnsQueryTarget
+                    NotRunReason = $null
+                }
+            }
+
+            if (-not [string]::IsNullOrWhiteSpace($DC.DsaGuid)) {
+                [pscustomobject]@{
+                    QueryName = "$($DC.DsaGuid)._msdcs.$ForestRoot"
+                    QueryType = 'CNAME'
+                    DNSQueryTarget = $DnsQueryTarget
+                    NotRunReason = $null
+                }
+            }
+        }
     }
+)
 
-    $AuthoritySoa = @(
-        $Records |
-            Where-Object { $_.Section -eq 'Authority' -and $_.Type -eq 'SOA' }
-    )
-
-    if ($AuthoritySoa.Count -gt 0) {
-        Write-Output "DNS negative response; no $Type answer records returned."
-    }
-    else {
-        Write-Output "DNS response; no $Type answer records returned."
-    }
-}
-
-foreach ($DnsQueryTarget in $DnsQueryTargets) {
-    Write-Output "DNS query target: $DnsQueryTarget"
-    Write-Output ("=" * 80)
-
-    foreach ($RecordName in $LocatorNames) {
-        Write-Output "SRV query: $RecordName using $DnsQueryTarget"
-        Invoke-DnsRecordQuery -Name $RecordName -Type SRV `
-            -DnsQueryTarget $DnsQueryTarget
-    }
-}
-```
-
-Review SRV targets and ports against the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. Compare priority and weight when needed to identify conflicting successful responses; they are not routine note fields. TTL is not required for the summary tables. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current domain controller inventory. Record a DNS responder only when a DNS response was received. Distinguish a successful response with no requested-type answer, a DNS negative response, a query failure, and a query that was not run.
-
-Query A and AAAA records only for the domain controllers identified in Step 3, using the same DNS query targets. The queries must not enumerate all A or AAAA records in a zone.
-
-```powershell
-# READ-ONLY
-foreach ($DnsQueryTarget in $DnsQueryTargets) {
-    Write-Output "DNS query target: $DnsQueryTarget"
-    Write-Output ("=" * 80)
-
-    foreach ($DC in $DomainControllerTargets) {
-        if ([string]::IsNullOrWhiteSpace($DC.HostName)) {
-            Write-Output "Unknown DNS host name for domain controller in $($DC.Domain)"
+$DnsRecordQueryResults = @(
+    foreach ($Query in $DnsRecordQueries) {
+        if ($Query.NotRunReason) {
+            [pscustomobject]@{
+                QueryName = '(unknown)'
+                QueryType = $Query.QueryType
+                DNSQueryTarget = $Query.DNSQueryTarget
+                Outcome = 'Not run'
+                AnswerValues = @()
+                FailureDetails = $Query.NotRunReason
+            }
             continue
         }
 
-        Write-Output "IPv4 address (A) query using ${DnsQueryTarget}: $($DC.HostName)"
-        Invoke-DnsRecordQuery -Name $DC.HostName -Type A `
-            -DnsQueryTarget $DnsQueryTarget
+        $DnsResponse = @()
+        $FailureDetails = $null
+        $QueryFailed = $false
 
-        Write-Output "IPv6 address (AAAA) query using ${DnsQueryTarget}: $($DC.HostName)"
-        Invoke-DnsRecordQuery -Name $DC.HostName -Type AAAA `
-            -DnsQueryTarget $DnsQueryTarget
+        try {
+            $DnsResponse = @(
+                Resolve-DnsName -Name $Query.QueryName -Type $Query.QueryType `
+                    -Server $Query.DNSQueryTarget -DnsOnly -NoHostsFile `
+                    -ErrorAction Stop
+            )
+        }
+        catch {
+            $QueryFailed = $true
+            $FailureDetails = $_.Exception.Message
+        }
 
-        if (-not [string]::IsNullOrWhiteSpace($DC.DsaGuid)) {
-            $DsaCname = "$($DC.DsaGuid)._msdcs.$ForestRoot"
-            Write-Output "DSA GUID CNAME query using ${DnsQueryTarget}: $DsaCname"
-            Invoke-DnsRecordQuery -Name $DsaCname -Type CNAME `
-                -DnsQueryTarget $DnsQueryTarget
+        $AnswerRecords = @(
+            $DnsResponse |
+                Where-Object {
+                    $_.Section -eq 'Answer' -and $_.Type -eq $Query.QueryType
+                }
+        )
+        $AnswerValues = @(
+            foreach ($Record in $AnswerRecords) {
+                switch ($Query.QueryType) {
+                    'SRV' {
+                        "$($Record.NameTarget) (priority $($Record.Priority), weight $($Record.Weight), port $($Record.Port))"
+                    }
+                    'A' {
+                        $Record.IPAddress
+                    }
+                    'AAAA' {
+                        $Record.IP6Address
+                    }
+                    'CNAME' {
+                        $Record.NameHost
+                    }
+                }
+            }
+        )
+        $AuthoritySoa = @(
+            $DnsResponse |
+                Where-Object {
+                    $_.Section -eq 'Authority' -and $_.Type -eq 'SOA'
+                }
+        )
+
+        $Outcome = if ($QueryFailed) {
+            'Error returned; inspect FailureDetails to classify as DNS negative response or query failure'
+        }
+        elseif ($AnswerValues.Count -gt 0) {
+            'Requested-type answer returned'
+        }
+        elseif ($AuthoritySoa.Count -gt 0) {
+            'DNS negative response; no requested-type answer returned'
+        }
+        else {
+            'DNS response; no requested-type answer returned'
+        }
+
+        [pscustomobject]@{
+            QueryName = $Query.QueryName
+            QueryType = $Query.QueryType
+            DNSQueryTarget = $Query.DNSQueryTarget
+            Outcome = $Outcome
+            AnswerValues = $AnswerValues
+            FailureDetails = $FailureDetails
         }
     }
-}
+)
+
+$DnsRecordQueryResults |
+    Sort-Object QueryName, QueryType, DNSQueryTarget |
+    Format-List
 ```
 
-Record returned DC host addresses and DSA GUID CNAME targets where present. For each result, identify a DNS responder only when the query returned a DNS response; keep the DNS query target distinct from a responder when the query failed or was not run. A successful response with no A, AAAA, or CNAME answer is distinct from a query failure or an unrun query. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
+This step queries A and AAAA records only for the domain controllers identified in Step 3, plus DSA GUID CNAME records when the GUID is known; it does not enumerate all A or AAAA records in a zone. Each result includes its query name, type, target, outcome, requested-type answer values, and any failure or not-run details. Only records in the `Answer` section with the requested type are presented as answers. An Authority-section SOA identifies a DNS negative response when `Resolve-DnsName` returns that response; when the command returns an error, inspect `FailureDetails` and record whether it represents a DNS negative response or a query failure.
+
+Review SRV targets and ports against the current-phase domain controller inventory to interpret whether a returned target is expected to provide LDAP, Kerberos, PDC, or global-catalog service. Compare priority and weight when needed to identify conflicting successful responses; they are not routine note fields. TTL is not required for the summary tables. A missing site-specific global-catalog record is not by itself a failure if the site has no global catalog; verify against the current domain controller inventory. Record a DNS responder only when a DNS response was received. Queries not run are not responders and must be recorded separately.
+
+Record returned DC host addresses and DSA GUID CNAME targets where present. Keep the DNS query target distinct from a responder when the query failed or was not run. A successful response with no A, AAAA, or CNAME answer is distinct from a query failure or an unrun query. If an SRV response references a target not listed in the current-phase domain controller inventory, record the discrepancy and verify it before documenting an interpretation. These queries test DNS responses only; they do not test whether the advertised services are reachable or healthy.
 
 ### 10. Review and document this forest before continuing
 
