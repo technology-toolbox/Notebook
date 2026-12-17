@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-16T12:03:08-07:00
+modified: 2026-12-17T10:16:36-07:00
 ---
 
 ## Forest profile
@@ -286,36 +286,51 @@ TECHTOOLBOX has 1 trust relationship:
 | Load zone data on startup | From Active Directory and registry (3) | From Active Directory and registry (3) |
 | Enable automatic scavenging of stale records | No | No |
 | Scavenging period | 0 seconds | 0 seconds |
+| Scavenging no-refresh interval | 7 days | 7 days |
+| Scavenging refresh interval | 7 days | 7 days |
 | Log packets for debugging | No | No |
+| Packet direction - Outgoing | No | No |
+| Packet direction - Incoming | No | No |
+| Transport protocol - UDP | No | No |
+| Transport protocol - TCP | No | No |
+| Packet contents - Queries/Transfers | No | No |
+| Packet contents - Updates | No | No |
+| Packet contents - Notifications | No | No |
+| Packet type - Request | No | No |
+| Packet type - Response | No | No |
+| Log unmatched incoming response packets | No | No |
+| Details | No | No |
+| Filter packets by IP address | No | No |
+| Filter | (none) | (none) |
 | Event logging | All events (4) | All events (4) |
 | Enable IPv6 | Yes | Yes |
 | Directory partitions enabled | Yes | Yes |
 | Log file path | (blank) | (blank) |
 | Maximum log file size | 500000000 bytes | 500000000 bytes |
 
-The returned root hints were identical on both domain controllers:
+#### Root hints
 
 | Root server | Address returned | Record type | DNS server configuration sources |
 | --- | --- | --- | --- |
-| a.root-servers.net. | 2001:503:ba3e::2:30 | AAAA | TT-DC12, TT-DC13 |
-| b.root-servers.net. | 2001:500:84::b | AAAA | TT-DC12, TT-DC13 |
-| c.root-servers.net. | 192.33.4.12 | A | TT-DC12, TT-DC13 |
-| d.root-servers.net. | 199.7.91.13 | A | TT-DC12, TT-DC13 |
-| e.root-servers.net. | 192.203.230.10 | A | TT-DC12, TT-DC13 |
-| f.root-servers.net. | 192.5.5.241 | A | TT-DC12, TT-DC13 |
-| g.root-servers.net. | 192.112.36.4 | A | TT-DC12, TT-DC13 |
-| h.root-servers.net. | 128.63.2.53 | A | TT-DC12, TT-DC13 |
-| i.root-servers.net. | 192.36.148.17 | A | TT-DC12, TT-DC13 |
-| j.root-servers.net. | 192.58.128.30 | A | TT-DC12, TT-DC13 |
-| k.root-servers.net. | 193.0.14.129 | A | TT-DC12, TT-DC13 |
-| l.root-servers.net. | 199.7.83.42 | A | TT-DC12, TT-DC13 |
-| m.root-servers.net. | 202.12.27.33 | A | TT-DC12, TT-DC13 |
+| a.root-servers.net | 2001:503:ba3e::2:30 | AAAA | TT-DC12, TT-DC13 |
+| b.root-servers.net | 2001:500:84::b | AAAA | TT-DC12, TT-DC13 |
+| c.root-servers.net | 192.33.4.12 | A | TT-DC12, TT-DC13 |
+| d.root-servers.net | 199.7.91.13 | A | TT-DC12, TT-DC13 |
+| e.root-servers.net | 192.203.230.10 | A | TT-DC12, TT-DC13 |
+| f.root-servers.net | 192.5.5.241 | A | TT-DC12, TT-DC13 |
+| g.root-servers.net | 192.112.36.4 | A | TT-DC12, TT-DC13 |
+| h.root-servers.net | 128.63.2.53 | A | TT-DC12, TT-DC13 |
+| i.root-servers.net | 192.36.148.17 | A | TT-DC12, TT-DC13 |
+| j.root-servers.net | 192.58.128.30 | A | TT-DC12, TT-DC13 |
+| k.root-servers.net | 193.0.14.129 | A | TT-DC12, TT-DC13 |
+| l.root-servers.net | 199.7.83.42 | A | TT-DC12, TT-DC13 |
+| m.root-servers.net | 202.12.27.33 | A | TT-DC12, TT-DC13 |
 
 ### DNS zone configuration
 
 #### Name servers (zone apex NS records)
 
-| Zone | Name servers (NS set) | DNS server configuration sources |
+| Zone | Name servers | DNS server configuration sources |
 | --- | --- | --- |
 | \_msdcs.corp.technologytoolbox.com | tt-dc12.corp.technologytoolbox.com, tt-dc13.corp.technologytoolbox.com | TT-DC12, TT-DC13 |
 | corp.technologytoolbox.com | tt-dc12.corp.technologytoolbox.com, tt-dc13.corp.technologytoolbox.com | TT-DC12, TT-DC13 |
@@ -393,15 +408,19 @@ The returned root hints were identical on both domain controllers:
 | SOA - minimum TTL | 1 hour |
 | DNS server configuration sources | TT-DC12, TT-DC13 |
 
+The local zone record query on TT-DC12 reported `ext-dc12.extranet.technologytoolbox.com` as the SOA primary server, while SOA DNS queries using targets `10.1.30.2`, `10.1.30.3`, TT-DC12, and TT-DC13 returned `ext-dc13.extranet.technologytoolbox.com`. The local zone record query on TT-DC13 also reported `ext-dc13.extranet.technologytoolbox.com`. The cause of the differing TT-DC12 results was not established.
+
 ### DNS endpoint name and address reconciliation
 
-| DNS endpoint IP address | FQDN                                    | Status   |
-| ----------------------- | --------------------------------------- | -------- |
-| 10.1.20.2               | ext-dc12.extranet.technologytoolbox.com | Verified |
-| 10.1.20.3               | ext-dc13.extranet.technologytoolbox.com | Verified |
-| 10.1.30.2               | tt-dc12.corp.technologytoolbox.com      | Verified |
-| 10.1.30.3               | tt-dc13.corp.technologytoolbox.com      | Verified |
-| 192.168.10.1            | fw01.corp.techtoolbox.us                | Verified |
+| DNS endpoint IP address | FQDN | Status |
+| --- | --- | --- |
+| 10.1.20.2 | ext-dc12.extranet.technologytoolbox.com | Verified |
+| 10.1.20.3 | ext-dc13.extranet.technologytoolbox.com | Verified |
+| 10.1.30.2 | tt-dc12.corp.technologytoolbox.com | Verified |
+| 10.1.30.3 | tt-dc13.corp.technologytoolbox.com | Verified |
+| 192.168.10.1 | fw01.corp.techtoolbox.us | Verified |
+| fe80::67a3:b488:c47d:1cdc | tt-dc12.corp.technologytoolbox.com | Unverified |
+| fe80::bae9:2d19:b35c:ed2a | tt-dc13.corp.technologytoolbox.com | Unverified |
 
 ### AD locator records and domain controller address records
 
@@ -409,33 +428,31 @@ The returned root hints were identical on both domain controllers:
 
 | Locator records | Targets and ports | DNS responders |
 | --- | --- | --- |
-| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12: 389; TT-DC13: 389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| PDC LDAP | TT-DC12: 389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| General, DC-specific, and site-specific Kerberos | TT-DC12: 88; TT-DC13: 88 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12: 3268; TT-DC13: 3268 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | tt-dc12.corp.technologytoolbox.com:389, tt-dc13.corp.technologytoolbox.com:389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| PDC LDAP | tt-dc12.corp.technologytoolbox.com:389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| General, DC-specific, and site-specific Kerberos | tt-dc12.corp.technologytoolbox.com:88, tt-dc13.corp.technologytoolbox.com:88 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| General and site-specific global catalog; general and site-specific LDAP global catalog | tt-dc12.corp.technologytoolbox.com:3268, tt-dc13.corp.technologytoolbox.com:3268 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 
 #### Domain controller address records
 
 | Domain controller | Record type | Addresses returned | DNS responders |
 | --- | --- | --- | --- |
 | TT-DC12 | A | 10.1.30.2 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| TT-DC12 | AAAA | No records returned | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| TT-DC12 | AAAA | No records returned (DNS negative response) | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 | TT-DC13 | A | 10.1.30.3 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| TT-DC13 | AAAA | No records returned | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-
-The AAAA queries returned SOA records in the Authority section and no AAAA records in the Answer section.
+| TT-DC13 | AAAA | No records returned (DNS negative response) | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 
 #### Directory System Agent (DSA) records
 
 | Domain controller | DSA GUID | CNAME target | DNS responders |
 | --- | --- | --- | --- |
-| TT-DC12 | 9cf57757-9870-4b73-8568-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 | TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
 
 ### Phase 3 collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-16T11:42:48-07:00`
-- **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `9bf1389`
+- **Collection timestamp recorded at start:** `2026-12-17T10:08:27-07:00`
+- **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `125883a`
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
-- **PowerShell module versions:** ActiveDirectory `1.0.1.0`, DnsClient `1.0.0.0`, DnsServer `2.0.0.0`
+- **PowerShell module versions:** ActiveDirectory `1.0.1.0`, DnsServer `2.0.0.0`, DnsClient `1.0.0.0`
