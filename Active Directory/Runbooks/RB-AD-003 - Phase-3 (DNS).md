@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-17T08:42:34-07:00
+modified: 2026-12-17T11:38:08-07:00
 ---
 
 ## Introduction
@@ -1097,6 +1097,7 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
     - Summary table
       - Columns: `Locator records`, `Targets and ports`, `DNS responders`; add DNS server short host name to `DNS responders` to indicate which responders returned the records
       - Rows: `General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP`, `PDC LDAP`, `General, DC-specific, and site-specific Kerberos`, `General and site-specific global catalog; general and site-specific LDAP global catalog`
+      - For `Targets and ports`, compare each returned SRV target FQDN case-insensitively with the domain controller FQDNs in the current forest inventory. When it matches, display that inventory entry's short `Host` value. When it does not match, retain the returned FQDN and record the discrepancy for verification; do not strip suffixes blindly. Sort target-and-port entries alphabetically by displayed host name.
   - `Domain controller address records`
     - Summary table
       - Columns: `Domain controller`, `Record type`, `Addresses returned`, `DNS responders`

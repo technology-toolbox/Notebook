@@ -428,10 +428,14 @@ The local zone record query on TT-DC12 reported `ext-dc12.extranet.technologytoo
 
 | Locator records | Targets and ports | DNS responders |
 | --- | --- | --- |
-| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | tt-dc12.corp.technologytoolbox.com:389, tt-dc13.corp.technologytoolbox.com:389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| PDC LDAP | tt-dc12.corp.technologytoolbox.com:389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| General, DC-specific, and site-specific Kerberos | tt-dc12.corp.technologytoolbox.com:88, tt-dc13.corp.technologytoolbox.com:88 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| General and site-specific global catalog; general and site-specific LDAP global catalog | tt-dc12.corp.technologytoolbox.com:3268, tt-dc13.corp.technologytoolbox.com:3268 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12:389, TT-DC13:389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| PDC LDAP | TT-DC12:389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| General, DC-specific, and site-specific Kerberos | TT-DC12:88, TT-DC13:88 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12:3268, TT-DC13:3268 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+
+> **Note:**
+>
+> For readability, SRV targets are displayed using the matching short host name from the domain controller inventory instead of the full FQDN (unmatched targets retain their full FQDN).
 
 #### Domain controller address records
 
