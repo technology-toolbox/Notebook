@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-16T12:20:52-07:00
+modified: 2026-12-17T08:42:34-07:00
 ---
 
 ## Introduction
@@ -487,8 +487,8 @@ foreach ($DnsServer in $DomainControllersListedInNsResponse) {
     Get-DnsServerDiagnostics -ComputerName $DnsServer |
         Select-Object EventLogLevel, SendPackets, ReceivePackets, TcpPackets,
             UdpPackets, Queries, Answers, Notifications, Update,
-            QuestionTransactions, UnmatchedResponse, FullPackets, LogFilePath,
-            MaxMBFileSize |
+            QuestionTransactions, UnmatchedResponse, FullPackets,
+            FilterIPAddressList, LogFilePath, MaxMBFileSize |
         Format-List
 }
 ```
@@ -1040,7 +1040,7 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
 
     - Columns: `Property` followed by one column for each target whose DNS Server configuration query returned settings
     - A successful DNS Server configuration query supports identifying that target as a DNS server; an NS-response match alone does not
-    - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Scavenging no-refresh interval`, `Scavenging refresh interval`, `Log packets for debugging`, `Event logging`, `Enable IPv6`, `Directory partitions enabled`, `Log file path`, `Maximum log file size`
+    - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Scavenging no-refresh interval`, `Scavenging refresh interval`, `Log packets for debugging`, `Packet direction - Outgoing`, `Packet direction - Incoming`, `Transport protocol - UDP`, `Transport protocol - TCP`, `Packet contents - Queries/Transfers`, `Packet contents - Updates`, `Packet contents - Notifications`, `Packet type - Request`, `Packet type - Response`, `Log unmatched incoming response packets`, `Details`, `Filter packets by IP address`, `Filter`, `Event logging`, `Enable IPv6`, `Directory partitions enabled`, `Log file path`, `Maximum log file size`
     - Non-obvious mappings from row labels to Step 6 properties:
 
       - `Interfaces to listen on`: If the returned `ListeningIPAddress` and `AllIPAddress` values are identical, enter `All IP addresses`; otherwise, list the `ListeningIPAddress` values.
@@ -1058,7 +1058,15 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
       - `Event logging` is separate from packet and query diagnostic flags such as `SendPackets`, `ReceivePackets`, `TcpPackets`, `UdpPackets`, and `Queries`; do not use those flags to determine the event logging label.
       - `Name checking`: Populate from `NameCheckFlag`. Map `0` to `Strict RFC (ANSI)`, `1` to `Non RFC (ANSI)`, `2` to `Multibyte (UTF8)`, and `3` to `All names`. Include the returned number in parentheses, such as `Multibyte (UTF8) (2)`.
       - `Scavenging period`: `ScavengingInterval`, recorded with its unit, such as `1 day` or `0 seconds`.
-      - `Log packets for debugging`: Report `Yes` when any packet or query debug-logging flag returned by `Get-DnsServerDiagnostics` is `True` (`SendPackets`, `ReceivePackets`, `TcpPackets`, `UdpPackets`, `Queries`, `Answers`, `Notifications`, `Update`, `QuestionTransactions`, `UnmatchedResponse`, or `FullPackets`); otherwise, report `No`.
+      - `Packet direction - Outgoing` and `Packet direction - Incoming`: `SendPackets` and `ReceivePackets`, respectively.
+      - `Transport protocol - UDP` and `Transport protocol - TCP`: `UdpPackets` and `TcpPackets`, respectively.
+      - `Packet contents - Queries/Transfers`: use `Queries` for the combined console option; `Get-DnsServerDiagnostics` returns no separate transfer property.
+      - `Packet contents - Updates` and `Packet contents - Notifications`: `Update` and `Notifications`, respectively.
+      - `Packet type - Request` and `Packet type - Response`: `QuestionTransactions` and `Answers`, respectively.
+      - `Log packets for debugging`: This is active when any packet or query debug-logging flag returned by `Get-DnsServerDiagnostics` is true (`SendPackets`, `ReceivePackets`, `TcpPackets`, `UdpPackets`, `Queries`, `Answers`, `Notifications`, `Update`, `QuestionTransactions`, `UnmatchedResponse`, or `FullPackets`); otherwise, it is inactive.
+      - `Details`: `FullPackets`
+      - `Filter packets by IP address`: Filtering is active when `FilterIPAddressList` contains one or more addresses; otherwise, it is inactive.
+      - `Filter`: `FilterIPAddressList`
       - `Maximum log file size`: `MaxMBFileSize`, recorded in bytes, such as `500000000 bytes`
 
   - `Root hints`
@@ -1154,6 +1162,7 @@ If a query is blocked by connectivity, permissions, or another error, record the
 - [Get-DnsServerForwarder](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverforwarder?view=windowsserver2025-ps)
 - [Get-DnsServerCache](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsservercache?view=windowsserver2025-ps)
 - [Get-DnsServerDiagnostics](https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverdiagnostics?view=windowsserver2025-ps)
+- [Enable DNS Logging and Diagnostics in Windows Server](https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-logging-and-diagnostics)
 - [Dnscmd `/namecheckflag`](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dnscmd)
 - [Change the name-checking method used by the DNS server (Windows Server 2003)](<https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc779394(v=ws.10)>)
 - [Complying with Name Restrictions for Hosts and Domains (Windows 2000 Server)](<https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959336(v=technet.10)>)
