@@ -479,7 +479,8 @@ foreach ($DnsServer in $DomainControllersListedInNsResponse) {
 
     Write-Output "DNS server scavenging settings: $DnsServer"
     Get-DnsServerScavenging -ComputerName $DnsServer |
-        Select-Object ScavengingState, ScavengingInterval |
+        Select-Object ScavengingState, ScavengingInterval, NoRefreshInterval,
+            RefreshInterval |
         Format-List
 
     Write-Output "DNS server diagnostics settings: $DnsServer"
@@ -1039,7 +1040,7 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
 
     - Columns: `Property` followed by one column for each target whose DNS Server configuration query returned settings
     - A successful DNS Server configuration query supports identifying that target as a DNS server; an NS-response match alone does not
-    - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Log packets for debugging`, `Event logging`, `Enable IPv6`, `Directory partitions enabled`, `Log file path`, `Maximum log file size`
+    - Rows: `Interfaces to listen on`, `Forwarders`, `Number of seconds before forward queries time out`, `Use root hints if no forwarders are available`, `DNS recursion - Enabled`, `DNS recursion - Additional timeout`, `DNS recursion - Retry interval`, `DNS recursion - Timeout`, `DNS recursion - Secure response`, `Enable BIND secondaries`, `Fail on load if bad zone data`, `Enable round robin`, `Enable netmask ordering`, `Secure cache against pollution`, `Enable DNSSEC validation for remote responses`, `Name checking`, `Load zone data on startup`, `Enable automatic scavenging of stale records`, `Scavenging period`, `Scavenging no-refresh interval`, `Scavenging refresh interval`, `Log packets for debugging`, `Event logging`, `Enable IPv6`, `Directory partitions enabled`, `Log file path`, `Maximum log file size`
     - Non-obvious mappings from row labels to Step 6 properties:
 
       - `Interfaces to listen on`: If the returned `ListeningIPAddress` and `AllIPAddress` values are identical, enter `All IP addresses`; otherwise, list the `ListeningIPAddress` values.
