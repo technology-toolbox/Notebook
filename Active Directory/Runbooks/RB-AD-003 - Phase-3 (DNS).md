@@ -349,9 +349,13 @@ Use the DNS resolver addresses from Step 4 as initial DNS servers. Query the SOA
 >
 > For an IPv4 loopback DNS resolver address (i.e. 127.0.0.1) use the primary IPv4 address of the domain controller that reported it only when Step 4 establishes one unambiguous primary IPv4 address. For an IPv6 loopback DNS resolver address (i.e. ::1) use the primary IPv6 address of the domain controller that reported it only when Step 4 establishes one unambiguous primary IPv6 address. If either mapping is unknown or ambiguous, do not infer an address or query the loopback; record the limitation and mark affected coverage incomplete.
 
-Build the initial `$DnsServers` candidates from every resolver address reported in Step 4, retaining each address's reporting domain controller, interface, address family, and position in its `ServerAddresses` list. Use a verified FQDN for `Server` when available; otherwise use the known IP address. Set `Fqdn` to `$null` when it is unknown, and retain the known address in `IPAddress`. For a loopback candidate, use the verified primary IP address matching the loopback's address family as `IPAddress` and record the original loopback address in `Source`.
+Build the initial `$DnsServers` candidates from the DNS resolver addresses reported in Step 4. Before initializing the list, manually apply the duplicate and preference rules below and include only the retained candidates. For each candidate, use a verified FQDN for `Server` when available; otherwise use the known IP address. Set `Fqdn` to `$null` when it is unknown, and retain the known address in `IPAddress`. Set `Source` to the reporting domain controller, interface, address family, and resolver-list position for the retained candidate. For a loopback candidate, also record the original loopback address in `Source`. `Source` records how the candidate was first added and must not be changed after it is added.
 
-Keep `$DnsServers` unique throughout Step 5, including subsequent additions. Candidates are duplicates if their known IP addresses match (compare parsed values) or their known FQDNs match (case-insensitively, ignoring a trailing dot); ignore null or blank values when comparing. Prefer non-loopback candidates over loopback mappings. Among non-loopback candidates, prefer earlier resolver-list entries. Break ties by reporting controller FQDN (case-insensitive), interface index (numeric), address family (numeric), then resolver-list position. Keep only the preferred candidate, merge additional `Source` values into it, and sort the final list by FQDN then IP address.
+Keep `$DnsServers` unique throughout Steps 5 through 7. Candidates are duplicates if their known IP addresses match (compare parsed values) or their known FQDNs match (case-insensitively, ignoring a trailing dot); ignore null or blank values when comparing. For duplicate candidates from the initial resolver addresses, prefer non-loopback candidates over loopback mappings. Among non-loopback candidates, prefer earlier resolver-list entries. Break ties by reporting controller FQDN (case-insensitive), interface index (numeric), address family (numeric), then resolver-list position. Keep only the preferred candidate and set `Source` from that candidate; do not merge sources from discarded candidates.
+
+When adding candidates in Steps 5 through 7, compare each batch both with the existing `$DnsServers` list and within the batch. Append only unique candidates, with one object per candidate. Omit duplicates without changing any property of an existing candidate, including `Source`; do not maintain a separate list of corroborating sources. The corresponding DNS and configuration results remain the evidence for those observations. If the duplicate or preference rules do not resolve a case, do not guess; record the limitation and mark affected coverage incomplete.
+
+Manually order the initial candidates and each batch of new candidates by FQDN, then IP address. Do not reorder candidates already in `$DnsServers` when appending a new batch.
 
 When executing this runbook interactively, provide the `$DnsServers` initializer populated from the reviewed Step 4 results. Do not present an empty array or copy the illustrative sample values as ready-to-run data.
 
@@ -362,6 +366,9 @@ Write-Output "## DNS records and verification"
 Write-Output ""
 
 $DnsServers = @(
+    # Add one object per retained DNS server candidate from Step 4.
+    # Set Source from the retained candidate's resolver input; do not merge
+    # sources from resolver inputs discarded as duplicates.
     # Add DNS resolver addresses from Step 4. Map loopback addresses to
     # the domain controller that reported them. Use "Server" to specify the
     # value to use with `Resolve-DnsName -Server` -- using a server name
@@ -406,26 +413,28 @@ foreach ($DnsServer in $DnsServers) {
 }
 ```
 
-Use the returned name servers from NS and SOA queries to append discovered DNS servers to `$DnsServers`.
+Use the returned name servers from NS and SOA queries to identify additional DNS server candidates. Append only candidates not already present in `$DnsServers`. Omit duplicates without changing the existing candidate, including its `Source`. Manually order only the new candidates in the append block by FQDN, then IP address; leave existing list entries in place.
 
 ```powershell
 # READ-ONLY
 $DnsServers += @(
-    # Add name server and hostname records from NS and SOA query results
+    # Add only unique DNS server candidates from NS and SOA query results.
+    # Omit candidates that match an existing entry; do not update that entry.
+    # Manually order only these new objects by FQDN, then IP address.
     #
     # [pscustomobject]@{
     #     Server = 'dc-01.corp.example.com'
     #     IPAddress = $null
     #     Fqdn = 'dc-01.corp.example.com'
-    #     Source = 'NS query response for _msdcs.corp.example.com'
+    #     Source = 'NS query response for _msdcs.corp.example.com from DNS server DC-01'
     # }
     #
-    # An address-only reference:
+    # An FQDN-only candidate:
     # [pscustomobject]@{
     #     Server = 'dc-02.corp.example.com'
     #     IPAddress = $null
     #     Fqdn = 'dc-02.corp.example.com'
-    #     Source = 'NS query response for _msdcs.corp.example.com'
+    #     Source = 'NS query response for _msdcs.corp.example.com from DNS server DC-01'
     # }
 )
 
@@ -540,18 +549,20 @@ foreach ($DnsServer in $DomainControllersListedInNsResponse) {
 
 Record the DNS server configuration for each domain controller.
 
-Append forwarders from DNS server configuration to `$DnsServers`.
+Append only new, unique forwarder candidates from DNS server configuration to `$DnsServers`. Omit duplicates without changing any existing candidate, including its `Source`. Manually order only the new candidates in the append block by FQDN, then IP address; leave existing list entries in place.
 
 ```powershell
 # READ-ONLY
 $DnsServers += @(
-    # Add forwarders from DNS server configuration
+    # Add only unique forwarder candidates from DNS server configuration.
+    # Omit candidates that match an existing entry; do not update that entry.
+    # Manually order only these new objects by FQDN, then IP address.
     #
     # [pscustomobject]@{
     #     Server = '192.168.0.1' # server name (preferred) or IP address
     #     IPAddress = '192.168.0.1'
     #     Fqdn = $null
-    #     Source = 'Forwarder for DC-01 and DC-02'
+    #     Source = 'Forwarder setting on DC-01'
     # }
 )
 
@@ -658,19 +669,21 @@ Record zone configuration, [zone apex](https://www.rfc-editor.org/rfc/rfc9499.ht
 
 For any relevant conditional forwarder or stub zone whose name differs from the AD domain or `_msdcs` zone names, add its verified name to `$RelevantZoneNames` before running this step. Do not enumerate unrelated zone records.
 
-Before Step 8, review the verified zone, conditional-forwarder, and delegation findings from this step. If they identify additional DNS servers, including zone master-server names or delegation targets, add them to `$DnsServers` if they are not already listed. These names are candidates; do not infer that they returned a response.
+Before Step 8, review the verified zone, conditional-forwarder, and delegation findings from this step. If they identify additional DNS servers, including zone master-server names or delegation targets, append only candidates that are not already in `$DnsServers`. These names are candidates; do not infer that they returned a response. Omit duplicates without changing any existing candidate, including its `Source`. Manually order only the new candidates in the append block by FQDN, then IP address; leave existing list entries in place.
 
 ```powershell
 # READ-ONLY
 $DnsServers += @(
-    # Add DNS servers discovered from zone configuration, including zone master
-    # servers or delegation targets
+    # Add only unique DNS server candidates discovered from zone configuration,
+    # including zone master servers or delegation targets.
+    # Omit candidates that match an existing entry; do not update that entry.
+    # Manually order only these new objects by FQDN, then IP address.
     #
     # [pscustomobject]@{
     #     Server = '192.168.0.1' # server name (preferred) or IP address
     #     IPAddress = '192.168.0.1'
     #     Fqdn = $null
-    #     Source = 'Forwarder for DC-01 and DC-02'
+    #     Source = 'Zone master-server setting for zone-name on DNS server DC-01'
     # }
 )
 
