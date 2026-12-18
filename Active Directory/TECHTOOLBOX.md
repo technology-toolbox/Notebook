@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-18T13:59:48-07:00
+modified: 2026-12-18T14:58:00-07:00
 ---
 
 ## Forest profile
@@ -391,8 +391,8 @@ TECHTOOLBOX has 1 trust relationship:
 | Type | Stub |
 | AD-integrated | Yes |
 | Directory partition | DomainDnsZones.corp.technologytoolbox.com |
-| Replication scope | Domain |
-| Dynamic updates | (blank) |
+| Replication scope | N/A |
+| Dynamic updates | (none) |
 | Zone transfers - allow zone transfers | N/A (stub zone) |
 | Zone transfers - secondary servers | N/A (stub zone) |
 | Zone transfers - automatically notify | N/A (stub zone) |
@@ -408,8 +408,6 @@ TECHTOOLBOX has 1 trust relationship:
 | SOA - minimum TTL | 1 hour |
 | DNS server configuration sources | TT-DC12, TT-DC13 |
 
-The local zone record query on TT-DC12 reported `ext-dc12.extranet.technologytoolbox.com` as the SOA primary server, while SOA DNS queries using targets `10.1.30.2`, `10.1.30.3`, TT-DC12, and TT-DC13 returned `ext-dc13.extranet.technologytoolbox.com`. The local zone record query on TT-DC13 also reported `ext-dc13.extranet.technologytoolbox.com`. The cause of the differing TT-DC12 results was not established.
-
 ### DNS endpoint name and address reconciliation
 
 | DNS endpoint IP address | FQDN | Status |
@@ -420,7 +418,7 @@ The local zone record query on TT-DC12 reported `ext-dc12.extranet.technologytoo
 | 10.1.30.3 | tt-dc13.corp.technologytoolbox.com | Verified |
 | 192.168.10.1 | fw01.corp.techtoolbox.us | Unverified |
 
-Step 4 reported `fe80::67a3:b488:c47d:1cdc` for `TT-DC12` and `fe80::bae9:2d19:b35c:ed2a` for `TT-DC13` as interface addresses. They remain interface evidence and are excluded from DNS endpoint reconciliation because their usability as remote DNS endpoints was not established.
+The PTR lookup for `192.168.10.1` returned `fw01.corp.techtoolbox.us`; no forward A result was collected, so the mapping remains unverified.
 
 ### AD locator records and domain controller address records
 
@@ -428,35 +426,33 @@ Step 4 reported `fe80::67a3:b488:c47d:1cdc` for `TT-DC12` and `fe80::bae9:2d19:b
 
 | Locator records | Targets and ports | DNS responders |
 | --- | --- | --- |
-| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12:389, TT-DC13:389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| PDC LDAP | TT-DC12:389 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| General, DC-specific, and site-specific Kerberos | TT-DC12:88, TT-DC13:88 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12:3268, TT-DC13:3268 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-
-> **Note:**
->
-> For readability, SRV targets are displayed using the matching short host name from the domain controller inventory instead of the full FQDN (unmatched targets retain their full FQDN).
+| General and DC-specific LDAP, including site-specific and site-specific DC-specific LDAP | TT-DC12:389, TT-DC13:389 | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
+| PDC LDAP | TT-DC12:389 | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
+| General, DC-specific, and site-specific Kerberos | TT-DC12:88, TT-DC13:88 | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
+| General and site-specific global catalog; general and site-specific LDAP global catalog | TT-DC12:3268, TT-DC13:3268 | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
 
 #### Domain controller address records
 
 | Domain controller | Record type | Addresses returned | DNS responders |
 | --- | --- | --- | --- |
-| TT-DC12 | A | 10.1.30.2 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| TT-DC12 | AAAA | No records returned (DNS negative response) | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| TT-DC13 | A | 10.1.30.3 | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| TT-DC13 | AAAA | No records returned (DNS negative response) | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| TT-DC12 | A | 10.1.30.2 | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
+| TT-DC12 | AAAA | No records returned (DNS negative response) | (none) |
+| TT-DC13 | A | 10.1.30.3 | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
+| TT-DC13 | AAAA | No records returned (DNS negative response) | (none) |
+
+All seven queried DNS targets returned DNS negative responses for the AAAA queries for both domain controllers.
 
 #### Directory System Agent (DSA) records
 
 | Domain controller | DSA GUID | CNAME target | DNS responders |
 | --- | --- | --- | --- |
-| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
-| TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | EXT-DC12, EXT-DC13, TT-DC12, TT-DC13 |
+| TT-DC12 | 9cf57757-9870-4b73-8566-3768ac15a701 | tt-dc12.corp.technologytoolbox.com | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
+| TT-DC13 | 120bd2b2-018d-4519-94ca-cea037ea450e | tt-dc13.corp.technologytoolbox.com | 10.1.20.2, 10.1.20.3, 192.168.10.1, ext-dc12, ext-dc13, TT-DC12, TT-DC13 |
 
 ### Phase 3 collection and verification
 
-- **Collection timestamp recorded at start:** `2026-12-17T10:08:27-07:00`
-- **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `125883a`
+- **Collection timestamp recorded at start:** `2026-12-18T14:51:29-07:00`
+- **Runbook:** [[RB-AD-003 - Phase-3 (DNS)|RB-AD-003]], revision `89beb5d`
 - **Executing account:** `TECHTOOLBOX\jjameson-admin`
 - **Collection workstation:** `TT-ADMIN05.corp.technologytoolbox.com`
-- **PowerShell module versions:** ActiveDirectory `1.0.1.0`, DnsClient `1.0.0.0`, DnsServer `2.0.0.0`
+- **PowerShell module versions:** ActiveDirectory `1.0.1.0`; DnsClient `1.0.0.0`; DnsServer `2.0.0.0`
