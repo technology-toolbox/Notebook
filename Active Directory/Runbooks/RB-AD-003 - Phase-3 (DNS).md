@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-18T09:54:14-07:00
+modified: 2026-12-18T14:10:39-07:00
 ---
 
 ## Introduction
@@ -699,6 +699,7 @@ Do not infer a pairing from list order. Exclude loopback addresses and arbitrary
 # READ-ONLY
 $DnsEndpointCandidates = @(
     # Add only reviewed DNS endpoint candidates from this forest's discovery.
+    #
     # A name-only candidate:
     # [pscustomobject]@{
     #     Fqdn = 'dns.example.com'
@@ -720,6 +721,33 @@ $DnsEndpointCandidates = @(
     #     Source = 'Name/address pairing returned by relevant DNS configuration query'
     # }
 )
+
+$IPv6LinkLocalCandidates = @()
+
+$DnsEndpointCandidates = @(
+    foreach ($Candidate in $DnsEndpointCandidates) {
+        $ParsedIPAddress = $null
+
+        if ([System.Net.IPAddress]::TryParse(
+                $Candidate.IPAddress, [ref]$ParsedIPAddress) -and
+            $ParsedIPAddress.IsIPv6LinkLocal) {
+            $IPv6LinkLocalCandidates += $Candidate
+        }
+        else {
+            $Candidate
+        }
+    }
+)
+
+if ($IPv6LinkLocalCandidates.Count -gt 0) {
+    Write-Output "Excluded IPv6 link-local DNS endpoint candidates:"
+    $IPv6LinkLocalCandidates |
+        Sort-Object Fqdn, IPAddress |
+        Select-Object Fqdn, IPAddress, Source |
+        Format-List
+
+    Write-Output ""
+}
 
 Write-Output "DNS endpoint candidates (start of step 8):"
 $DnsEndpointCandidates |
@@ -1155,6 +1183,7 @@ Sort values in cells identified by `DNS responders` (as a column heading or row 
   - Summary table
     - Columns: `DNS endpoint IP address`, `FQDN`, `Status`
     - Use one row per candidate IP, sorted by IP address; list multiple candidate FQDNs in the same cell, separated by commas. Use `(unknown)` when no candidate FQDN is known.
+    - Exclude IPv6 link-local addresses from the summary table. Retain them as Step 4 interface-address evidence instead.
     - `Verified`: one unique, forward-confirmed FQDN with no conflicting successful DNS results
     - `Discrepancy`: multiple candidate FQDNs for one IP or other conflicting successful DNS results
     - `Unverified`: available evidence does not establish a candidate mapping

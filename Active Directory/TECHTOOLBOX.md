@@ -1,6 +1,6 @@
 ---
 created: 2026-12-04T11:33:42-07:00
-modified: 2026-12-17T11:49:33-07:00
+modified: 2026-12-18T13:59:48-07:00
 ---
 
 ## Forest profile
@@ -418,9 +418,9 @@ The local zone record query on TT-DC12 reported `ext-dc12.extranet.technologytoo
 | 10.1.20.3 | ext-dc13.extranet.technologytoolbox.com | Verified |
 | 10.1.30.2 | tt-dc12.corp.technologytoolbox.com | Verified |
 | 10.1.30.3 | tt-dc13.corp.technologytoolbox.com | Verified |
-| 192.168.10.1 | fw01.corp.techtoolbox.us | Verified |
-| fe80::67a3:b488:c47d:1cdc | tt-dc12.corp.technologytoolbox.com | Unverified |
-| fe80::bae9:2d19:b35c:ed2a | tt-dc13.corp.technologytoolbox.com | Unverified |
+| 192.168.10.1 | fw01.corp.techtoolbox.us | Unverified |
+
+Step 4 reported `fe80::67a3:b488:c47d:1cdc` for `TT-DC12` and `fe80::bae9:2d19:b35c:ed2a` for `TT-DC13` as interface addresses. They remain interface evidence and are excluded from DNS endpoint reconciliation because their usability as remote DNS endpoints was not established.
 
 ### AD locator records and domain controller address records
 
