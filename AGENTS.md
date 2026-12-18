@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-16T11:13:57-07:00
+modified: 2026-12-18T11:56:48-07:00
 ---
 
 ## Introduction
@@ -116,7 +116,10 @@ These rules override agent skills' default instructions to resolve, close, or up
 
 - The operator runs every runbook command, including read-only commands. The agent reviews results and does not run commands by default.
 - A request to `execute the runbook` means guide the operator, not run commands. The agent may run a command only when the user explicitly instructs it to run the named command (or step) and its target/environment in the current turn. Authorization covers only that command or step, not later steps, other targets, or supplemental work, and does not override safety rules. If unclear, stop and ask.
-- Distinguish commands specified by the runbook from supplemental, adapted, or newly proposed steps. Before presenting any step that is not explicitly specified, state that it is not in the runbook, explain why it is proposed, and summarize its scope and whether it is read-only or mutating. If its scope, safety, or authorization is unclear, stop and ask the operator before providing an executable command.
+- Before presenting an executable block, compare its commands and logic with the applicable runbook step. Commands and logic explicitly specified by the runbook need no supplemental label. Filling documented placeholders with reviewed results and using documented alternatives are not deviations.
+- If a block includes executable content not explicitly specified by the runbook, label it as supplemental before showing it. Explain why it is proposed, its scope, and whether it is read-only or mutating. If its scope, safety, or authorization is unclear, stop and ask the operator before providing executable code.
+- If the operator flags a block as not in the runbook, acknowledge the mismatch and stop. Do not immediately substitute another block. If the operator then says an ambiguous phrase such as `continue`, ask whether they mean the documented path or a supplemental step before resuming.
+- Permission to present supplemental code does not authorize the agent to execute it; preserve the operator-owned default and the requirement for explicit authorization to run a specific command or step.
 - If no supplemental step is both justified and authorized, follow the runbook's path for unknown, failed, or incomplete coverage instead of improvising.
 - During interactive runbook execution, present at most one executable code block per prompt. Preserve the runbook order and safety requirements. After the operator runs a block, wait for their response and review its output and errors before providing the next block.
 - At the end of every runbook execution attempt, complete or incomplete, make a concise notification naming the runbook as the final content of your turn. State whether execution is complete or incomplete; for incomplete attempts, identify the remaining or unrun steps. Report each deviation with its step, what changed, and who requested it when known. Explicitly say when there were no deviations. Report failed, skipped, and unrun steps separately from deviations.
