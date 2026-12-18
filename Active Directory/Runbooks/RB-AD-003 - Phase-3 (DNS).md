@@ -1,6 +1,6 @@
 ---
 created: 2026-12-09T11:19:21-07:00
-modified: 2026-12-18T08:33:41-07:00
+modified: 2026-12-18T09:54:14-07:00
 ---
 
 ## Introduction
@@ -347,7 +347,13 @@ Use the DNS resolver addresses from Step 4 as initial DNS servers. Query the SOA
 
 > **Important:**
 >
-> For a loopback DNS resolver address (i.e. 127.0.0.1), replace the address with the primary IP address for the domain controller that reported it.
+> For an IPv4 loopback DNS resolver address (i.e. 127.0.0.1) use the primary IPv4 address of the domain controller that reported it only when Step 4 establishes one unambiguous primary IPv4 address. For an IPv6 loopback DNS resolver address (i.e. ::1) use the primary IPv6 address of the domain controller that reported it only when Step 4 establishes one unambiguous primary IPv6 address. If either mapping is unknown or ambiguous, do not infer an address or query the loopback; record the limitation and mark affected coverage incomplete.
+
+Build the initial `$DnsServers` candidates from every resolver address reported in Step 4, retaining each address's reporting domain controller, interface, address family, and position in its `ServerAddresses` list. Use a verified FQDN for `Server` when available; otherwise use the known IP address. Set `Fqdn` to `$null` when it is unknown, and retain the known address in `IPAddress`. For a loopback candidate, use the verified primary IP address matching the loopback's address family as `IPAddress` and record the original loopback address in `Source`.
+
+Keep `$DnsServers` unique throughout Step 5, including subsequent additions. Candidates are duplicates if their known IP addresses match (compare parsed values) or their known FQDNs match (case-insensitively, ignoring a trailing dot); ignore null or blank values when comparing. Prefer non-loopback candidates over loopback mappings. Among non-loopback candidates, prefer earlier resolver-list entries. Break ties by reporting controller FQDN (case-insensitive), interface index (numeric), address family (numeric), then resolver-list position. Keep only the preferred candidate, merge additional `Source` values into it, and sort the final list by FQDN then IP address.
+
+When executing this runbook interactively, provide the `$DnsServers` initializer populated from the reviewed Step 4 results. Do not present an empty array or copy the illustrative sample values as ready-to-run data.
 
 ```powershell
 # READ-ONLY
