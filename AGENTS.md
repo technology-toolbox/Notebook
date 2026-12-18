@@ -1,6 +1,6 @@
 ---
 created: 2026-12-03T09:28:30-07:00
-modified: 2026-12-18T11:56:48-07:00
+modified: 2026-12-18T13:53:39-07:00
 ---
 
 ## Introduction
@@ -122,7 +122,7 @@ These rules override agent skills' default instructions to resolve, close, or up
 - Permission to present supplemental code does not authorize the agent to execute it; preserve the operator-owned default and the requirement for explicit authorization to run a specific command or step.
 - If no supplemental step is both justified and authorized, follow the runbook's path for unknown, failed, or incomplete coverage instead of improvising.
 - During interactive runbook execution, present at most one executable code block per prompt. Preserve the runbook order and safety requirements. After the operator runs a block, wait for their response and review its output and errors before providing the next block.
-- At the end of every runbook execution attempt, complete or incomplete, make a concise notification naming the runbook as the final content of your turn. State whether execution is complete or incomplete; for incomplete attempts, identify the remaining or unrun steps. Report each deviation with its step, what changed, and who requested it when known. Explicitly say when there were no deviations. Report failed, skipped, and unrun steps separately from deviations.
+- Treat an interactive runbook spanning multiple turns as one execution attempt; a pause while waiting for operator output is not its end. At the end of that attempt, whether complete or stopped, send exactly one concise notification naming the runbook as the final content of the assistant's turn. Do not repeat it after each step; use interim turns to review output and prompt for the next step. State whether execution is complete or incomplete; for incomplete attempts, identify the remaining or unrun steps. Report each deviation with its step, what changed, and who requested it when known. Explicitly say when there were no deviations. Report failed, skipped, and unrun steps separately from deviations.
   - Completed with a deviation: `Runbook completed: <runbook>. Deviation at Step 2: added "cls" before the PowerShell block at the operator's request. Failed, skipped, and unrun steps: none.`
   - Completed without deviations: `Runbook completed: <runbook>. No deviations. Failed, skipped, and unrun steps: none.`
   - Incomplete: `Runbook execution incomplete: <runbook>. Deviations: none. Failed steps: none. Skipped steps: none. Unrun steps: Steps 4-6.`
